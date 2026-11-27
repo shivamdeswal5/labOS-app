@@ -10,9 +10,6 @@ import type {
   ReferringDoctor,
 } from '../types';
 import { DOCTORS_QUERY_KEY } from './use-doctors';
-import { DEMO_COMMISSION_SUMMARY, DEMO_LEDGER_ENTRIES } from '@/lib/demo-data';
-
-export { DEMO_COMMISSION_SUMMARY, DEMO_LEDGER_ENTRIES };
 
 export const COMMISSION_SUMMARY_QUERY_KEY = ['referrals', 'commission', 'summary'] as const;
 export const DOCTOR_LEDGER_QUERY_KEY = (doctorId?: string) =>

@@ -57,29 +57,7 @@ export function useCreateOutsourcedTest() {
 
   return useMutation({
     mutationFn: async (dto: CreateOutsourcedTestDto) => {
-      try {
-        return await outsourcedService.createOutsourcedTest(dto);
-      } catch {
-        // Fallback: local simulation for demo mode if backend is unreachable
-        const simulated: OutsourcedTest = {
-          id: `out-sim-${Date.now()}`,
-          labId: 'lab-demo',
-          reportId: dto.reportId,
-          testName: dto.testName,
-          referenceLabName: dto.referenceLabName,
-          status: 'PENDING',
-          cost: dto.cost ?? 350,
-          sentAt: null,
-          receivedAt: null,
-          notes: dto.notes ?? null,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          reportNumber: `R-${Date.now().toString().slice(-4)}`,
-          patientName: 'Walk-in Patient',
-          patientFee: (dto.cost ?? 350) * 2.2,
-        };
-        return simulated;
-      }
+      return outsourcedService.createOutsourcedTest(dto);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: OUTSOURCED_BASE_QUERY_KEY });
@@ -99,18 +77,7 @@ export function useUpdateOutsourcedStatus() {
       id: string;
       dto: UpdateOutsourcedStatusDto;
     }) => {
-      try {
-        return await outsourcedService.updateOutsourcedStatus(id, dto);
-      } catch {
-        // Local simulation fallback
-        return {
-          id,
-          status: dto.status,
-          cost: dto.cost ?? null,
-          notes: dto.notes ?? null,
-          updatedAt: new Date().toISOString(),
-        } as OutsourcedTest;
-      }
+      return outsourcedService.updateOutsourcedStatus(id, dto);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: OUTSOURCED_BASE_QUERY_KEY });

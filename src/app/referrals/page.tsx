@@ -184,19 +184,7 @@ export default function ReferralsPage() {
     });
   };
 
-  const DEMO_ID_PATTERN = /^out-\d+$/;
-
   const handleMarkDispatched = async (test: OutsourcedTest) => {
-    // Guard: demo-mode rows have fake non-UUID IDs (e.g. 'out-01')
-    // and don't exist in the database — block and inform the user.
-    if (DEMO_ID_PATTERN.test(test.id)) {
-      showDispatchToast(
-        'info',
-        `Demo mode: "${test.testName}" cannot be dispatched — this is a demo record, not a live DB entry. Seed the database or create a real send-out first.`,
-      );
-      return;
-    }
-
     try {
       await updateOutsourcedMutation.mutateAsync({
         id: test.id,

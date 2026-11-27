@@ -1,5 +1,6 @@
 'use client';
 
+import { FlaskConical } from 'lucide-react';
 import {
   useTestProfitability,
   useDiagnosticPnL,
@@ -32,16 +33,30 @@ export function ProfitabilityTabContent() {
 
   return (
     <div className="space-y-6">
-      {/* 4 Clinical Profitability KPI Cards */}
       <ProfitabilityKpiRibbon summary={summary} />
 
-      {/* In-House vs Outsourced Breakeven Advisor */}
-      <BreakevenAdvisorCard metrics={metrics} />
+      {metrics.length > 0 ? (
+        <>
+          <BreakevenAdvisorCard metrics={metrics} />
+          <UnitMarginsTable metrics={metrics} />
+        </>
+      ) : (
+        <div className="rounded-xl border border-border bg-card p-5 flex items-start gap-3 text-xs">
+          <div className="p-2 rounded-lg bg-muted text-muted-foreground shrink-0">
+            <FlaskConical className="w-4 h-4" />
+          </div>
+          <div className="space-y-1">
+            <p className="font-semibold text-foreground">
+              Per-test reagent costing &amp; breakeven analysis coming in Phase 2
+            </p>
+            <p className="text-muted-foreground leading-relaxed">
+              The P&amp;L statement below calculates directly from your live billing invoices and
+              recorded operational expenses without mock estimates.
+            </p>
+          </div>
+        </div>
+      )}
 
-      {/* High-density investigation catalog unit margins grid */}
-      <UnitMarginsTable metrics={metrics} />
-
-      {/* Formal Diagnostic Profit & Loss Statement */}
       <PnLStatementSheet pnl={pnl} />
     </div>
   );

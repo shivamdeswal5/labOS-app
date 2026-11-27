@@ -22,7 +22,12 @@ import { formatDateTime } from '@/lib/formatters';
 
 export function SubscriptionSettingsSection() {
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
-  const { data: subscription, isLoading: isSubLoading } = useTenantSubscriptionQuery();
+  const {
+    data: subscription,
+    isLoading: isSubLoading,
+    isError: isSubError,
+    refetch: refetchSubscription,
+  } = useTenantSubscriptionQuery();
   const cancelDowngradeMutation = useCancelDowngradeMutation();
 
   const formattedPeriodEnd = useMemo(() => {
@@ -72,6 +77,22 @@ export function SubscriptionSettingsSection() {
     return (
       <div className="p-8 text-center text-sm text-muted-foreground animate-pulse">
         Loading subscription &amp; platform licensing details...
+      </div>
+    );
+  }
+
+  if (isSubError || !subscription) {
+    return (
+      <div className="rounded-xl border border-destructive/30 bg-card p-6 text-center space-y-3">
+        <p className="text-sm font-semibold text-foreground">
+          Unable to load subscription status
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Verify API connectivity to check your plan tier and usage limits.
+        </p>
+        <Button type="button" size="sm" variant="outline" onClick={() => refetchSubscription()}>
+          Retry
+        </Button>
       </div>
     );
   }

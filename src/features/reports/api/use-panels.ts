@@ -3,9 +3,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api-client';
 import type { TestPanel } from '../types';
-import { DEMO_TEST_PANELS } from '@/lib/demo-data';
-
-export { DEMO_TEST_PANELS };
 
 export const PANELS_QUERY_KEY = ['panels'] as const;
 
@@ -63,23 +60,18 @@ export function usePanels(category?: string) {
         const url = category && category !== 'All'
           ? `/panels?category=${encodeURIComponent(category === 'Hematology' ? 'Hematology' : category)}`
           : '/panels';
-        const data = await api.get<TestPanel[]>(url);
-        if (Array.isArray(data) && data.length > 0) {
+        const data = await api.get<RawBackendTestPanel[]>(url);
+        if (Array.isArray(data)) {
           const mapped = data.map(normalizePanel);
           if (category && category !== 'All') {
             return mapped.filter((p) => p.category.toLowerCase() === category.toLowerCase());
           }
           return mapped;
         }
-        if (category && category !== 'All') {
-          return DEMO_TEST_PANELS.filter((p) => p.category.toLowerCase() === category.toLowerCase());
-        }
-        return DEMO_TEST_PANELS;
-      } catch {
-        if (category && category !== 'All') {
-          return DEMO_TEST_PANELS.filter((p) => p.category.toLowerCase() === category.toLowerCase());
-        }
-        return DEMO_TEST_PANELS;
+        return [];
+      } catch (err) {
+        console.warn('[usePanels] Failed to fetch /panels:', err);
+        return [];
       }
     },
     staleTime: 5 * 60 * 1000,

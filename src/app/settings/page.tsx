@@ -39,7 +39,12 @@ function SettingsContent() {
     setParams({ tab });
   };
 
-  const { data: serverProfile, isLoading: isProfileLoading } = useLabProfile();
+  const {
+    data: serverProfile,
+    isLoading: isProfileLoading,
+    isError: isProfileError,
+    refetch: refetchProfile,
+  } = useLabProfile();
   const { data: staffMembers = [] } = useStaffMembers();
   const updateLabMutation = useUpdateLabProfile();
   const inviteStaffMutation = useInviteStaffMember();
@@ -131,12 +136,28 @@ function SettingsContent() {
 
           {/* Content Container */}
           <div className="p-6 space-y-6 max-w-7xl">
-            {isProfileLoading || !profile ? (
+            {isProfileLoading ? (
               <div className="bg-card rounded-xl p-8 border border-border flex items-center justify-center">
                 <div className="flex items-center gap-3 text-sm text-muted-foreground font-mono">
                   <div className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
                   <span>Loading laboratory profile &amp; compliance settings...</span>
                 </div>
+              </div>
+            ) : isProfileError || !profile ? (
+              <div className="bg-card rounded-xl p-8 border border-destructive/30 text-center space-y-3">
+                <p className="text-sm font-semibold text-foreground">
+                  Unable to load laboratory profile
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Verify your session and API connection, then retry.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => refetchProfile()}
+                  className="h-9 px-4 rounded-md text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer"
+                >
+                  Retry Connection
+                </button>
               </div>
             ) : (
               <>

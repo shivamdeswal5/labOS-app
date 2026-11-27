@@ -5,7 +5,6 @@ import { Search, CheckSquare, Square, Clock, TestTube, AlertCircle } from 'lucid
 import { cn } from '@/lib/utils';
 import { usePanels } from '../../api/use-panels';
 import { formatCurrency } from '@/lib/formatters';
-import { DEMO_TEST_PANELS } from '@/lib/demo-data';
 
 interface PanelSelectorSectionProps {
   selectedPanelIds: string[];
@@ -20,9 +19,7 @@ export function PanelSelectorSection({
 }: PanelSelectorSectionProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const { data: serverPanels, isLoading } = usePanels();
-
-  const panels = serverPanels && serverPanels.length > 0 ? serverPanels : DEMO_TEST_PANELS;
+  const { data: panels = [], isLoading } = usePanels();
 
   // Extract unique categories
   const categories = useMemo(() => {
@@ -135,6 +132,19 @@ export function PanelSelectorSection({
               <div className="h-3 bg-muted rounded w-1/2"></div>
             </div>
           ))}
+        </div>
+      ) : filteredPanels.length === 0 ? (
+        <div className="rounded-lg border border-dashed border-border p-8 text-center space-y-1.5">
+          <p className="text-xs font-semibold text-foreground">
+            {panels.length === 0
+              ? 'No test panels configured in your catalog yet'
+              : 'No test panels match your filter'}
+          </p>
+          <p className="text-[11px] text-muted-foreground">
+            {panels.length === 0
+              ? 'Seed or create panels inside Master Test Catalog (/panels) before registering samples.'
+              : 'Clear the department filter or search query to browse all available tests.'}
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

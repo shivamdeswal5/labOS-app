@@ -87,7 +87,7 @@ export default function DashboardPage() {
         </div>
 
         {/* First-Time Getting Started Setup Guide (Collapsible/Dismissible) */}
-        <GettingStartedGuide profile={labProfile} stats={stats} />
+        <GettingStartedGuide profile={labProfile ?? undefined} stats={stats} />
 
         {/* Error Fallback Banner */}
         {isError && (

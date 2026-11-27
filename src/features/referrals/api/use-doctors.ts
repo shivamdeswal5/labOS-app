@@ -3,9 +3,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api-client';
 import type { ReferringDoctor } from '../types';
-import { DEMO_DOCTORS } from '@/lib/demo-data';
-
-export { DEMO_DOCTORS };
 
 export const DOCTORS_QUERY_KEY = (search?: string) => ['referrals', 'doctors', { search }] as const;
 

@@ -16,14 +16,14 @@ interface PnLStatementSheetProps {
 
 export function PnLStatementSheet({ pnl }: PnLStatementSheetProps) {
   const { data: labProfile } = useLabProfile();
-  const labName = labProfile?.name || 'Deswal Diagnostic Laboratory';
-  const labAddress = labProfile?.address || 'Barara, Haryana';
+  const labName = labProfile?.name || 'Diagnostic Laboratory';
+  const labAddress = labProfile?.address || '';
 
   const handleExportCsv = () => {
     const headers = ['Category', 'Line Item Description', 'Amount (INR)', '% of Net Revenue'];
     const netRev = pnl.revenue.netRealizedRevenue;
 
-    const pct = (amt: number) => `${Math.round((amt / netRev) * 1000) / 10}%`;
+    const pct = (amt: number) => (netRev > 0 ? `${Math.round((amt / netRev) * 1000) / 10}%` : '0.0%');
 
     const rows = [
       ['A. REVENUE', 'Gross Diagnostic Patient Billings', pnl.revenue.grossPatientBilled, pct(pnl.revenue.grossPatientBilled)],

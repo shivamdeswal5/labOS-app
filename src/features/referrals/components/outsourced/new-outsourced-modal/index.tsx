@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { X, Truck, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { REFERENCE_LAB_OPTIONS } from '@/lib/demo-data/outsourced';
+import { REFERENCE_LAB_OPTIONS } from '@/features/referrals/constants/reference-labs.constants';
 import { useCreateOutsourcedTest } from '@/features/referrals/api/use-outsourced';
 import { useReports } from '@/features/reports/api/use-reports';
 import { newOutsourcedSchema, type NewOutsourcedSchema } from '@/features/referrals/schemas/new-outsourced.schema';

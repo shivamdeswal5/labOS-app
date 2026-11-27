@@ -11,9 +11,6 @@ import type {
   CollectionFilter,
   CollectionsKpiSummary,
 } from '../types';
-import { DEMO_PHLEBOTOMISTS, DEMO_COLLECTIONS } from '@/lib/demo-data';
-
-export { DEMO_PHLEBOTOMISTS, DEMO_COLLECTIONS };
 
 export function useCollections(filter?: CollectionFilter) {
   return useQuery({
@@ -26,10 +23,7 @@ export function useCollections(filter?: CollectionFilter) {
         if (filter?.preferredDate) params.preferredDate = filter.preferredDate;
 
         const data = await api.get<CollectionRequest[]>('/collections', { params });
-        if (Array.isArray(data)) {
-          return data;
-        }
-        return [];
+        return Array.isArray(data) ? data : [];
       } catch (err) {
         console.warn('[useCollections] Backend error:', err);
         return [];
@@ -45,13 +39,12 @@ export function useCollection(id: string) {
     queryFn: async () => {
       try {
         const data = await api.get<CollectionRequest>(`/collections/${id}`);
-        if (data) return data;
+        return data || null;
       } catch {
-        // Fallback
+        return null;
       }
-      return null;
     },
-    enabled: !!id,
+    enabled: Boolean(id),
   });
 }
 
@@ -66,14 +59,14 @@ export function usePhlebotomists() {
           return phlebs.map((p, idx) => ({
             id: p.id,
             name: p.fullName,
-            phone: '+91 94160 55412',
-            currentZone: 'Central Zone',
-            vehicleNumber: `HR-01-AB-${1000 + idx}`,
+            phone: 'On File',
+            currentZone: 'Assigned Zone',
+            vehicleNumber: 'Unassigned',
             activeAssignmentsCount: 0,
             status: 'ON_DUTY' as const,
             coldBoxId: `COLD-BOX-0${idx + 1}`,
-            coldBoxTemp: '4.0°C',
-            lastPing: 'Active now',
+            coldBoxTemp: '2-8°C',
+            lastPing: 'Active',
           }));
         }
       } catch {
@@ -99,7 +92,7 @@ export function useCollectionsKpiSummary(liveCollections?: CollectionRequest[]) 
           (c) => c.status === 'IN_TRANSIT' || c.status === 'SAMPLE_COLLECTED',
         ).length,
         deliveredToLabCount: items.filter((c) => c.status === 'DELIVERED_TO_LAB').length,
-        avgTurnaroundMinutes: items.length > 0 ? 34 : 0,
+        avgTurnaroundMinutes: 0,
       };
     },
   });
@@ -110,38 +103,7 @@ export function useCreateCollection() {
 
   return useMutation({
     mutationFn: async (dto: CreateCollectionDto): Promise<CollectionRequest> => {
-      try {
-        const res = await api.post<CollectionRequest>('/collections', dto);
-        return res;
-      } catch {
-        const newReq: CollectionRequest = {
-          id: `col-req-${Date.now()}`,
-          labId: '6aaabed8-3df0-4569-8b9f-6fcc85ecc783',
-          requestNumber: `HC-2026-0${Math.floor(88 + Math.random() * 20)}`,
-          patientName: dto.patientName,
-          patientPhone: dto.patientPhone,
-          patientAge: dto.patientAge || '45 Y',
-          patientSex: dto.patientSex || 'MALE',
-          address: dto.address,
-          locality: 'Barara',
-          preferredDate: dto.preferredDate,
-          timeSlot: dto.timeSlot,
-          status: dto.assignedPhlebotomistId ? 'ASSIGNED' : 'REQUESTED',
-          assignedPhlebotomistId: dto.assignedPhlebotomistId || null,
-          assignedPhlebotomistName: dto.assignedPhlebotomistName || null,
-          isFastingRequired: !!dto.isFastingRequired,
-          testNames: dto.testNames || ['Routine Checkup'],
-          specialInstructions: dto.specialInstructions || null,
-          samples: [],
-          collectedAt: null,
-          deliveredToLabAt: null,
-          reportId: null,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        };
-        DEMO_COLLECTIONS.unshift(newReq);
-        return newReq;
-      }
+      return api.post<CollectionRequest>('/collections', dto);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['collections'] });
@@ -155,19 +117,7 @@ export function useAssignPhlebotomist() {
 
   return useMutation({
     mutationFn: async ({ id, dto }: { id: string; dto: AssignPhlebotomistDto }) => {
-      try {
-        return await api.patch(`/collections/${id}/assign`, dto);
-      } catch {
-        const found = DEMO_COLLECTIONS.find((c) => c.id === id);
-        if (found) {
-          found.assignedPhlebotomistId = dto.phlebotomistId;
-          found.assignedPhlebotomistName = dto.phlebotomistName;
-          if (found.status === 'REQUESTED') {
-            found.status = 'ASSIGNED';
-          }
-        }
-        return found;
-      }
+      return api.patch<CollectionRequest>(`/collections/${id}/assign`, dto);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['collections'] });
@@ -180,31 +130,7 @@ export function useUpdateCollectionStatus() {
 
   return useMutation({
     mutationFn: async ({ id, dto }: { id: string; dto: UpdateCollectionStatusDto }) => {
-      try {
-        return await api.patch(`/collections/${id}/status`, dto);
-      } catch {
-        const found = DEMO_COLLECTIONS.find((c) => c.id === id);
-        if (found) {
-          found.status = dto.status;
-          if (dto.status === 'SAMPLE_COLLECTED') {
-            found.collectedAt = new Date().toISOString();
-          }
-          if (dto.status === 'DELIVERED_TO_LAB') {
-            found.deliveredToLabAt = new Date().toISOString();
-          }
-          if (dto.samples && dto.samples.length > 0) {
-            found.samples = dto.samples.map((s, idx) => ({
-              id: `samp-${Date.now()}-${idx}`,
-              collectionRequestId: id,
-              tubeType: s.tubeType,
-              barcode: s.barcode,
-              notes: s.notes || null,
-              createdAt: new Date().toISOString(),
-            }));
-          }
-        }
-        return found;
-      }
+      return api.patch<CollectionRequest>(`/collections/${id}/status`, dto);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['collections'] });
@@ -219,16 +145,7 @@ export function useCancelCollection() {
 
   return useMutation({
     mutationFn: async ({ id, dto }: { id: string; dto: CancelCollectionDto }) => {
-      try {
-        return await api.post(`/collections/${id}/cancel`, dto);
-      } catch {
-        const found = DEMO_COLLECTIONS.find((c) => c.id === id);
-        if (found) {
-          found.status = 'CANCELLED';
-          found.cancellationReason = dto.cancellationReason;
-        }
-        return found;
-      }
+      return api.post<CollectionRequest>(`/collections/${id}/cancel`, dto);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['collections'] });

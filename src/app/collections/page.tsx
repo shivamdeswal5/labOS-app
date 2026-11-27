@@ -90,8 +90,7 @@ export default function CollectionsPage() {
         setTimeout(() => setToastMessage(null), 4000);
       },
       onError: () => {
-        setIsNewBookingModalOpen(false);
-        setToastMessage('Booking registered in local dispatch queue.');
+        setToastMessage('Failed to create booking. Please check your connection and retry.');
         setTimeout(() => setToastMessage(null), 4000);
       },
     });
@@ -114,8 +113,7 @@ export default function CollectionsPage() {
           setTimeout(() => setToastMessage(null), 4000);
         },
         onError: () => {
-          setIsAssignModalOpen(false);
-          setToastMessage(`Runner ${phleb.name} allocated in local queue.`);
+          setToastMessage(`Failed to assign ${phleb.name}. Please retry.`);
           setTimeout(() => setToastMessage(null), 4000);
         },
       },
@@ -141,7 +139,7 @@ export default function CollectionsPage() {
           setTimeout(() => setToastMessage(null), 4000);
         },
         onError: () => {
-          setToastMessage(`Status updated to ${status} in local state.`);
+          setToastMessage('Failed to update collection status. Please retry.');
           setTimeout(() => setToastMessage(null), 4000);
         },
       },
@@ -165,8 +163,7 @@ export default function CollectionsPage() {
           setTimeout(() => setToastMessage(null), 5000);
         },
         onError: () => {
-          setIsCheckinModalOpen(false);
-          setToastMessage(`Samples marked received at lab bench.`);
+          setToastMessage('Failed to check in specimen at bench. Please retry.');
           setTimeout(() => setToastMessage(null), 4000);
         },
       },

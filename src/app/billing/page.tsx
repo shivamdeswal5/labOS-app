@@ -28,7 +28,7 @@ import {
   ProfitabilityTabContent,
 } from '@/features/billing/components';
 import { exportToCsv } from '@/lib/csv-exporter';
-import { DEMO_PNL_STATEMENT } from '@/lib/demo-data/profitability';
+import { createEmptyPnLStatement, useDiagnosticPnL } from '@/features/billing/api/use-profitability';
 import { useRBAC } from '@/features/auth/hooks/use-rbac';
 import { AccessDeniedView } from '@/features/auth/components/access-denied';
 import type {
@@ -80,6 +80,7 @@ export default function BillingPage() {
   const { data: summary, isLoading: isSummaryLoading } = useFinancialSummary();
   const { data: invoices = [], isLoading: isInvoicesLoading } = useInvoices(invoiceFilter);
   const { data: expenses = [], isLoading: isExpensesLoading } = useExpenses(expenseFilter);
+  const { data: livePnl } = useDiagnosticPnL();
 
   // Mutations
   const createInvoiceMutation = useCreateInvoice();
@@ -157,9 +158,9 @@ export default function BillingPage() {
           rows,
         });
       } else {
-        const pnl = DEMO_PNL_STATEMENT;
+        const pnl = livePnl ?? createEmptyPnLStatement();
         const netRev = pnl.revenue.netRealizedRevenue;
-        const pct = (amt: number) => `${Math.round((amt / netRev) * 1000) / 10}%`;
+        const pct = (amt: number) => (netRev > 0 ? `${Math.round((amt / netRev) * 1000) / 10}%` : '0.0%');
         const headers = ['Category', 'Line Item Description', 'Amount (INR)', '% of Net Revenue'];
         const rows = [
           ['A. REVENUE', 'Gross Diagnostic Patient Billings', pnl.revenue.grossPatientBilled, pct(pnl.revenue.grossPatientBilled)],

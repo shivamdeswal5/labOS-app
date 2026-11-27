@@ -9,7 +9,6 @@ import type {
   ResendNotificationDto,
   NotificationSummaryStats,
 } from '../types';
-import { DEMO_NOTIFICATION_LOGS } from '@/lib/demo-data/notifications';
 
 export const NOTIFICATIONS_BASE_QUERY_KEY = ['notifications'] as const;
 
@@ -19,9 +18,6 @@ export const NOTIFICATIONS_QUERY_KEY = (params?: ListNotificationsParams) =>
 export const REPORT_NOTIFICATION_QUERY_KEY = (reportId: string) =>
   ['notifications', 'report', reportId] as const;
 
-/**
- * Hook to list notification logs with server-side filters and fallback to demo dataset.
- */
 export function useNotificationLogs(params?: ListNotificationsParams) {
   return useQuery<NotificationLog[]>({
     queryKey: NOTIFICATIONS_QUERY_KEY(params),
@@ -41,11 +37,6 @@ export function useNotificationLogs(params?: ListNotificationsParams) {
   });
 }
 
-
-
-/**
- * Hook to retrieve the latest notification log specifically for a given report.
- */
 export function useReportNotification(reportId: string) {
   return useQuery<NotificationLog | null>({
     queryKey: REPORT_NOTIFICATION_QUERY_KEY(reportId),
@@ -55,15 +46,9 @@ export function useReportNotification(reportId: string) {
         if (response && Array.isArray(response.data) && response.data.length > 0) {
           return response.data[0];
         }
-        const demoMatch = DEMO_NOTIFICATION_LOGS.find(
-          (l) => l.payload?.reportId === reportId,
-        );
-        return demoMatch || null;
+        return null;
       } catch {
-        const demoMatch = DEMO_NOTIFICATION_LOGS.find(
-          (l) => l.payload?.reportId === reportId,
-        );
-        return demoMatch || null;
+        return null;
       }
     },
     enabled: Boolean(reportId),
@@ -71,38 +56,12 @@ export function useReportNotification(reportId: string) {
   });
 }
 
-/**
- * Mutation to dispatch a notification and atomically refresh cache.
- */
 export function useSendNotification() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (dto: SendNotificationDto) => {
-      try {
-        return await notificationsService.send(dto);
-      } catch {
-        // Fallback local simulation for offline/demo operation
-        const simulated: NotificationLog = {
-          id: `notif-sim-${Date.now()}`,
-          labId: 'lab-demo',
-          recipientType: dto.recipientType,
-          recipientName: dto.recipientName,
-          destination: dto.destination,
-          channel: dto.channel,
-          notificationType: dto.notificationType,
-          status: 'SENT',
-          messageContent: dto.message || 'Diagnostic report ready.',
-          payload: dto.payload || null,
-          provider: 'whatsapp_web',
-          providerMessageId: `sim_${Date.now()}`,
-          sentAt: new Date().toISOString(),
-          deliveredAt: null,
-          failureReason: null,
-          createdAt: new Date().toISOString(),
-        };
-        return simulated;
-      }
+      return notificationsService.send(dto);
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_BASE_QUERY_KEY });
@@ -116,9 +75,6 @@ export function useSendNotification() {
   });
 }
 
-/**
- * Mutation to retry/resend a failed or pending notification.
- */
 export function useResendNotification() {
   const queryClient = useQueryClient();
 
@@ -130,19 +86,7 @@ export function useResendNotification() {
       id: string;
       dto?: ResendNotificationDto;
     }) => {
-      try {
-        return await notificationsService.resend(id, dto);
-      } catch {
-        // Fallback local simulation
-        return {
-          id,
-          destination: dto?.destination || '+91 98123 45678',
-          status: 'SENT',
-          sentAt: new Date().toISOString(),
-          failureReason: null,
-          updatedAt: new Date().toISOString(),
-        } as unknown as NotificationLog;
-      }
+      return notificationsService.resend(id, dto);
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_BASE_QUERY_KEY });
@@ -156,9 +100,6 @@ export function useResendNotification() {
   });
 }
 
-/**
- * Calculates aggregate communication telemetry metrics across loaded logs.
- */
 export function computeNotificationStats(logs: NotificationLog[]): NotificationSummaryStats {
   const totalDispatched = logs.length;
   const whatsAppCount = logs.filter((l) => l.channel === 'WHATSAPP').length;

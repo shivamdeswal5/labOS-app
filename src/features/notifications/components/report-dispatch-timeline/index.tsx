@@ -18,7 +18,6 @@ import {
 import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { Button } from '@/components/ui/button';
 import type { NotificationLog, NotificationChannel, NotificationStatus } from '../../types';
-import { DEMO_NOTIFICATION_LOGS } from '@/lib/demo-data/notifications';
 import { notificationsService } from '../../api/notifications.service';
 import { useResendNotification } from '../../api/use-notifications';
 
@@ -192,13 +191,13 @@ export function ReportDispatchTimeline({ reportId, defaultOpen = false }: Report
     setIsLoading(true);
     try {
       const response = await notificationsService.list({ reportId, limit: 50 });
-      if (response?.data && Array.isArray(response.data) && response.data.length > 0) {
+      if (response?.data && Array.isArray(response.data)) {
         setLogs(response.data);
       } else {
-        setLogs(DEMO_NOTIFICATION_LOGS.filter((l) => l.payload?.reportId === reportId));
+        setLogs([]);
       }
     } catch {
-      setLogs(DEMO_NOTIFICATION_LOGS.filter((l) => l.payload?.reportId === reportId));
+      setLogs([]);
     } finally {
       setIsLoading(false);
       setHasFetched(true);
