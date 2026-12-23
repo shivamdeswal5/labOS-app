@@ -2,127 +2,82 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, Plus, Bell, Menu, ShieldCheck, PanelLeftOpen } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Bell, Menu, Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { TrialHeaderBadge } from '@/features/subscription';
+import { useRBAC } from '@/hooks/use-rbac';
+import { cn } from '@/lib/utils';
+import { PlanBadge } from './_components/plan-badge';
 
 interface HeaderProps {
-  sidebarCollapsed: boolean;
-  onToggleSidebar?: () => void;
+  isSidebarCollapsed: boolean;
   onOpenMobileNav: () => void;
   onOpenCommandPalette: () => void;
-  onOpenLiveActivity: () => void;
+  onOpenActivity: () => void;
   unreadCount: number;
-  className?: string;
 }
 
-export function Header({
-  sidebarCollapsed,
-  onToggleSidebar,
-  onOpenMobileNav,
-  onOpenCommandPalette,
-  onOpenLiveActivity,
-  unreadCount,
-  className,
-}: HeaderProps) {
+const KEY_CLASS = 'font-mono text-[10px] px-1 py-0.5 bg-card border border-border rounded text-muted-foreground';
+
+export function Header({ isSidebarCollapsed, onOpenMobileNav, onOpenCommandPalette, onOpenActivity, unreadCount }: HeaderProps) {
   const pathname = usePathname();
-  const isNewReportPage = pathname === '/reports/new';
+  const { can } = useRBAC();
 
   return (
     <header
       className={cn(
-        'fixed top-0 right-0 h-14 z-30 bg-white dark:bg-zinc-950 bg-card border-b border-border shadow-xs transition-all duration-200 flex items-center justify-between px-4 md:px-6',
-        sidebarCollapsed ? 'md:left-16' : 'md:left-60',
-        'left-0',
-        className,
+        'fixed top-0 right-0 left-0 h-14 z-30 bg-card border-b border-border shadow-xs transition-all duration-200 flex items-center justify-between gap-3 px-4 md:px-6 print:hidden',
+        isSidebarCollapsed ? 'md:left-16' : 'md:left-60',
       )}
     >
-      {/* Left: Mobile Trigger & Search Bar */}
       <div className="flex items-center gap-3 flex-1 max-w-md">
         <button
+          type="button"
           onClick={onOpenMobileNav}
-          className="md:hidden p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent focus:outline-hidden"
-          aria-label="Open navigation menu"
+          aria-label="Open menu"
+          className="md:hidden p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent"
         >
           <Menu className="w-5 h-5" />
         </button>
-
-        {sidebarCollapsed && onToggleSidebar && (
-          <button
-            onClick={onToggleSidebar}
-            className="hidden md:flex p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
-            title="Expand sidebar (Ctrl+B or [)"
-            aria-label="Expand sidebar"
-          >
-            <PanelLeftOpen className="w-4 h-4" />
-          </button>
-        )}
-
         <button
+          type="button"
           onClick={onOpenCommandPalette}
-          className="w-full flex items-center justify-between h-9 px-3 bg-muted/60 hover:bg-muted border border-border/80 rounded-md text-xs text-muted-foreground transition-colors group cursor-pointer"
+          className="w-full flex items-center justify-between h-9 px-3 bg-muted/60 hover:bg-muted border border-border/80 rounded-md text-xs text-muted-foreground transition-colors"
         >
-          <div className="flex items-center gap-2">
-            <Search className="w-3.5 h-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
-            <span className="hidden sm:inline">Search barcode or patient MRN...</span>
-            <span className="sm:hidden">Search...</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <kbd className="font-mono text-[10px] px-1 py-0.5 bg-card border border-border rounded text-muted-foreground">
-              Ctrl
-            </kbd>
-            <kbd className="font-mono text-[10px] px-1 py-0.5 bg-card border border-border rounded text-muted-foreground">
-              K
-            </kbd>
-          </div>
+          <span className="flex items-center gap-2">
+            <Search className="w-3.5 h-3.5" />
+            Search or go to…
+          </span>
+          <span className="hidden sm:flex items-center gap-1">
+            <kbd className={KEY_CLASS}>Ctrl</kbd>
+            <kbd className={KEY_CLASS}>K</kbd>
+          </span>
         </button>
       </div>
 
-      {/* Right: Telemetry & Actions */}
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* Subscription Status & Upgrade Trigger */}
-        <TrialHeaderBadge />
-
-        {/* Compliance Badge */}
-        <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-muted border border-border text-[11px] font-mono text-muted-foreground">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>ISO 15189:2022 COMPLIANT</span>
-        </div>
-
-        {/* Action Button: New Report (hidden when already on /reports/new) */}
-        {!isNewReportPage && (
+        <PlanBadge />
+        {can('REPORTS:CREATE') && pathname !== '/reports/new' && (
           <Button asChild size="sm" className="h-8 gap-1.5 text-xs font-semibold">
-            <Link href="/reports/new">
+            <Link href="/reports/new" aria-label="New sample">
               <Plus className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">New Report</span>
+              <span className="hidden sm:inline">New sample</span>
             </Link>
           </Button>
         )}
-
-        <div className="h-5 w-px bg-border hidden sm:block"></div>
-
-        {/* Live Activity / Notifications Bell */}
         <button
-          id="header-live-activity-btn"
-          onClick={onOpenLiveActivity}
-          className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors relative cursor-pointer"
-          aria-label={`Live clinical alerts${unreadCount > 0 ? ` — ${unreadCount} unread events` : ''}`}
-          title="Live Clinical Alerts & Notifications"
+          type="button"
+          onClick={onOpenActivity}
+          aria-label={unreadCount > 0 ? `Lab activity, ${unreadCount} new` : 'Lab activity'}
+          title="Lab activity"
+          className="relative p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
         >
-          <Bell className={cn('w-4 h-4 transition-colors', unreadCount > 0 ? 'text-primary' : 'text-muted-foreground')} />
+          <Bell className={cn('w-4 h-4', unreadCount > 0 && 'text-primary')} />
           {unreadCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-destructive text-[9px] font-bold text-white px-1 leading-none shadow-xs">
+            <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 flex items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-white px-1">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           )}
         </button>
-
-
-        {/* Quality / Accreditation Chip */}
-        <div className="hidden sm:flex items-center text-muted-foreground" title="NABL Verified System">
-          <ShieldCheck className="w-4 h-4" />
-        </div>
       </div>
     </header>
   );

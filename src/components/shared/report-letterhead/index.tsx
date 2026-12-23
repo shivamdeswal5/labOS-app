@@ -1,0 +1,32 @@
+import type { ReportLetterhead as Letterhead } from '@/features/reports/reports.interface';
+
+export const DEFAULT_ACCENT_COLOR = '#0f766e';
+
+interface ReportLetterheadProps {
+  lab: Partial<Pick<Letterhead, 'name' | 'address' | 'phoneNumbers' | 'accentColor' | 'tagline'>> | undefined;
+}
+
+/** The lab's name, address and phone as printed on top of every report. */
+export function ReportLetterhead({ lab }: ReportLetterheadProps) {
+  const accentColor = lab?.accentColor || DEFAULT_ACCENT_COLOR;
+  const phones = lab?.phoneNumbers?.filter(Boolean).join(' / ');
+
+  return (
+    <div className="flex items-start gap-3 pb-4 border-b-2 bg-white text-zinc-900" style={{ borderColor: accentColor }}>
+      <div
+        aria-hidden="true"
+        className="w-10 h-10 rounded text-white flex items-center justify-center font-bold text-lg shrink-0"
+        style={{ backgroundColor: accentColor }}
+      >
+        {lab?.name?.trim().charAt(0).toUpperCase()}
+      </div>
+      <div className="min-w-0">
+        <p className="font-bold text-lg sm:text-xl uppercase tracking-tight" style={{ color: accentColor }}>
+          {lab?.name}
+        </p>
+        {lab?.tagline && <p className="text-xs text-zinc-600">{lab.tagline}</p>}
+        <p className="text-xs text-zinc-600">{[lab?.address, phones && `Phone: ${phones}`].filter(Boolean).join(' | ')}</p>
+      </div>
+    </div>
+  );
+}

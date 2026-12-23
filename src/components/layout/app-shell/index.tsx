@@ -1,127 +1,64 @@
 'use client';
 
 import { useCallback, useState, type ReactNode } from 'react';
-import { Sidebar } from '../sidebar';
+import { cn } from '@/lib/utils';
+import { useRealtime } from '@/providers/realtime-provider';
+import { CommandPalette } from '../command-palette';
 import { Header } from '../header';
 import { MobileNav } from '../mobile-nav';
-import { CommandPalette } from '../command-palette';
-import { LiveActivityDrawer } from '@/components/shared/live-activity-drawer';
-import { useRealtime } from '@/providers/realtime-provider';
-import dynamic from 'next/dynamic';
-import { GracePeriodBanner } from '@/features/subscription';
-import { cn } from '@/lib/utils';
-
-const SupportSessionBanner = dynamic(
-  () =>
-    import('../support-session-banner').then((mod) => mod.SupportSessionBanner),
-  { ssr: false },
-);
-
-export type AppShellVariant = 'contained' | 'full-bleed' | 'workspace';
+import { Sidebar } from '../sidebar';
+import { SupportSessionBanner } from '../support-session-banner';
+import { ActivityDrawer } from './_components/activity-drawer';
+import { ActivityToasts } from './_components/activity-toasts';
+import { GracePeriodBanner } from './_components/grace-period-banner';
 
 interface AppShellProps {
   children: ReactNode;
-  variant?: AppShellVariant;
-  className?: string;
 }
 
-export function AppShell({ children, variant = 'contained', className }: AppShellProps) {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
-  const { setIsDrawerOpen, unreadCount } = useRealtime();
+/**
+ * Sidebar, header, navigation and banners around every signed-in page. Rendered once by
+ * `app/(protected)/(app-shell)/layout.tsx`; each page sizes its own content with `PageContainer`.
+ */
+export function AppShell({ children }: AppShellProps) {
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [isActivityOpen, setIsActivityOpen] = useState(false);
+  const { unreadCount, markAllRead } = useRealtime();
 
-  const handleToggleSidebar = useCallback(() => {
-    setSidebarCollapsed((prev) => !prev);
-  }, []);
-
-  const handleOpenMobileNav = useCallback(() => {
-    setMobileNavOpen(true);
-  }, []);
-
-  const handleCloseMobileNav = useCallback(() => {
-    setMobileNavOpen(false);
-  }, []);
-
-  const handleOpenCommandPalette = useCallback(() => {
-    setCommandPaletteOpen(true);
-  }, []);
-
-  const handleOpenLiveActivity = useCallback(() => {
-    setIsDrawerOpen(true);
-  }, [setIsDrawerOpen]);
+  // Stable, because the sidebar's keyboard listener depends on it.
+  const toggleSidebar = useCallback(() => setIsSidebarCollapsed((isCollapsed) => !isCollapsed), []);
 
   return (
-    <div
-      className={cn(
-        variant === 'workspace' ? 'h-screen overflow-hidden' : 'min-h-screen',
-        'bg-background text-foreground flex flex-col',
-        className,
-      )}
-    >
-      {/* Desktop Persistent Sidebar */}
-      <Sidebar
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={handleToggleSidebar}
-      />
-
-      {/* Top Navigation Bar */}
+    // A workspace page (PageContainer variant="workspace") fills the screen and scrolls inside itself.
+    <div className="min-h-screen has-data-[page-variant=workspace]:h-screen has-data-[page-variant=workspace]:overflow-hidden bg-background text-foreground flex flex-col">
+      <Sidebar isCollapsed={isSidebarCollapsed} onToggleCollapse={toggleSidebar} />
       <Header
-        sidebarCollapsed={sidebarCollapsed}
-        onToggleSidebar={handleToggleSidebar}
-        onOpenMobileNav={handleOpenMobileNav}
-        onOpenCommandPalette={handleOpenCommandPalette}
-        onOpenLiveActivity={handleOpenLiveActivity}
+        isSidebarCollapsed={isSidebarCollapsed}
+        onOpenMobileNav={() => setIsMobileNavOpen(true)}
+        onOpenCommandPalette={() => setIsPaletteOpen(true)}
+        onOpenActivity={() => {
+          markAllRead();
+          setIsActivityOpen(true);
+        }}
         unreadCount={unreadCount}
       />
+      <MobileNav isOpen={isMobileNavOpen} onClose={() => setIsMobileNavOpen(false)} />
+      <CommandPalette isOpen={isPaletteOpen} onOpenChange={setIsPaletteOpen} />
+      <ActivityDrawer isOpen={isActivityOpen} onClose={() => setIsActivityOpen(false)} />
+      <ActivityToasts />
 
-      {/* Mobile Slide-over Drawer */}
-      <MobileNav
-        open={mobileNavOpen}
-        onClose={handleCloseMobileNav}
-      />
-
-      {/* Global Command Menu (Ctrl+K) */}
-      <CommandPalette
-        open={commandPaletteOpen}
-        onOpenChange={setCommandPaletteOpen}
-      />
-
-      {/* Real-Time Live Activity Drawer */}
-      <LiveActivityDrawer />
-
-      {/* Main Content Workspace with Adaptive Variants */}
       <main
         className={cn(
-          'flex-1 pt-14 transition-all duration-200 flex flex-col',
-          variant === 'workspace' ? 'h-screen max-h-screen overflow-hidden min-h-0' : 'min-h-screen',
-          sidebarCollapsed ? 'md:pl-16' : 'md:pl-60',
-          'pl-0',
+          'flex-1 pt-14 pl-0 transition-all duration-200 flex flex-col min-h-screen',
+          'has-data-[page-variant=workspace]:h-screen has-data-[page-variant=workspace]:max-h-screen has-data-[page-variant=workspace]:overflow-hidden has-data-[page-variant=workspace]:min-h-0',
+          isSidebarCollapsed ? 'md:pl-16' : 'md:pl-60',
         )}
       >
-        {/* Super Admin Ghost Mode Support Session Alert */}
         <SupportSessionBanner />
-
-        {/* Grace Period & Expiration Warning Banner */}
         <GracePeriodBanner />
-
-        {variant === 'contained' && (
-          <div className="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
-            {children}
-          </div>
-        )}
-
-        {variant === 'full-bleed' && (
-          <div className="flex-1 w-full p-4 sm:p-6 lg:p-8">
-            {children}
-          </div>
-        )}
-
-        {variant === 'workspace' && (
-          <div className="flex-1 w-full h-[calc(100vh-3.5rem)] max-h-[calc(100vh-3.5rem)] overflow-hidden flex flex-col min-h-0">
-            {children}
-          </div>
-        )}
+        {children}
       </main>
     </div>
   );

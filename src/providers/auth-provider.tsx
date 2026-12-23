@@ -1,26 +1,15 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { User, Session } from '@supabase/supabase-js';
-import { supabaseBrowser } from '@/lib/supabase-browser';
+import { useRouter } from 'next/navigation';
+import type { Session, User } from '@supabase/supabase-js';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/config/api-client';
+import { supabaseBrowser } from '@/config/supabase-browser';
+import { getProfile } from '@/features/labs/get-profile/get-profile.service';
 
-/**
- * AuthContext — reactive Supabase session state for all client components.
- *
- * Design rationale:
- * - We use supabase.auth.onAuthStateChange() rather than polling getSession().
- *   This gives us a reactive, push-based subscription that fires immediately on
- *   sign-in, sign-out, token refresh, and password reset — zero latency.
- * - We also call getSession() once on mount so the initial render is not blank.
- * - The `labId` cookie is set here after confirming a session exists, which
- *   the middleware reads to determine whether to redirect to /onboarding.
- *
- * What this does NOT do:
- * - It does not call the NestJS API to fetch lab membership details.
- *   That would be a separate useQuery hook in the settings/profile feature.
- * - It does not decode the JWT to extract custom claims. Supabase user metadata
- *   is sufficient for the sidebar display (email, full_name).
- */
+/** Pages a signed-in account without a lab may stay on; from anywhere else it is sent to onboarding. */
+const NO_LAB_NEEDED_PATHS = ['/onboarding', '/login', '/signup', '/auth/', '/v/'];
 
 interface AuthContextValue {
   user: User | null;
@@ -28,140 +17,50 @@ interface AuthContextValue {
   isLoading: boolean;
 }
 
-const AuthContext = createContext<AuthContextValue>({
-  user: null,
-  session: null,
-  isLoading: true,
-});
+const AuthContext = createContext<AuthContextValue>({ user: null, session: null, isLoading: true });
 
+/** True or false when the server is sure; null when it could not be asked, which says nothing about the lab. */
+async function hasLab(): Promise<boolean | null> {
+  try {
+    return Boolean((await getProfile())?.labId);
+  } catch (error) {
+    return error instanceof ApiError && error.statusCode === StatusCodes.FORBIDDEN ? false : null;
+  }
+}
+
+/** The Supabase session for all client components. The person's name and role come from useGetProfile(). */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const router = useRouter();
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const userId = session?.user.id;
 
+  // Supabase calls this at once with the stored session, then on every sign-in, sign-out and token refresh.
+  // Do not call Supabase inside it: that can deadlock.
   useEffect(() => {
-    let isMounted = true;
-
-    // Helper to verify if the authenticated user has an active lab
-    const syncUserLabStatus = async (userObj: User | null) => {
-      if (!userObj) {
-        clearLabIdCookie();
-        return;
-      }
-
-      try {
-        // Dynamic import to avoid circular dependencies with api client
-        const { api } = await import('@/lib/api-client');
-        const profile = await api.get<{ labId?: string | null }>('/labs/me');
-        if (profile?.labId) {
-          setLabIdCookie(true);
-          if (
-            typeof window !== 'undefined' &&
-            window.location.pathname.startsWith('/onboarding')
-          ) {
-            window.location.href = '/';
-          }
-        } else {
-          clearLabIdCookie();
-          if (
-            typeof window !== 'undefined' &&
-            !window.location.pathname.startsWith('/onboarding') &&
-            !window.location.pathname.startsWith('/login') &&
-            !window.location.pathname.startsWith('/signup')
-          ) {
-            window.location.href = '/onboarding';
-          }
-        }
-      } catch (err) {
-        // If profile not found (404) or forbidden (no lab registered), guide to onboarding
-        const { ApiError } = await import('@/lib/api-client');
-        if (err instanceof ApiError && (err.statusCode === 404 || err.statusCode === 403)) {
-          clearLabIdCookie();
-          if (
-            typeof window !== 'undefined' &&
-            !window.location.pathname.startsWith('/onboarding') &&
-            !window.location.pathname.startsWith('/login') &&
-            !window.location.pathname.startsWith('/signup')
-          ) {
-            window.location.href = '/onboarding';
-          }
-        }
-      }
-    };
-
-    // Initial session read with safety timeout
-    const initSession = async () => {
-      try {
-        const { data } = await supabaseBrowser.auth.getSession();
-        if (!isMounted) return;
-        setSession(data.session ?? null);
-        setUser(data.session?.user ?? null);
-        if (data.session?.user) {
-          await syncUserLabStatus(data.session.user);
-        }
-      } catch (err) {
-        console.warn('Session resolution notice:', err);
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    };
-
-    void initSession();
-
-    // Subscribe to auth state changes (sign-in, sign-out, token refresh)
-    const { data: { subscription } } = supabaseBrowser.auth.onAuthStateChange(
-      async (_event, newSession) => {
-        if (!isMounted) return;
-        setSession(newSession ?? null);
-        setUser(newSession?.user ?? null);
-        setIsLoading(false);
-
-        if (newSession?.user) {
-          await syncUserLabStatus(newSession.user);
-        } else {
-          clearLabIdCookie();
-        }
-      },
-    );
-
-    return () => {
-      isMounted = false;
-      subscription.unsubscribe();
-    };
+    const { data } = supabaseBrowser.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setIsLoading(false);
+    });
+    return () => data.subscription.unsubscribe();
   }, []);
 
-  return (
-    <AuthContext.Provider value={{ user, session, isLoading }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  // Once per account, not on every token refresh: that would throw an owner out of a half-finished onboarding.
+  useEffect(() => {
+    if (!userId) return;
+    let isCurrent = true;
+    void hasLab().then((labExists) => {
+      const { pathname } = window.location;
+      if (!isCurrent || labExists === null) return;
+      if (labExists && pathname.startsWith('/onboarding')) router.replace('/');
+      if (!labExists && !NO_LAB_NEEDED_PATHS.some((path) => pathname.startsWith(path))) router.replace('/onboarding');
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [userId, router]);
+
+  return <AuthContext.Provider value={{ user: session?.user ?? null, session, isLoading }}>{children}</AuthContext.Provider>;
 }
 
-export function useAuthContext(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (ctx === undefined) {
-    throw new Error('useAuthContext must be used within <AuthProvider>');
-  }
-  return ctx;
-}
-
-export const useAuth = useAuthContext;
-
-// ---------------------------------------------------------------------------
-// Cookie helpers (exported for onboarding completion and logout flows)
-// ---------------------------------------------------------------------------
-
-export function setLabIdCookie(hasLab: boolean) {
-  if (!hasLab) return;
-  // SameSite=Lax; no HttpOnly so middleware can read from request.cookies.
-  // The value 'confirmed' is just a presence flag — actual labId is in the JWT.
-  // max-age=2592000 = 30 days, matching Supabase's default session lifetime.
-  // Previously was 86400 (24h) which caused the middleware to redirect onboarded
-  // users to /onboarding after a day, because Rule 3 fires when user is set
-  // but hasConfirmedLab is false (cookie expired).
-  document.cookie = 'x-lab-id=confirmed; path=/; SameSite=Lax; max-age=2592000';
-}
-
-export function clearLabIdCookie() {
-  document.cookie = 'x-lab-id=; path=/; max-age=0';
-}
+export const useAuthContext = (): AuthContextValue => useContext(AuthContext);

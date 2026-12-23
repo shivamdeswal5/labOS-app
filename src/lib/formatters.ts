@@ -1,9 +1,4 @@
-/**
- * LabOS — Global Diagnostic & Financial Formatting Engine
- *
- * Provides internationalization-ready formatters for currencies,
- * diagnostic timestamps, and clinical patient age calculations.
- */
+/** Money, dates and times as shown on screen and on paper. Ages are in `patient-age.ts`. */
 
 export type SupportedCurrency = 'INR' | 'USD' | 'EUR' | 'GBP' | 'AED';
 
@@ -172,41 +167,5 @@ export function formatRelativeTime(date: string | Date | null | undefined): stri
   return formatDate(d);
 }
 
-/**
- * Formats a patient's date of birth or age into clinical diagnostic notation.
- * In pathology, pediatric ages under 2 years are presented in months or days.
- *
- * @example
- * formatPatientAge("1984-06-15") // "42 Y"
- * formatPatientAge("2025-11-01") // "10 M"
- * formatPatientAge("2026-08-25") // "16 D"
- */
-export function formatPatientAge(dob: string | Date | null | undefined): string {
-  if (!dob) return '—';
-  const birth = typeof dob === 'string' ? new Date(dob) : dob;
-  if (isNaN(birth.getTime())) return '—';
-
-  const today = new Date();
-  const diffTime = today.getTime() - birth.getTime();
-  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-
-  if (diffDays < 31) {
-    return `${Math.max(1, diffDays)} D`;
-  }
-
-  const diffMonths =
-    (today.getFullYear() - birth.getFullYear()) * 12 +
-    (today.getMonth() - birth.getMonth());
-
-  if (diffMonths < 24) {
-    return `${diffMonths} M`;
-  }
-
-  let years = today.getFullYear() - birth.getFullYear();
-  const m = today.getMonth() - birth.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
-    years--;
-  }
-
-  return `${years} Y`;
-}
+/** Today's date in India as YYYY-MM-DD, for date inputs. `toISOString()` would give yesterday until 5:30 am. */
+export const todayInIndia = (): string => new Intl.DateTimeFormat('en-CA', { timeZone: DEFAULT_TIMEZONE }).format(new Date());

@@ -16,6 +16,8 @@ export interface ModalProps {
   className?: string;
   contentClassName?: string;
   showCloseButton?: boolean;
+  /** Prints the dialog's content alone: the page behind it and the title bar are left out. */
+  isPrintable?: boolean;
 }
 
 const SIZE_CLASSES: Record<NonNullable<ModalProps['size']>, string> = {
@@ -37,6 +39,7 @@ export function Modal({
   className = '',
   contentClassName,
   showCloseButton = true,
+  isPrintable = false,
 }: ModalProps) {
   const isMounted = useSyncExternalStore(
     emptySubscribe,
@@ -75,7 +78,8 @@ export function Modal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-xs animate-in fade-in duration-150"
+      data-printable-area={isPrintable || undefined}
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-xs animate-in fade-in duration-150 ${isPrintable ? 'printable-modal-backdrop' : ''}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
@@ -83,10 +87,10 @@ export function Modal({
       }}
     >
       <div
-        className={`bg-card border border-border rounded-xl shadow-xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150 ${SIZE_CLASSES[size]} ${className}`}
+        className={`bg-card border border-border rounded-xl shadow-xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150 ${SIZE_CLASSES[size]} ${isPrintable ? 'printable-modal-content' : ''} ${className}`}
       >
         {(title || showCloseButton) && (
-          <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-card">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-card print:hidden">
             <div>
               {title && (
                 <h2 className="text-base sm:text-lg font-bold text-foreground">

@@ -2,9 +2,11 @@
 
 import { Suspense } from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { DEFAULT_PAGE_SIZE } from '@/hooks/use-table-page';
 import { useURLState } from '@/hooks/use-url-state';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/select';
 
 export interface TablePaginationProps {
   totalCount: number;
@@ -16,7 +18,7 @@ export interface TablePaginationProps {
 function TablePaginationInner({
   totalCount,
   pageSizeOptions = [10, 25, 50, 100],
-  defaultPageSize = 10,
+  defaultPageSize = DEFAULT_PAGE_SIZE,
   className,
 }: TablePaginationProps) {
   const { getNumberParam, setParams } = useURLState();
@@ -60,10 +62,10 @@ function TablePaginationInner({
         {/* Page Size Selector */}
         <div className="flex items-center gap-1.5">
           <span>Rows per page:</span>
-          <select
+          <Select
             value={limit}
             onChange={(e) => handleLimitChange(Number(e.target.value))}
-            className="h-7 px-2 bg-background border border-border rounded text-xs text-foreground font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
+            className="h-7 w-auto px-2 text-xs"
             aria-label="Rows per page"
           >
             {pageSizeOptions.map((opt) => (
@@ -71,7 +73,7 @@ function TablePaginationInner({
                 {opt}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         {/* Page Jump Controls */}
@@ -138,11 +140,7 @@ function TablePaginationInner({
   );
 }
 
-/**
- * TablePagination
- * URL-synchronized table pagination controller benchmarking residency-frontend standard.
- * Wrapped in Suspense to comply with Next.js App Router static prerendering.
- */
+/** Pages of a table. The page and its size live in the URL (see `useTablePage`), which needs Suspense when prerendering. */
 export function TablePagination(props: TablePaginationProps) {
   return (
     <Suspense

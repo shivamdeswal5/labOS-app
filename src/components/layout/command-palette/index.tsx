@@ -1,160 +1,96 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Command } from 'cmdk';
-import {
-  LayoutDashboard,
-  Barcode,
-  FilePlus2,
-  Users,
-  UserCheck,
-  Receipt,
-  Truck,
-  FlaskConical,
-  ShieldCheck,
-  Search,
-} from 'lucide-react';
+import { ClipboardList, Search, Users } from 'lucide-react';
+import { Modal } from '@/components/ui/modal';
+import { useRBAC } from '@/hooks/use-rbac';
+import { NAV_ITEMS } from '../nav-links/nav-links.constants';
 
 interface CommandPaletteProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
-export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
-  const router = useRouter();
+const SEARCHES = [
+  { href: '/accessions', label: 'Find samples matching', icon: ClipboardList },
+  { href: '/patients', label: 'Find patients matching', icon: Users },
+] as const;
 
+const ITEM_CLASS =
+  'flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm text-foreground cursor-pointer data-[selected=true]:bg-accent';
+
+/** Ctrl+K: search samples or patients from any page, or jump to a page this role can open. */
+export function CommandPalette({ isOpen, onOpenChange }: CommandPaletteProps) {
   useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        onOpenChange(!open);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        onOpenChange(!isOpen);
       }
     };
-    document.addEventListener('keydown', down);
-    return () => document.removeEventListener('keydown', down);
-  }, [open, onOpenChange]);
-
-  const navigateTo = (path: string) => {
-    onOpenChange(false);
-    router.push(path);
-  };
-
-  if (!open) return null;
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onOpenChange]);
 
   return (
-    <div
-      id="command-palette"
-      className="fixed inset-0 z-[80] flex items-start justify-center pt-24 bg-black/60 backdrop-blur-xs p-4"
-      onClick={() => onOpenChange(false)}
-    >
-      <div
-        className="w-full max-w-xl bg-card text-card-foreground rounded-lg border border-border shadow-2xl elevation-modal overflow-hidden animate-in fade-in-0 zoom-in-95"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <Command label="Global Command Menu" className="w-full">
-          <div className="flex items-center gap-2 px-3 border-b border-border">
-            <Search className="w-4 h-4 text-muted-foreground shrink-0" />
-            <Command.Input
-              placeholder="Type a command, patient MRN, or barcode..."
-              className="w-full h-11 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden"
-              autoFocus
-            />
-            <kbd className="font-mono text-[10px] px-1.5 py-0.5 bg-muted text-muted-foreground rounded">
-              ESC
-            </kbd>
-          </div>
+    <Modal isOpen={isOpen} onClose={() => onOpenChange(false)} size="xl" showCloseButton={false} contentClassName="p-0">
+      <PaletteContent onClose={() => onOpenChange(false)} />
+    </Modal>
+  );
+}
 
-          <Command.List className="max-h-80 overflow-y-auto p-2 text-sm">
-            <Command.Empty className="py-6 text-center text-xs text-muted-foreground">
-              No matching clinical records or actions found.
-            </Command.Empty>
+function PaletteContent({ onClose }: { onClose: () => void }) {
+  const router = useRouter();
+  const { canAccessRoute } = useRBAC();
+  const [text, setText] = useState('');
+  const query = text.trim();
 
-            <Command.Group
-              heading="Quick Clinical Actions"
-              className="text-[11px] font-semibold text-muted-foreground uppercase px-2 py-1.5"
-            >
-              <Command.Item
-                onSelect={() => navigateTo('/reports/new')}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-md cursor-pointer text-foreground hover:bg-accent transition-colors data-[selected=true]:bg-accent"
-              >
-                <FilePlus2 className="w-4 h-4 text-primary shrink-0" />
-                <span>Create New Patient Diagnostic Report</span>
-              </Command.Item>
-              <Command.Item
-                onSelect={() => navigateTo('/accessions')}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-md cursor-pointer text-foreground hover:bg-accent transition-colors data-[selected=true]:bg-accent"
-              >
-                <Barcode className="w-4 h-4 text-primary shrink-0" />
-                <span>Scan Sample Tube Barcode</span>
-              </Command.Item>
-            </Command.Group>
+  const goTo = (href: string) => {
+    onClose();
+    router.push(href);
+  };
 
-            <Command.Group
-              heading="Navigation"
-              className="text-[11px] font-semibold text-muted-foreground uppercase px-2 py-1.5 mt-2"
-            >
-              <Command.Item
-                onSelect={() => navigateTo('/')}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-md cursor-pointer text-foreground hover:bg-accent transition-colors data-[selected=true]:bg-accent"
-              >
-                <LayoutDashboard className="w-4 h-4 text-muted-foreground shrink-0" />
-                <span>Dashboard & Lab Telemetry</span>
-              </Command.Item>
-              <Command.Item
-                onSelect={() => navigateTo('/patients')}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-md cursor-pointer text-foreground hover:bg-accent transition-colors data-[selected=true]:bg-accent"
-              >
-                <Users className="w-4 h-4 text-muted-foreground shrink-0" />
-                <span>Patients & Diagnostic History</span>
-              </Command.Item>
-              <Command.Item
-                onSelect={() => navigateTo('/referrals')}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-md cursor-pointer text-foreground hover:bg-accent transition-colors data-[selected=true]:bg-accent"
-              >
-                <UserCheck className="w-4 h-4 text-muted-foreground shrink-0" />
-                <span>Doctor Referrals & Settlement</span>
-              </Command.Item>
-              <Command.Item
-                onSelect={() => navigateTo('/billing')}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-md cursor-pointer text-foreground hover:bg-accent transition-colors data-[selected=true]:bg-accent"
-              >
-                <Receipt className="w-4 h-4 text-muted-foreground shrink-0" />
-                <span>Invoices, Billing & Expenses</span>
-              </Command.Item>
-              <Command.Item
-                onSelect={() => navigateTo('/collections')}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-md cursor-pointer text-foreground hover:bg-accent transition-colors data-[selected=true]:bg-accent"
-              >
-                <Truck className="w-4 h-4 text-muted-foreground shrink-0" />
-                <span>Home Phlebotomy Collections</span>
-              </Command.Item>
-              <Command.Item
-                onSelect={() => navigateTo('/panels')}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-md cursor-pointer text-foreground hover:bg-accent transition-colors data-[selected=true]:bg-accent"
-              >
-                <FlaskConical className="w-4 h-4 text-muted-foreground shrink-0" />
-                <span>Test Panels & Parameter Catalog</span>
-              </Command.Item>
-              <Command.Item
-                onSelect={() => navigateTo('/settings')}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-md cursor-pointer text-foreground hover:bg-accent transition-colors data-[selected=true]:bg-accent"
-              >
-                <ShieldCheck className="w-4 h-4 text-muted-foreground shrink-0" />
-                <span>Settings & NABL / ISO 15189 QC</span>
-              </Command.Item>
-            </Command.Group>
-          </Command.List>
-
-          <div className="flex items-center justify-between px-3 py-2 border-t border-border text-[11px] text-muted-foreground bg-muted/40">
-            <span>Navigation shortcuts</span>
-            <div className="flex items-center gap-2">
-              <span>Navigate <kbd className="font-mono">↑↓</kbd></span>
-              <span>Select <kbd className="font-mono">↵</kbd></span>
-            </div>
-          </div>
-        </Command>
+  return (
+    <Command label="Search or go to a page" loop>
+      <div className="flex items-center gap-2 px-3 border-b border-border">
+        <Search className="w-4 h-4 text-muted-foreground shrink-0" />
+        <Command.Input
+          autoFocus
+          value={text}
+          onValueChange={setText}
+          placeholder="Patient name, phone or report number, or a page"
+          className="w-full h-11 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden"
+        />
       </div>
-    </div>
+      <Command.List className="max-h-80 overflow-y-auto p-2">
+        <Command.Empty className="py-6 text-center text-xs text-muted-foreground">No page with that name.</Command.Empty>
+        {query && (
+          <Command.Group heading="Search" forceMount className="text-xs text-muted-foreground">
+            {SEARCHES.filter(({ href }) => canAccessRoute(href)).map(({ href, label, icon: Icon }) => (
+              <Command.Item
+                key={href}
+                forceMount
+                value={`search ${href}`}
+                onSelect={() => goTo(`${href}?${new URLSearchParams({ search: query })}`)}
+                className={ITEM_CLASS}
+              >
+                <Icon className="w-4 h-4 text-primary shrink-0" />
+                {label} “{query}”
+              </Command.Item>
+            ))}
+          </Command.Group>
+        )}
+        <Command.Group heading="Go to" className="text-xs text-muted-foreground">
+          {NAV_ITEMS.filter(({ href }) => canAccessRoute(href)).map(({ href, label, icon: Icon }) => (
+            <Command.Item key={href} value={label} onSelect={() => goTo(href)} className={ITEM_CLASS}>
+              <Icon className="w-4 h-4 text-muted-foreground shrink-0" />
+              {label}
+            </Command.Item>
+          ))}
+        </Command.Group>
+      </Command.List>
+    </Command>
   );
 }

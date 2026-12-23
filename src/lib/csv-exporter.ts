@@ -22,7 +22,9 @@ function escapeCsvCell(value: string | number | boolean | null | undefined): str
     return '""';
   }
 
-  const str = String(value);
+  // Excel runs a text cell that starts like a formula, so a patient named "=HYPERLINK(…)" could act on the reader's
+  // computer. A leading apostrophe makes it plain text. Numbers and phone numbers ("+91…") are left alone.
+  const str = typeof value === 'string' && /^(?:[=@\t\r]|[+-](?!\d[\d\s.-]*$))/.test(value) ? `'${value}` : String(value);
 
   // If cell contains commas, double-quotes, or newlines, wrap in quotes and escape existing quotes
   if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {

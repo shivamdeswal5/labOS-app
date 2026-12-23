@@ -34,7 +34,6 @@ export const metadata: Metadata = {
 };
 
 import { QueryProvider } from "@/providers/query-provider";
-import { RealtimeProvider } from "@/providers/realtime-provider";
 import { AuthProvider } from "@/providers/auth-provider";
 
 export default function RootLayout({
@@ -53,9 +52,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <AuthProvider>
-          <QueryProvider>
-            <RealtimeProvider>{children}</RealtimeProvider>
-          </QueryProvider>
+          <QueryProvider>{children}</QueryProvider>
         </AuthProvider>
       </body>
     </html>
