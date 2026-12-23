@@ -21,14 +21,6 @@ export type RealtimeConnectionStatus =
   | 'DISCONNECTED'
   | 'RECONNECTING';
 
-export interface EventMessage<T = unknown> {
-  channels: string[];
-  event: RealtimeChannelEnum;
-  timestamp: string;
-  traceId: string;
-  payload: T;
-}
-
 export interface IReportFinalizedPayload {
   reportId: string;
   labId: string;
@@ -45,8 +37,6 @@ export interface ICriticalAlertPayload {
   patientName: string;
   parameterName: string;
   value: string;
-  criticalLow?: number;
-  criticalHigh?: number;
 }
 
 export interface ICollectionCreatedPayload {
@@ -82,6 +72,29 @@ export interface IPaymentRecordedPayload {
   paymentMethod: string;
   paymentStatus: string;
   paidAt: string;
+}
+
+/** What each event carries. Unknown: the app does not read it. */
+export interface EventPayloads {
+  [RealtimeChannelEnum.REPORT_CREATED]: unknown;
+  [RealtimeChannelEnum.REPORT_FINALIZED]: IReportFinalizedPayload;
+  [RealtimeChannelEnum.REPORT_AMENDED]: unknown;
+  [RealtimeChannelEnum.COLLECTION_CREATED]: ICollectionCreatedPayload;
+  [RealtimeChannelEnum.COLLECTION_ASSIGNED]: ICollectionAssignedPayload;
+  [RealtimeChannelEnum.COLLECTION_STATUS_UPDATED]: ICollectionStatusUpdatedPayload;
+  [RealtimeChannelEnum.ALERT_CRITICAL_VALUE]: ICriticalAlertPayload;
+  [RealtimeChannelEnum.BILLING_PAYMENT_RECORDED]: IPaymentRecordedPayload;
+  [RealtimeChannelEnum.SUBSCRIPTION_ACTIVATED]: unknown;
+  [RealtimeChannelEnum.SUBSCRIPTION_UPDATED]: unknown;
+  [RealtimeChannelEnum.SUBSCRIPTION_LOCKED]: unknown;
+}
+
+export interface EventMessage<E extends RealtimeChannelEnum = RealtimeChannelEnum> {
+  channels: string[];
+  event: E;
+  timestamp: string;
+  traceId: string;
+  payload: EventPayloads[E];
 }
 
 /** One event in words a lab worker understands. */

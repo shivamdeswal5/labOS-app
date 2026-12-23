@@ -7,6 +7,7 @@ import { TextField } from '@/components/form/text-field';
 import { useSearchPatients } from '@/features/patients/list-patients/use-list-patients';
 import type { Patient } from '@/features/patients/patients.interface';
 import { useListDoctors } from '@/features/referrals/list-doctors/use-list-doctors';
+import { todayInIndia } from '@/lib/formatters';
 import { toIndianMobile } from '@/lib/phone';
 import type { NewReportValues } from '../../new-report-form.schema';
 import { AGE_UNIT_OPTIONS, SEX_OPTIONS } from '@/lib/patient-options';
@@ -20,7 +21,7 @@ interface PatientIntakeSectionProps {
 }
 
 export function PatientIntakeSection({ control, setValue }: PatientIntakeSectionProps) {
-  const [existingPatient, phone] = useWatch({ control, name: ['existingPatient', 'phone'] });
+  const [existingPatient, phone, dateOfBirth] = useWatch({ control, name: ['existingPatient', 'phone', 'dateOfBirth'] });
   const typedMobile = existingPatient ? null : toIndianMobile(phone);
   const { data: phoneMatches = [] } = useSearchPatients(typedMobile?.slice(-10) ?? '');
   const { data: doctors = [], error: doctorsError } = useListDoctors();
@@ -51,12 +52,13 @@ export function PatientIntakeSection({ control, setValue }: PatientIntakeSection
               control={control}
               name="age"
               label="Age"
-              required
+              required={!dateOfBirth}
+              disabled={Boolean(dateOfBirth)}
               inputMode="numeric"
               maxLength={3}
               className="lg:col-span-1"
             />
-            <SelectField control={control} name="ageUnit" label="Age in" options={AGE_UNIT_OPTIONS} className="lg:col-span-2" />
+            <SelectField control={control} name="ageUnit" label="Age in" options={AGE_UNIT_OPTIONS} disabled={Boolean(dateOfBirth)} className="lg:col-span-2" />
             <SelectField control={control} name="sex" label="Sex" required options={SEX_OPTIONS} className="lg:col-span-2" />
             <TextField
               control={control}
@@ -65,6 +67,15 @@ export function PatientIntakeSection({ control, setValue }: PatientIntakeSection
               type="tel"
               placeholder="98765 43210"
               className="lg:col-span-3"
+            />
+            <TextField
+              control={control}
+              name="dateOfBirth"
+              type="date"
+              label="Date of birth, if known"
+              max={todayInIndia()}
+              hint="Best for babies and children: used instead of the age."
+              className="lg:col-span-4"
             />
           </div>
           <PhoneMatches patients={phoneMatches} onSelect={selectPatient} />

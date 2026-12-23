@@ -17,7 +17,7 @@ export function SelectedPatientCard({ patient, onClear }: SelectedPatientCardPro
         <div>
           <p className="text-sm font-semibold text-foreground">{patient.name}</p>
           <p className="text-xs text-muted-foreground">
-            {[patient.patientNumber, describeAgeAndSex(patient), patient.phone].filter(Boolean).join(' • ')}
+            {[patient.patientNumber, describeAgeAndSex(patient), patient.isBirthDateEstimated && 'age approximate', patient.phone].filter(Boolean).join(' • ')}
           </p>
         </div>
       </div>

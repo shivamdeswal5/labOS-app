@@ -7,30 +7,25 @@ import type { TenantSubscription } from '@/features/subscription/subscription.in
 import { useRBAC } from '@/hooks/use-rbac';
 import { cn } from '@/lib/utils';
 
-const TONES: Record<TenantSubscription['status'], string> = {
-  TRIALING: 'bg-primary/10 text-primary border-primary/20',
-  ACTIVE: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
-  GRACE_PERIOD: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30',
-  LOCKED: 'bg-destructive/15 text-destructive border-destructive/30',
-  SUSPENDED: 'bg-destructive/15 text-destructive border-destructive/30',
-  CANCELED: 'bg-destructive/15 text-destructive border-destructive/30',
-};
+const ENDED = 'bg-destructive/15 text-destructive border-destructive/30';
 
-function describePlan({ status, daysRemaining, planName }: TenantSubscription): string {
-  switch (status) {
-    case 'TRIALING':
-      return `Trial: ${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'} left`;
-    case 'GRACE_PERIOD':
-      return 'Payment due';
-    case 'LOCKED':
-    case 'CANCELED':
-      return 'Plan ended';
-    case 'SUSPENDED':
-      return 'Account paused';
-    default:
-      return planName;
-  }
-}
+const STATUSES: Record<TenantSubscription['status'], { className: string; describe: (subscription: TenantSubscription) => string }> = {
+  TRIALING: {
+    className: 'bg-primary/10 text-primary border-primary/20',
+    describe: ({ daysRemaining }) => `Trial: ${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'} left`,
+  },
+  ACTIVE: {
+    className: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
+    describe: ({ planName }) => planName,
+  },
+  GRACE_PERIOD: {
+    className: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30',
+    describe: () => 'Payment due',
+  },
+  LOCKED: { className: ENDED, describe: () => 'Plan ended' },
+  CANCELED: { className: ENDED, describe: () => 'Plan ended' },
+  SUSPENDED: { className: ENDED, describe: () => 'Account paused' },
+};
 
 /** The lab's plan. Only the owner manages it, so only the owner sees it here. */
 export function PlanBadge() {
@@ -39,6 +34,7 @@ export function PlanBadge() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   if (!subscription || !hasRole('OWNER')) return null;
+  const status = STATUSES[subscription.status];
 
   return (
     <>
@@ -46,9 +42,9 @@ export function PlanBadge() {
         type="button"
         onClick={() => setIsModalOpen(true)}
         title="See plans"
-        className={cn('px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap', TONES[subscription.status])}
+        className={cn('px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap', status.className)}
       >
-        {describePlan(subscription)}
+        {status.describe(subscription)}
       </button>
       <PlanUpgradeModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </>

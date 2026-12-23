@@ -8,6 +8,10 @@ describe('formatPatientAge', () => {
     expect(formatPatientAge('38 YRS')).toBe('38 yrs');
   });
 
+  it('shows the age worked out by the backend', () => {
+    expect(formatPatientAge({ years: 0, months: 5, days: 153, label: '5 months' })).toBe('5 months');
+  });
+
   it('reads a bare number as years and leaves unknown text as typed', () => {
     expect(formatPatientAge('38')).toBe('38 yrs');
     expect(formatPatientAge('2Y 3M')).toBe('2Y 3M');

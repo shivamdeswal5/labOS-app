@@ -1,5 +1,6 @@
 import type { MasterPanel } from '@/features/panels/panels.interface';
 import type { UpdatePanelRequest } from '@/features/panels/update-panel/update-panel.interface';
+import { toAgeRows } from './panel-editor.age-rows';
 import { readRange, splitChoices, type PanelEditorValues } from './panel-editor.schema';
 
 export const EMPTY_PARAMETER: PanelEditorValues['sections'][number]['parameters'][number] = {
@@ -10,6 +11,7 @@ export const EMPTY_PARAMETER: PanelEditorValues['sections'][number]['parameters'
   choices: '',
   method: null,
   referenceText: '',
+  ageRows: [],
   savedRange: null,
 };
 
@@ -31,7 +33,10 @@ export const toFormValues = (panel: MasterPanel): PanelEditorValues => ({
       choices: (parameter.options ?? []).join(', '),
       method: parameter.method,
       referenceText: parameter.referenceText,
-      savedRange: parameter.normalRange,
+      criticalLow: parameter.normalRange?.panicLow,
+      criticalHigh: parameter.normalRange?.panicHigh,
+      ageRows: toAgeRows(parameter.normalRange?.ages ?? []),
+      savedRange: parameter.normalRange?.type === 'by_age' ? null : parameter.normalRange,
     })),
   })),
 });

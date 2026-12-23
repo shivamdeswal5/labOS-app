@@ -8,12 +8,9 @@ import { createLab } from '@/features/labs/create-lab/create-lab.service';
 import { getProfile } from '@/features/labs/get-profile/get-profile.service';
 import { updateLab } from '@/features/labs/update-lab/update-lab.service';
 import { labsQueryKeys } from '@/features/labs/labs.query-keys';
+import { forgetChosenPlan, getChosenPlan } from '@/lib/chosen-plan';
 import { toPhoneNumbers } from '@/lib/lab-phone-numbers';
 import type { LabProfileStepValues } from './step-lab-profile.schema';
-
-/** Set by the sign-up page from the plan chosen on the marketing site. */
-const PLAN_KEY = 'pathiq_selected_plan';
-const BILLING_CYCLE_KEY = 'pathiq_selected_billing';
 
 /** The owner's name is printed as the report signatory, so it must not be guessed. */
 async function getOwnerFullName(): Promise<string> {
@@ -44,11 +41,9 @@ async function saveLabProfile({ phoneNumbers, tagline, footerNote, ...values }: 
     await createLab({
       ...lab,
       ownerFullName,
-      planSlug: sessionStorage.getItem(PLAN_KEY) ?? 'STARTER',
-      billingCycle: sessionStorage.getItem(BILLING_CYCLE_KEY) ?? 'MONTHLY',
+      ...getChosenPlan(),
     });
-    sessionStorage.removeItem(PLAN_KEY);
-    sessionStorage.removeItem(BILLING_CYCLE_KEY);
+    forgetChosenPlan();
   } catch (error) {
     // Created meanwhile, for example by a double click: update it instead. Any other failure is shown.
     if (!(error instanceof ApiError && error.statusCode === StatusCodes.CONFLICT)) throw error;

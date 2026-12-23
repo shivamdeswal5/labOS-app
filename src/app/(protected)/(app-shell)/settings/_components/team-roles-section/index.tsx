@@ -1,21 +1,19 @@
 'use client';
 
-import { Fragment, useState } from 'react';
-import { UserPlus, Download, Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { Download, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ROLE_METADATA } from '@/lib/access-control';
 import { exportToCsv } from '@/lib/csv-exporter';
 import { todayInIndia } from '@/lib/formatters';
-import { cn } from '@/lib/utils';
 import { InviteStaffModal } from './_components/invite-staff-modal';
-import { InviteLinkPanel } from './_components/invite-link-panel';
+import { StaffRow } from './_components/staff-row';
+import { TEAM_COLUMN_COUNT } from './team-roles-section.constants';
 import { useCreateInviteLink } from '@/features/labs/create-invite-link/use-create-invite-link';
 import { useGetLab } from '@/features/labs/get-lab/use-get-lab';
 import { useListMembers } from '@/features/labs/list-members/use-list-members';
 import { QueryErrorState } from '@/components/shared/query-error-state';
 import type { StaffMember } from '@/features/labs/labs.interface';
-
-const COLUMN_COUNT = 4;
 
 export function TeamRolesSection() {
   const { data: staffMembers = [], isPending, isError, error, refetch, isFetching } = useListMembers();
@@ -84,83 +82,24 @@ export function TeamRolesSection() {
           <tbody className="divide-y divide-border text-sm">
             {isPending && (
               <tr>
-                <td colSpan={COLUMN_COUNT} className="px-4 py-6 text-center text-xs text-muted-foreground">
+                <td colSpan={TEAM_COLUMN_COUNT} className="px-4 py-6 text-center text-xs text-muted-foreground">
                   Loading the team…
                 </td>
               </tr>
             )}
             {staffMembers.map((staff) => {
-              const role = ROLE_METADATA[staff.role];
-              const initials = staff.fullName
-                .split(' ')
-                .map((n) => n[0])
-                .slice(0, 2)
-                .join('');
-
+              const isLinkTarget = createInviteLink.variables === staff.id;
               return (
-                <Fragment key={staff.id}>
-                <tr className="hover:bg-muted/30 transition-colors">
-                  <td className="py-3 px-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-md bg-secondary text-foreground font-semibold font-mono text-xs flex items-center justify-center border border-border shrink-0">
-                        {initials}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="font-medium text-foreground truncate">
-                          {staff.fullName}
-                        </div>
-                        {staff.qualification && (
-                          <div className="text-xs text-muted-foreground truncate">{staff.qualification}</div>
-                        )}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="py-3 px-4">
-                    <span className={cn('inline-flex items-center px-2 py-0.5 rounded border text-xs font-semibold', role.badgeColorClass)}>
-                      {role.badgeLabel}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 font-mono text-xs text-muted-foreground">
-                    {staff.councilRegistrationNumber ?? '—'}
-                  </td>
-                  <td className="py-3 px-4 text-right">
-                    {staff.role !== 'OWNER' && (
-                      <Button
-                        type="button"
-                        onClick={() => handleCreateInviteLink(staff)}
-                        disabled={createInviteLink.isPending}
-                        title="Creates a new one-time sign-in link, for an expired invite or a forgotten password"
-                        variant="ghost"
-                        size="sm"
-                        className="gap-1"
-                      >
-                        {createInviteLink.isPending && createInviteLink.variables === staff.id && (
-                          <Loader2 className="w-3 h-3 animate-spin" />
-                        )}
-                        New invite link
-                      </Button>
-                    )}
-                  </td>
-                </tr>
-                {createInviteLink.error && createInviteLink.variables === staff.id && (
-                  <tr>
-                    <td colSpan={COLUMN_COUNT} className="px-4 pb-3 text-xs text-destructive">
-                      No link was created: {createInviteLink.error.message}
-                    </td>
-                  </tr>
-                )}
-                {newLinkFor?.member.id === staff.id && (
-                  <tr>
-                    <td colSpan={COLUMN_COUNT} className="px-4 pb-4">
-                      <InviteLinkPanel
-                        memberName={staff.fullName}
-                        labName={labProfile?.name ?? 'your lab'}
-                        inviteLink={newLinkFor.inviteLink}
-                      />
-                    </td>
-                  </tr>
-                )}
-                </Fragment>
+                <StaffRow
+                  key={staff.id}
+                  staff={staff}
+                  labName={labProfile?.name ?? 'your lab'}
+                  isBusy={createInviteLink.isPending}
+                  isCreatingLink={createInviteLink.isPending && isLinkTarget}
+                  linkError={isLinkTarget ? createInviteLink.error : null}
+                  inviteLink={newLinkFor?.member.id === staff.id ? newLinkFor.inviteLink : null}
+                  onCreateLink={handleCreateInviteLink}
+                />
               );
             })}
           </tbody>

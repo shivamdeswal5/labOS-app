@@ -15,11 +15,20 @@ interface ParameterRowProps {
   onChange: (value: string) => void;
 }
 
+/** Keeps a saved result visible after its choice was removed from the panel. A hidden one would be signed unseen. */
+const withSavedValue = (options: string[], value: string): string[] =>
+  value === '' || options.includes(value) ? options : [value, ...options];
+
 /** One test: name, result, unit and range. Results outside the range are marked while typing. */
 export function ParameterRow({ parameter, value, patientSex, isDisabled, onChange }: ParameterRowProps) {
   const { isOutOfRange, status, badgeLabel, formattedRange } = evaluateNormalRange(parameter.normalRange, value, patientSex);
   const hasNumberRange = Boolean(parameter.normalRange) && parameter.normalRange?.type !== 'text';
-  const isUnreadable = hasNumberRange && value.trim() !== '' && parseResultNumber(value) === null;
+  const notCheckedReason =
+    hasNumberRange && status === 'NOT_CHECKED'
+      ? parseResultNumber(value) === null
+        ? 'This is not a plain number, so it is not compared with the range.'
+        : 'This test has no normal range for the age or sex of this patient.'
+      : null;
   const isPanic = status === 'PANIC';
   const inputProps = {
     value,
@@ -51,8 +60,8 @@ export function ParameterRow({ parameter, value, patientSex, isDisabled, onChang
             {badgeLabel}
           </span>
         )}
-        {isUnreadable && (
-          <span title="This is not a plain number, so it is not compared with the range." className="text-[10px] text-amber-700 dark:text-amber-400 shrink-0">
+        {notCheckedReason && (
+          <span title={notCheckedReason} className="text-[10px] text-amber-700 dark:text-amber-400 shrink-0">
             Not checked
           </span>
         )}
@@ -61,7 +70,7 @@ export function ParameterRow({ parameter, value, patientSex, isDisabled, onChang
         {parameter.inputType === 'DROPDOWN' && parameter.options?.length ? (
           <Select {...inputProps} onChange={(event) => onChange(event.target.value)}>
             <option value="">Select…</option>
-            {parameter.options.map((option) => (
+            {withSavedValue(parameter.options, value).map((option) => (
               <option key={option} value={option}>
                 {option}
               </option>

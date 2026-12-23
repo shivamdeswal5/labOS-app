@@ -10,6 +10,7 @@ export const toFormValues = (patient?: Patient | null, collection?: CollectionRe
   existingPatient: patient ?? null,
   name: collection?.patientName ?? '',
   ...(splitPatientAge(collection?.patientAge) ?? { age: '', ageUnit: 'YRS' as const }),
+  dateOfBirth: '',
   sex: collection && collection.patientSex !== 'UNSPECIFIED' ? collection.patientSex : 'MALE',
   phone: collection?.patientPhone ?? '',
   refByDoctorId: '',
@@ -22,7 +23,7 @@ export const toFormValues = (patient?: Patient | null, collection?: CollectionRe
 
 export const toCreatePatientRequest = (values: NewReportValues): CreatePatientRequest => ({
   name: values.name,
-  age: `${values.age} ${values.ageUnit}`,
+  ...(values.dateOfBirth ? { dateOfBirth: values.dateOfBirth } : { age: `${Number(values.age)} ${values.ageUnit}` }),
   sex: values.sex,
   phone: toIndianMobile(values.phone),
 });

@@ -1,6 +1,6 @@
 import type { Invoice } from '@/features/billing/billing.interface';
 import type { LabPrintSettings, LabProfile } from '@/features/labs/labs.interface';
-import type { Patient } from '@/features/patients/patients.interface';
+import type { Patient, PatientAge } from '@/features/patients/patients.interface';
 
 export interface TestPanel {
   id: string;
@@ -159,7 +159,8 @@ export interface SharedReport
   > {
   lab: ReportLetterhead;
   outsourcedTests: PrintedOutsourcedTest[];
-  patient?: Pick<Patient, 'name' | 'patientNumber' | 'age' | 'sex'>;
+  /** A patient's link gives the age only in words. */
+  patient?: Pick<Patient, 'name' | 'patientNumber' | 'sex'> & { age?: PatientAge | string | null };
   refByDoctor?: Pick<ReferringDoctor, 'name'> | null;
   signer?: Omit<ReportSigner, 'id'> | null;
   reportPanels: { panelId: string; panel: PrintedPanel }[];
