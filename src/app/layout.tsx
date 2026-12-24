@@ -1,56 +1,35 @@
 import type { ReactNode } from 'react';
-import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
+import type { Metadata, Viewport } from 'next';
+import { FaultListener } from '@/components/layout/fault-listener';
+import { AuthProvider } from '@/providers/auth-provider';
+import { QueryProvider } from '@/providers/query-provider';
+import { schibstedGrotesk } from './fonts';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: "Pathiq — Diagnostic Laboratory Operating System",
-  description:
-    "Precision-engineered diagnostic laboratory operations platform for outpatient clinics and independent pathology labs.",
+  title: { default: 'LabOS', template: '%s | LabOS' },
+  description: 'Samples, results, reports and bills for small diagnostic labs.',
   icons: {
     icon: [
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico" },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico' },
     ],
-    apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
-  manifest: "/site.webmanifest",
+  manifest: '/site.webmanifest',
 };
 
-import { QueryProvider } from "@/providers/query-provider";
-import { AuthProvider } from "@/providers/auth-provider";
+/** `cover` gives the bottom bar the real size of the phone's own bar (safe-area-inset). */
+export const viewport: Viewport = { themeColor: '#06323a', viewportFit: 'cover' };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
-      suppressHydrationWarning
-    >
-      <body
-        className="min-h-full flex flex-col font-sans bg-background text-foreground"
-        suppressHydrationWarning
-      >
+    // Browser extensions change these two tags before React starts.
+    <html lang="en" className={schibstedGrotesk.variable} suppressHydrationWarning>
+      <body className="min-h-dvh bg-background font-sans text-foreground antialiased" suppressHydrationWarning>
+        <FaultListener />
         <AuthProvider>
           <QueryProvider>{children}</QueryProvider>
         </AuthProvider>
@@ -58,4 +37,3 @@ export default function RootLayout({
     </html>
   );
 }
-

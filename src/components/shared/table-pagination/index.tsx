@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense } from 'react';
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { DEFAULT_PAGE_SIZE } from '@/hooks/use-table-page';
 import { useURLState } from '@/hooks/use-url-state';
 import { cn } from '@/lib/utils';
@@ -42,99 +42,32 @@ function TablePaginationInner({
   };
 
   return (
-    <div
-      className={cn(
-        'flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border bg-card/50 text-xs text-muted-foreground',
-        className,
-      )}
-    >
-      {/* Record Counter */}
-      <div className="flex items-center gap-1.5">
-        <span>
-          Showing <strong className="text-foreground font-semibold tabular-nums">{startItem}</strong> to{' '}
-          <strong className="text-foreground font-semibold tabular-nums">{endItem}</strong> of{' '}
-          <strong className="text-foreground font-semibold tabular-nums">{totalCount}</strong> records
-        </span>
-      </div>
-
-      {/* Page Navigation & Size Selector */}
-      <div className="flex items-center gap-4">
-        {/* Page Size Selector */}
-        <div className="flex items-center gap-1.5">
-          <span>Rows per page:</span>
-          <Select
-            value={limit}
-            onChange={(e) => handleLimitChange(Number(e.target.value))}
-            className="h-7 w-auto px-2 text-xs"
-            aria-label="Rows per page"
-          >
-            {pageSizeOptions.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
+    <div className={cn('flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-line px-4 py-3 text-muted-foreground', className)}>
+      <p>
+        <span className="font-semibold text-foreground">
+          {startItem}–{endItem}
+        </span>{' '}
+        of {totalCount}
+      </p>
+      <div className="flex items-center gap-2">
+        <label className="mr-2 hidden items-center gap-2 sm:flex">
+          Rows
+          <Select value={limit} onChange={(event) => handleLimitChange(Number(event.target.value))} className="w-auto pr-2 pl-3">
+            {pageSizeOptions.map((option) => (
+              <option key={option} value={option}>
+                {option}
               </option>
             ))}
           </Select>
-        </div>
-
-        {/* Page Jump Controls */}
-        <div className="flex items-center gap-1">
-          <span className="font-mono text-xs mr-2">
-            Page <strong className="text-foreground font-semibold">{safePage}</strong> of{' '}
-            <strong className="text-foreground font-semibold">{totalPages}</strong>
-          </span>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => handlePageChange(1)}
-            disabled={safePage <= 1}
-            className="h-7 w-7 p-0"
-            title="First page"
-            aria-label="First page"
-          >
-            <ChevronsLeft className="w-3.5 h-3.5" />
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => handlePageChange(safePage - 1)}
-            disabled={safePage <= 1}
-            className="h-7 w-7 p-0"
-            title="Previous page"
-            aria-label="Previous page"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => handlePageChange(safePage + 1)}
-            disabled={safePage >= totalPages}
-            className="h-7 w-7 p-0"
-            title="Next page"
-            aria-label="Next page"
-          >
-            <ChevronRight className="w-3.5 h-3.5" />
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => handlePageChange(totalPages)}
-            disabled={safePage >= totalPages}
-            className="h-7 w-7 p-0"
-            title="Last page"
-            aria-label="Last page"
-          >
-            <ChevronsRight className="w-3.5 h-3.5" />
-          </Button>
-        </div>
+        </label>
+        <Button type="button" variant="outline" onClick={() => handlePageChange(safePage - 1)} disabled={safePage <= 1} className="pl-3">
+          <ChevronLeft className="size-4.5" />
+          Back
+        </Button>
+        <Button type="button" variant="outline" onClick={() => handlePageChange(safePage + 1)} disabled={safePage >= totalPages} className="pr-3">
+          Next
+          <ChevronRight className="size-4.5" />
+        </Button>
       </div>
     </div>
   );
@@ -143,13 +76,7 @@ function TablePaginationInner({
 /** Pages of a table. The page and its size live in the URL (see `useTablePage`), which needs Suspense when prerendering. */
 export function TablePagination(props: TablePaginationProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex items-center justify-between px-4 py-3 border-t border-border bg-card/50 text-xs text-muted-foreground h-12">
-          <span>Loading pagination...</span>
-        </div>
-      }
-    >
+    <Suspense>
       <TablePaginationInner {...props} />
     </Suspense>
   );

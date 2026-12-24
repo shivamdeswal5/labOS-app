@@ -6,7 +6,7 @@
 export type AppRole = 'OWNER' | 'PATHOLOGIST' | 'TECHNICIAN' | 'PHLEBOTOMIST';
 
 export type Permission =
-  // Clinical Reports & Worklist
+  // Reports
   | 'REPORTS:VIEW'
   | 'REPORTS:CREATE'
   | 'REPORTS:ENTRY'
@@ -36,7 +36,6 @@ export interface RoleMetadata {
   displayName: string;
   badgeLabel: string;
   description: string;
-  badgeColorClass: string;
 }
 
 export const ROLE_METADATA: Record<AppRole, RoleMetadata> = {
@@ -45,28 +44,24 @@ export const ROLE_METADATA: Record<AppRole, RoleMetadata> = {
     displayName: 'Lab owner',
     badgeLabel: 'Owner',
     description: 'Everything: samples, billing, doctors, tests, staff and settings.',
-    badgeColorClass: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-300 dark:border-amber-800',
   },
   PATHOLOGIST: {
     role: 'PATHOLOGIST',
     displayName: 'Pathologist',
     badgeLabel: 'Pathologist',
     description: 'Checks results and signs reports.',
-    badgeColorClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
   },
   TECHNICIAN: {
     role: 'TECHNICIAN',
     displayName: 'Lab technician',
     badgeLabel: 'Technician',
-    description: 'Registers patients, enters results, takes payments and plans home collections. Cannot sign reports.',
-    badgeColorClass: 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+    description: 'Registers patients, enters results, takes payments and plans home visits. Cannot sign reports.',
   },
   PHLEBOTOMIST: {
     role: 'PHLEBOTOMIST',
     displayName: 'Phlebotomist',
     badgeLabel: 'Phlebotomist',
-    description: 'Sees home collections and records the samples taken.',
-    badgeColorClass: 'bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300 border-violet-300 dark:border-violet-800',
+    description: 'Sees home visits and records the samples taken.',
   },
 };
 
@@ -126,7 +121,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, Permission[]> = {
 export const ROUTE_PERMISSIONS: Record<string, AppRole[]> = {
   '/': ['OWNER', 'PATHOLOGIST', 'TECHNICIAN'],
   '/reports/new': ['OWNER', 'TECHNICIAN'],
-  '/accessions': ['OWNER', 'PATHOLOGIST', 'TECHNICIAN'],
+  '/messages': ['OWNER', 'PATHOLOGIST', 'TECHNICIAN'],
   '/patients': ['OWNER', 'PATHOLOGIST', 'TECHNICIAN'],
   '/collections': ['OWNER', 'TECHNICIAN', 'PHLEBOTOMIST'],
   '/referrals': ['OWNER', 'PATHOLOGIST', 'TECHNICIAN'],
@@ -135,5 +130,5 @@ export const ROUTE_PERMISSIONS: Record<string, AppRole[]> = {
   '/settings': ['OWNER'],
 };
 
-/** The first page a role works on; the dashboard is refused to phlebotomists. */
+/** The first page a role works on; Today is refused to phlebotomists. */
 export const homeRouteFor = (role: AppRole | null): string => (role === 'PHLEBOTOMIST' ? '/collections' : '/');

@@ -1,4 +1,4 @@
-import { EllipsisCell } from '@/components/shared';
+import { CutText } from '@/components/shared/cut-text';
 import type { OutsourcedTest } from '@/features/referrals/referrals.interface';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
 import { SendOutActions, type SendOutActionHandlers } from '../send-out-actions';
@@ -11,7 +11,7 @@ export function SendOutList({ tests, ...actions }: SendOutActionHandlers & { tes
   return (
     <>
       <div className="hidden md:block overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
-        <table className="w-full text-left text-xs">
+        <table className="w-full text-left text-sm">
           <thead className="bg-muted/40 text-muted-foreground border-b border-border">
             <tr>
               <th className="py-2.5 px-3 font-semibold">Patient</th>
@@ -27,11 +27,11 @@ export function SendOutList({ tests, ...actions }: SendOutActionHandlers & { tes
               <tr key={test.id} className="align-top">
                 <td className="py-3 px-3">
                   <p className="font-semibold text-foreground">{test.patientName}</p>
-                  <p className="font-mono text-muted-foreground">{test.reportNumber}</p>
+                  <p className="text-muted-foreground">{test.reportNumber}</p>
                 </td>
                 <td className="py-3 px-3 max-w-56">
-                  <EllipsisCell value={test.testName} className="text-foreground" />
-                  {test.resultSummary && <EllipsisCell value={test.resultSummary} className="text-muted-foreground" />}
+                  <CutText className="text-foreground">{test.testName}</CutText>
+                  {test.resultSummary && <CutText className="text-muted-foreground">{test.resultSummary}</CutText>}
                 </td>
                 <td className="py-3 px-3">
                   <p className="text-foreground">{test.referenceLabName}</p>
@@ -41,7 +41,7 @@ export function SendOutList({ tests, ...actions }: SendOutActionHandlers & { tes
                   <SendOutStatusBadge status={test.status} />
                   {test.sentAt && <p className="text-muted-foreground whitespace-nowrap">Sent {formatDateTime(test.sentAt)}</p>}
                 </td>
-                <td className="py-3 px-3 text-right font-mono">{costOf(test)}</td>
+                <td className="py-3 px-3 text-right">{costOf(test)}</td>
                 <td className="py-2 px-3">
                   <SendOutActions test={test} {...actions} />
                 </td>
@@ -53,11 +53,11 @@ export function SendOutList({ tests, ...actions }: SendOutActionHandlers & { tes
 
       <ul className="md:hidden space-y-3">
         {tests.map((test) => (
-          <li key={test.id} className="p-4 bg-card rounded-xl border border-border shadow-sm space-y-2 text-xs">
+          <li key={test.id} className="p-4 bg-card rounded-xl border border-border shadow-sm space-y-2 text-sm">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-semibold text-sm text-foreground">{test.patientName}</p>
-                <p className="font-mono text-muted-foreground">{test.reportNumber}</p>
+                <p className="text-muted-foreground">{test.reportNumber}</p>
               </div>
               <SendOutStatusBadge status={test.status} />
             </div>

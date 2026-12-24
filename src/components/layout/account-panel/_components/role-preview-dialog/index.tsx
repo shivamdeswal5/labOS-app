@@ -34,15 +34,15 @@ export function RolePreviewDialog({ isOpen, onClose }: RolePreviewDialogProps) {
               onClose();
             }}
             className={cn(
-              'w-full p-3.5 rounded-lg border text-left flex items-start justify-between gap-3 transition-colors',
-              role === currentRole ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50',
+              'flex w-full items-start justify-between gap-3 rounded-lg border p-3.5 text-left',
+              role === currentRole ? 'border-primary bg-chosen' : 'hover:bg-accent',
             )}
           >
             <span>
-              <span className="block text-sm font-semibold text-foreground">{displayName}</span>
-              <span className="block text-xs text-muted-foreground mt-0.5">{description}</span>
+              <span className="block font-semibold">{displayName}</span>
+              <span className="block text-sm text-muted-foreground">{description}</span>
             </span>
-            {role === currentRole && <Check aria-label="Current" className="w-4 h-4 text-primary shrink-0" />}
+            {role === currentRole && <Check aria-label="Current" className="size-5 text-primary shrink-0" />}
           </button>
         ))}
       </div>

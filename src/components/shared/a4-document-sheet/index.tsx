@@ -38,7 +38,7 @@ export function A4DocumentSheet({ report, lab, outsourcedTests = [], printSettin
     <div
       id="printSheet"
       className={cn(
-        'w-full max-w-[820px] bg-white text-zinc-900 shadow-xl p-6 sm:p-10 flex flex-col gap-5 border border-zinc-200 print:shadow-none print:border-none print:px-10 print:m-0 print:max-w-none',
+        'w-full max-w-[820px] bg-white text-zinc-900 shadow-xl p-4 sm:p-10 flex flex-col gap-5 border border-zinc-200 print:shadow-none print:border-none print:px-10 print:m-0 print:max-w-none',
         isHeaderPrinted ? 'print:pt-0' : 'print:pt-8',
         isFooterPrinted ? 'print:pb-0' : 'print:pb-8',
         !isSigned && 'draft-watermark',

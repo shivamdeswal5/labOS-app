@@ -27,10 +27,8 @@ function Referrals() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title="Referrals"
+        title="Doctors"
         subtitle={canViewDoctors ? 'Doctors who refer patients, and tests you send to other labs' : 'Tests you send to other labs'}
-        icon={<Stethoscope className="w-4 h-4" />}
-        breadcrumbs={[{ label: 'Referrals' }]}
       />
       {canViewDoctors && (
         <SegmentedTabs

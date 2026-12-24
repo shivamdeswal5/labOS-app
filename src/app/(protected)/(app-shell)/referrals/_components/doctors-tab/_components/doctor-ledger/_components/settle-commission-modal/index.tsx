@@ -30,7 +30,7 @@ export function SettleCommissionModal({ doctor, entries: currentEntries, onClose
           Mark <strong>{formatCurrency(total)}</strong> for {entries.length} {entries.length === 1 ? 'entry' : 'entries'} as paid to{' '}
           <strong>{doctor.name}</strong>?
         </p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           LabOS does not send any money. Pay the doctor first, then mark it here. This cannot be undone.
         </p>
         <FormError title="Nothing was marked as paid" error={settleCommission.error} />

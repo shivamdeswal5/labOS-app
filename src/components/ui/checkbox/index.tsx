@@ -4,6 +4,6 @@ import { cn } from '@/lib/utils';
 export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>;
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({ className, ...props }, ref) => (
-  <input ref={ref} type="checkbox" className={cn('h-4 w-4 shrink-0 rounded border-input accent-primary', className)} {...props} />
+  <input ref={ref} type="checkbox" className={cn('size-5.5 shrink-0 accent-primary', className)} {...props} />
 ));
 Checkbox.displayName = 'Checkbox';

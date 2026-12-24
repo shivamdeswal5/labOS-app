@@ -2,11 +2,12 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Download, Loader2, Printer } from 'lucide-react';
-import { QueryErrorState } from '@/components/shared';
+import { Download, FileQuestion, Loader2, Printer } from 'lucide-react';
+import { EmptyState, QueryErrorState } from '@/components/shared';
 import { A4DocumentSheet } from '@/components/shared/a4-document-sheet';
 import { Button } from '@/components/ui/button';
 import { SegmentedTabs } from '@/components/ui/segmented-tabs';
+import { isNotFound } from '@/config/api-error';
 import { getSharedReportPdf } from '@/features/reports/get-shared-report-pdf/get-shared-report-pdf.service';
 import { useGetSharedReport } from '@/features/reports/get-shared-report/use-get-shared-report';
 import { saveReportPdf } from '@/lib/save-report-pdf';
@@ -33,8 +34,8 @@ export function SharedReportPage({ token }: SharedReportPageProps) {
   return (
     <div className="min-h-screen flex flex-col bg-muted text-foreground">
       <header className="sticky top-0 z-40 bg-card border-b border-border print:hidden">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <p className="font-bold text-sm truncate">{report?.lab.name}</p>
+        <div className="max-w-6xl mx-auto px-4 py-2 min-h-16 flex items-center justify-between gap-4">
+          <p className="min-w-0 font-bold leading-tight">{report?.lab.name ?? 'Your lab report'}</p>
           {report && (
             <div className="flex gap-2 shrink-0">
               <Button
@@ -48,7 +49,7 @@ export function SharedReportPage({ token }: SharedReportPageProps) {
                 <Download className="w-3.5 h-3.5" />
                 {downloadPdf.isPending ? 'Downloading…' : 'Download PDF'}
               </Button>
-              <Button type="button" size="sm" onClick={() => window.print()} className="gap-1.5">
+              <Button type="button" size="sm" onClick={() => window.print()} className="hidden gap-1.5 sm:inline-flex">
                 <Printer className="w-3.5 h-3.5" />
                 Print
               </Button>
@@ -63,7 +64,14 @@ export function SharedReportPage({ token }: SharedReportPageProps) {
             The PDF was not downloaded: {downloadPdf.error.message}
           </p>
         )}
-        {error && <QueryErrorState title="This report cannot be opened" error={error} onRetry={refetch} isRetrying={isFetching} />}
+        {isNotFound(error) && (
+          <EmptyState
+            icon={FileQuestion}
+            title="This link does not open a report"
+            description="It may be old or not complete. Ask your lab to send the report again."
+          />
+        )}
+        {error && !isNotFound(error) && <QueryErrorState title="This report cannot be opened" error={error} onRetry={refetch} isRetrying={isFetching} />}
         {!report && !error && (
           <p className="flex items-center gap-2 p-16 text-sm text-muted-foreground">
             <Loader2 className="w-5 h-5 animate-spin" />
@@ -85,7 +93,7 @@ export function SharedReportPage({ token }: SharedReportPageProps) {
           </>
         )}
       </main>
-      <footer className="py-4 text-center text-xs text-muted-foreground print:hidden">Made with LabOS</footer>
+      <footer className="py-4 text-center text-sm text-muted-foreground print:hidden">Made with LabOS</footer>
     </div>
   );
 }

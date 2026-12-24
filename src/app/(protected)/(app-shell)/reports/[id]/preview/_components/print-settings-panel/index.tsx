@@ -37,14 +37,14 @@ export function PrintSettingsPanel({
   return (
     <section aria-label="Paper" className="space-y-3 p-3 rounded-xl bg-card border border-border print:hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
           <SegmentedTabs
             label="Paper in the printer"
             tabs={STATIONERY_OPTIONS}
             value={stationeryType}
             onChange={(next) => onChange({ ...settings, stationeryType: next })}
           />
-          <p className="text-xs text-muted-foreground">{option?.description}</p>
+          <p className="text-sm text-muted-foreground">{option?.description}</p>
         </div>
         {isChanged && (
           <div className="flex items-center gap-2">
@@ -82,7 +82,7 @@ export function PrintSettingsPanel({
               onChange={(next) => onChange({ ...settings, footerMarginMm: next })}
             />
           )}
-          <label className="flex items-center gap-2 text-xs text-foreground cursor-pointer self-end pb-1.5">
+          <label className="flex items-center gap-2 text-sm text-foreground cursor-pointer self-end pb-1.5">
             <Checkbox checked={isBlankAreaVisible} onChange={(event) => onBlankAreaVisibleChange(event.target.checked)} />
             Show the empty space on screen
           </label>

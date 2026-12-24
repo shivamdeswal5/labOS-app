@@ -11,19 +11,19 @@ interface StatCardProps {
   href?: string;
 }
 
-const CARD_CLASS = 'block p-4 bg-card rounded-lg border border-border shadow-xs';
+const CARD_CLASS = 'block rounded-xl bg-card p-4 shadow-sheet';
 
 /** One figure in the row of figures at the top of a page. */
 export function StatCard({ label, value, detail, icon: Icon, href }: StatCardProps) {
   const content = (
     <>
-      <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
+      <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
         <span>{label}</span>
         <Icon className="w-4 h-4 shrink-0" />
       </div>
       <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2">
-        <span className="text-2xl font-bold font-mono tracking-tight tabular-nums text-foreground">{value}</span>
-        {detail && <span className="text-xs text-muted-foreground">{detail}</span>}
+        <span className="text-2xl font-medium tracking-tight sm:text-3xl">{value}</span>
+        {detail && <span className="text-sm text-muted-foreground">{detail}</span>}
       </div>
     </>
   );

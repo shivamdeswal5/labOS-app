@@ -1,3 +1,5 @@
+import { describeFailure } from '@/config/api-error';
+
 interface FormErrorProps {
   /** What did not happen, e.g. "The invoice was not saved". */
   title: string;
@@ -9,7 +11,7 @@ export function FormError({ title, error }: FormErrorProps) {
   if (!error) return null;
   return (
     <p role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-sm text-destructive">
-      {title}: {error.message}
+      {describeFailure(title, error)}
     </p>
   );
 }

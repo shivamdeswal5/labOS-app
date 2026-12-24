@@ -26,13 +26,13 @@ export function PathologistSignaturesSection() {
     <div className="bg-card rounded-xl p-6 border border-border shadow-sm space-y-6">
       <div className="pb-4 border-b border-border">
         <h2 className="text-lg font-semibold text-foreground tracking-tight">Signatures and registration numbers</h2>
-        <p className="text-xs text-muted-foreground mt-0.5">
+        <p className="text-sm text-muted-foreground mt-0.5">
           Only a pathologist, or the owner, with a medical council registration number can finalize or amend reports.
         </p>
       </div>
 
       {isPending ? (
-        <p className="text-xs text-muted-foreground">Loading signatories…</p>
+        <p className="text-sm text-muted-foreground">Loading signatories…</p>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {signatories.map((signatory) => (

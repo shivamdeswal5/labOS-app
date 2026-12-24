@@ -1,8 +1,9 @@
 import { Loader2 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { describeFailure } from '@/config/api-error';
 import type { StaffMember } from '@/features/labs/labs.interface';
 import { ROLE_METADATA } from '@/lib/access-control';
-import { cn } from '@/lib/utils';
 import { TEAM_COLUMN_COUNT } from '../../team-roles-section.constants';
 import { InviteLinkPanel } from '../invite-link-panel';
 
@@ -33,25 +34,23 @@ export function StaffRow({ staff, labName, isBusy, isCreatingLink, linkError, in
       <tr className="hover:bg-muted/30 transition-colors">
         <td className="py-3 px-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-md bg-secondary text-foreground font-semibold font-mono text-xs flex items-center justify-center border border-border shrink-0">
+            <div className="w-8 h-8 rounded-md bg-secondary text-foreground font-semibold text-sm flex items-center justify-center border border-border shrink-0">
               {initialsOf(staff.fullName)}
             </div>
             <div className="min-w-0">
-              <div className="font-medium text-foreground truncate">
+              <div className="font-medium text-foreground wrap-anywhere">
                 {staff.fullName}
               </div>
               {staff.qualification && (
-                <div className="text-xs text-muted-foreground truncate">{staff.qualification}</div>
+                <div className="text-sm text-muted-foreground wrap-anywhere">{staff.qualification}</div>
               )}
             </div>
           </div>
         </td>
         <td className="py-3 px-4">
-          <span className={cn('inline-flex items-center px-2 py-0.5 rounded border text-xs font-semibold', role.badgeColorClass)}>
-            {role.badgeLabel}
-          </span>
+          <Badge variant="secondary">{role.badgeLabel}</Badge>
         </td>
-        <td className="py-3 px-4 font-mono text-xs text-muted-foreground">
+        <td className="py-3 px-4 text-sm text-muted-foreground">
           {staff.councilRegistrationNumber ?? '—'}
         </td>
         <td className="py-3 px-4 text-right">
@@ -75,8 +74,8 @@ export function StaffRow({ staff, labName, isBusy, isCreatingLink, linkError, in
       </tr>
       {linkError && (
         <tr>
-          <td colSpan={TEAM_COLUMN_COUNT} className="px-4 pb-3 text-xs text-destructive">
-            No link was created: {linkError.message}
+          <td colSpan={TEAM_COLUMN_COUNT} className="px-4 pb-3 text-sm text-destructive">
+            {describeFailure('No link was created', linkError)}
           </td>
         </tr>
       )}

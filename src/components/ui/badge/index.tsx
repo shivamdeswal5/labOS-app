@@ -2,36 +2,24 @@ import type { HTMLAttributes } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
-export const badgeVariants = cva(
-  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
-  {
-    variants: {
-      variant: {
-        default:
-          'border-transparent bg-primary text-primary-foreground shadow hover:bg-primary/80',
-        secondary:
-          'border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80',
-        destructive:
-          'border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80',
-        outline: 'text-foreground',
-        success:
-          'border-transparent bg-emerald-600 text-white shadow hover:bg-emerald-700',
-        warning:
-          'border-transparent bg-amber-500 text-white shadow hover:bg-amber-600',
-      },
-    },
-    defaultVariants: {
-      variant: 'default',
+const badgeVariants = cva('inline-flex w-fit items-center whitespace-nowrap rounded-[7px] px-2 py-px text-sm font-semibold', {
+  variants: {
+    variant: {
+      default: 'bg-chosen text-chosen-foreground',
+      secondary: 'bg-secondary text-muted-foreground',
+      destructive: 'bg-critical-wash text-destructive',
+      outline: 'text-foreground shadow-raised',
+      success: 'bg-signed-wash text-signed',
+      warning: 'bg-caution-wash text-caution',
     },
   },
-);
+  defaultVariants: { variant: 'default' },
+});
 
 export interface BadgeProps
-  extends HTMLAttributes<HTMLDivElement>,
+  extends HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof badgeVariants> {}
 
 export function Badge({ className, variant, ...props }: BadgeProps) {
-  return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props} />
-  );
+  return <span className={cn(badgeVariants({ variant }), className)} {...props} />;
 }

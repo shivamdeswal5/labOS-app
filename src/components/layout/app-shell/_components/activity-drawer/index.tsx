@@ -31,24 +31,21 @@ export function ActivityDrawer({ isOpen, onClose }: ActivityDrawerProps) {
     <Drawer
       isOpen={isOpen}
       onClose={onClose}
-      label="Lab activity"
-      title={
-        <div>
-          <h2 className="text-base font-bold text-foreground">Lab activity</h2>
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span className={cn('w-1.5 h-1.5 rounded-full', status === 'CONNECTED' ? 'bg-emerald-500' : 'bg-amber-500')} />
-            {STATUS_TEXT[status]}
-          </p>
-        </div>
+      title="Lab activity"
+      description={
+        <span className="flex items-center gap-2">
+          <span className={cn('size-2 rounded-full', status === 'CONNECTED' ? 'bg-signed' : 'bg-input')} />
+          {STATUS_TEXT[status]}
+        </span>
       }
     >
-      <div className="p-4 space-y-2.5">
+      <div className="space-y-3">
         {events.length === 0 ? (
-          <p className="py-16 text-center text-sm text-muted-foreground">Nothing yet. Signed reports and home collections show up here.</p>
+          <p className="py-16 text-center text-muted-foreground">Nothing yet. Signed reports and home visits show up here.</p>
         ) : (
           <>
             <div className="flex justify-end">
-              <Button type="button" variant="ghost" size="sm" onClick={clearEvents} className="h-7 text-xs">
+              <Button type="button" variant="ghost" size="sm" onClick={clearEvents}>
                 Clear list
               </Button>
             </div>
@@ -58,15 +55,15 @@ export function ActivityDrawer({ isOpen, onClose }: ActivityDrawerProps) {
                 return (
                   <li
                     key={event.traceId}
-                    className={cn('p-3 rounded-lg border text-sm', tone === 'critical' ? 'border-destructive/40 bg-destructive/5' : 'border-border')}
+                    className={cn('rounded-xl border p-3.5', tone === 'critical' && 'border-critical-line bg-critical-wash')}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="font-semibold text-foreground">{title}</span>
-                      <time className="text-xs text-muted-foreground shrink-0">{formatDateTime(event.timestamp)}</time>
+                      <span className="font-semibold">{title}</span>
+                      <time className="shrink-0 text-sm text-muted-foreground">{formatDateTime(event.timestamp)}</time>
                     </div>
-                    {detail && <p className="text-xs text-muted-foreground mt-0.5">{detail}</p>}
+                    {detail && <p className="text-sm text-muted-foreground">{detail}</p>}
                     {href && canAccessRoute(href.split('?')[0]) && (
-                      <Link href={href} onClick={onClose} className="inline-block mt-1.5 text-xs font-semibold text-primary hover:underline">
+                      <Link href={href} onClick={onClose} className="mt-1 inline-block font-semibold text-primary hover:underline">
                         Open
                       </Link>
                     )}

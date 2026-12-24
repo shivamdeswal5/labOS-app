@@ -21,22 +21,22 @@ export function SignatoryCard({ signatory, isCurrentUser }: SignatoryCardProps) 
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="font-semibold text-sm text-foreground">{signatory.fullName}</h3>
-          <p className="text-xs text-muted-foreground">{signatory.qualification || 'Qualification not added'}</p>
+          <p className="text-sm text-muted-foreground">{signatory.qualification || 'Qualification not added'}</p>
         </div>
-        <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-secondary text-foreground border border-border">
+        <span className="px-2 py-0.5 rounded text-sm bg-secondary text-foreground border border-border">
           {ROLE_METADATA[signatory.role].badgeLabel}
         </span>
       </div>
 
-      <div className="flex items-center justify-between gap-2 bg-card p-3 rounded-md border border-border text-xs">
+      <div className="flex items-center justify-between gap-2 bg-card p-3 rounded-md border border-border text-sm">
         <span className="text-muted-foreground">Council registration</span>
-        <span className="font-mono font-semibold text-foreground">
+        <span className="font-semibold text-foreground">
           {signatory.councilRegistrationNumber || 'Not added: cannot sign reports'}
         </span>
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-xs font-semibold text-muted-foreground block">Signature</span>
+        <span className="text-sm font-semibold text-muted-foreground block">Signature</span>
         <div className="h-28 bg-white rounded-md border border-dashed border-border p-3 flex items-center justify-center">
           {signatory.signatureUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- image data, nothing for Next to optimise
@@ -46,7 +46,7 @@ export function SignatoryCard({ signatory, isCurrentUser }: SignatoryCardProps) 
               className="max-h-full max-w-full object-contain"
             />
           ) : (
-            <span className="text-xs text-zinc-500">No signature uploaded</span>
+            <span className="text-sm text-zinc-500">No signature uploaded</span>
           )}
         </div>
       </div>

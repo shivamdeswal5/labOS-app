@@ -50,7 +50,7 @@ export function BankTransferForm({ plan, cycle, account, defaultGstin, onDone }:
       <dl className="grid grid-cols-2 gap-3 p-4 rounded-lg border border-border text-sm">
         {details.map(({ label, value }) => (
           <div key={label}>
-            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dt className="text-sm text-muted-foreground">{label}</dt>
             <dd className="font-semibold select-all">{value}</dd>
           </div>
         ))}

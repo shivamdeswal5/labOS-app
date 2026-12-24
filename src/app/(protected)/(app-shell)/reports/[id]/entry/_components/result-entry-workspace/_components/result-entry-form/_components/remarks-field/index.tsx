@@ -37,18 +37,16 @@ export function RemarksField({ report, values, remarks, onRemarksChange }: Remar
   return (
     <div className="p-3 bg-muted/40 rounded-lg border border-border space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor="clinicalRemarks" className="text-xs font-semibold text-foreground">
+        <label htmlFor="clinicalRemarks" className="text-sm font-semibold text-foreground">
           Remarks
         </label>
         {canEditResults && (
           <Button
             type="button"
             variant="outline"
-            size="sm"
             onClick={suggestRemarks}
             disabled={generateRemarks.isPending || draftValues.length === 0}
             title={draftValues.length === 0 ? 'Enter results first' : 'Replaces the text below with an AI draft for you to check'}
-            className="h-7 gap-1.5 text-xs"
           >
             {generateRemarks.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
             {generateRemarks.isPending ? 'Writing…' : 'Draft with AI'}
@@ -62,10 +60,10 @@ export function RemarksField({ report, values, remarks, onRemarksChange }: Remar
         onChange={(event) => onRemarksChange(event.target.value)}
         rows={3}
         placeholder="Interpretation or notes to print on the report"
-        className="text-xs"
+        className="text-sm"
       />
       {generateRemarks.error && (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           No draft was written: {generateRemarks.error.message}
         </p>
       )}

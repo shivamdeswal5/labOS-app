@@ -53,19 +53,19 @@ export function IncomeStatement() {
       <div data-printable-area="true" className="bg-card border border-border rounded-xl p-5 sm:p-8 space-y-5 text-sm">
         <div className="border-b border-border pb-4">
           <h2 className="text-base font-bold text-foreground">{lab?.name}</h2>
-          <p className="text-xs text-muted-foreground">Income and expenses, {month} so far</p>
+          <p className="text-sm text-muted-foreground">Income and expenses, {month} so far</p>
         </div>
 
         <dl className="divide-y divide-border border border-border rounded-lg">
           {rows.map((row) => (
             <div key={row.label} className={cn('flex justify-between p-3', row.isTotal && 'bg-muted/40 font-semibold')}>
               <dt className="text-foreground">{row.label}</dt>
-              <dd className="font-mono text-foreground">{formatCurrency(row.amount)}</dd>
+              <dd className="text-foreground">{formatCurrency(row.amount)}</dd>
             </div>
           ))}
         </dl>
 
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Based only on bills and expenses recorded in LabOS this month. Fees paid to referral laboratories and
           commissions paid to doctors are included only if you also record them as expenses.
         </p>

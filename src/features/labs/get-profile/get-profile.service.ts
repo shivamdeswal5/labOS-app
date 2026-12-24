@@ -1,5 +1,6 @@
 import { StatusCodes } from 'http-status-codes';
-import { api, ApiError } from '@/config/api-client';
+import { api } from '@/config/api-client';
+import { ApiError } from '@/config/api-error';
 import type { CurrentProfile } from './get-profile.interface';
 
 /** GET /labs/me. `null` means the account has no profile yet (it is still onboarding); other failures throw. */

@@ -21,7 +21,7 @@ export function ParameterCard({ result, language }: ParameterCardProps) {
           <Badge variant={BADGE_VARIANTS[result.status]}>{texts.status[result.status]}</Badge>
         </p>
         <p className="font-bold tabular-nums">
-          {result.value} <span className="text-xs font-normal text-muted-foreground">{result.unit}</span>
+          {result.value} <span className="text-sm font-normal text-muted-foreground">{result.unit}</span>
         </p>
       </div>
       <p className="text-muted-foreground">

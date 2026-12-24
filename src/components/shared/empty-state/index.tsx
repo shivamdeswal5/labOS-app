@@ -1,46 +1,27 @@
-'use client';
-
 import type { ComponentType, ReactNode } from 'react';
-import { Inbox } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface EmptyStateProps {
   icon?: ComponentType<{ className?: string }>;
   title: string;
+  /** What to do next. */
   description?: string;
   action?: ReactNode;
   className?: string;
 }
 
-/**
- * EmptyState
- * Standardized empty state card for tables, worklists, and drawers.
- * Provides clear clinical context and optional action trigger.
- */
-export function EmptyState({
-  icon: Icon = Inbox,
-  title,
-  description,
-  action,
-  className,
-}: EmptyStateProps) {
+/** Says why there is nothing here and what to do about it. */
+export function EmptyState({ icon: Icon, title, description, action, className }: EmptyStateProps) {
   return (
-    <div
-      className={cn(
-        'flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-xl border border-dashed border-border bg-card/40 my-4',
-        className,
+    <div className={cn('flex flex-col items-center px-6 py-14 text-center', className)}>
+      {Icon && (
+        <span className="mb-4 flex size-12 items-center justify-center rounded-xl bg-chosen text-primary">
+          <Icon className="size-6" />
+        </span>
       )}
-    >
-      <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground mb-3">
-        <Icon className="w-6 h-6" />
-      </div>
-      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-      {description && (
-        <p className="text-xs text-muted-foreground max-w-sm mt-1 mb-4 leading-relaxed">
-          {description}
-        </p>
-      )}
-      {action && <div className="mt-1">{action}</div>}
+      <h2 className="text-lg font-semibold">{title}</h2>
+      {description && <p className="mt-1 max-w-md text-muted-foreground">{description}</p>}
+      {action && <div className="mt-5 flex flex-wrap justify-center gap-2.5">{action}</div>}
     </div>
   );
 }

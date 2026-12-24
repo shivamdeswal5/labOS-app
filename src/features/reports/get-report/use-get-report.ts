@@ -10,7 +10,5 @@ export function useGetReport(reportId: string) {
     queryFn: () => getReport(reportId),
     enabled: Boolean(reportId),
     staleTime: 10 * 1000,
-    refetchOnWindowFocus: false,
-    retry: 1,
   });
 }

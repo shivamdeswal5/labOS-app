@@ -31,18 +31,18 @@ export function PlanCard({ plan, cycle, action, onChoose }: PlanCardProps) {
     >
       <div>
         <h3 className="font-bold text-foreground">{plan.name}</h3>
-        <p className="mt-1 text-xs text-muted-foreground">{plan.description}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{plan.description}</p>
       </div>
       <div>
-        <p className="text-2xl font-bold tabular-nums text-foreground">
+        <p className="text-2xl font-bold text-foreground">
           {formatCurrency(priceOf(plan, cycle))}
           <span className="text-sm font-normal text-muted-foreground"> a {cycle === 'YEARLY' ? 'year' : 'month'}</span>
         </p>
         {cycle === 'YEARLY' && yearlySaving > 0 && (
-          <p className="text-xs text-emerald-700 dark:text-emerald-400">{formatCurrency(yearlySaving)} less than paying every month</p>
+          <p className="text-sm text-emerald-700">{formatCurrency(yearlySaving)} less than paying every month</p>
         )}
       </div>
-      <ul className="flex-1 space-y-1.5 pt-4 border-t border-border text-xs">
+      <ul className="flex-1 space-y-1.5 pt-4 border-t border-border text-sm">
         {toPlanFeatures(plan.featureEntitlements).map((feature) => (
           <li key={feature} className="flex items-start gap-2">
             <Check className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />

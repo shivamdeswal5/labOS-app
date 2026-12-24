@@ -1,24 +1,25 @@
-'use client';
-
-import { AlertCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type { QueryErrorStateProps } from './query-error-state.interface';
+
+interface QueryErrorStateProps {
+  /** What failed to load, e.g. "The bills could not be loaded". */
+  title: string;
+  error: Error | null;
+  onRetry: () => void;
+  isRetrying?: boolean;
+  className?: string;
+}
 
 /** Shown when a query fails, so a failed request never looks like an empty list. */
 export function QueryErrorState({ title, error, onRetry, isRetrying, className }: QueryErrorStateProps) {
-  const message = error instanceof Error ? error.message : 'Something went wrong. Check your connection and try again.';
-
   return (
-    <div role="alert" className={cn('p-5 rounded-xl border border-destructive/20 bg-destructive/5 space-y-3', className)}>
-      <div className="flex items-center gap-2 text-sm font-semibold text-destructive">
-        <AlertCircle className="w-4 h-4 shrink-0" />
-        <span>{title}</span>
+    <div role="alert" className={cn('flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl bg-critical-wash p-4 pl-5', className)}>
+      <div>
+        <h2 className="font-semibold text-destructive">{title}</h2>
+        <p>{error?.message}</p>
       </div>
-      <p className="text-xs text-muted-foreground">{message}</p>
-      <Button size="sm" variant="outline" onClick={onRetry} disabled={isRetrying} className="gap-1.5 text-xs">
-        <RefreshCw className={cn('w-3.5 h-3.5', isRetrying && 'animate-spin')} />
-        Try again
+      <Button type="button" variant="outline" onClick={onRetry} disabled={isRetrying}>
+        {isRetrying ? 'Trying again…' : 'Try again'}
       </Button>
     </div>
   );

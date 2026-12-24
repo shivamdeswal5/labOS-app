@@ -5,11 +5,14 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { FileSpreadsheet, FileText } from 'lucide-react';
-import { useEnterResults } from '@/features/reports/enter-results/use-enter-results';
+import { SegmentedTabs } from '@/components/ui/segmented-tabs';
+import { describeFailure } from '@/config/api-error';
 import { useFinalizeReport } from '@/features/reports/finalize-report/use-finalize-report';
 import type { DetailedReport } from '@/features/reports/reports.interface';
 import { cn } from '@/lib/utils';
-import { testsWithoutResult, toEnterResultsRequest, toFormValues, type ResultEntryValues } from './result-entry-workspace.formatter';
+import { useUnsavedResults } from '@/providers/unsaved-results-provider';
+import { testsWithoutResult, toFormValues, type ResultEntryValues } from './result-entry-workspace.formatter';
+import { useSaveResults } from './use-save-results';
 import { EntryNotice, type EntryNoticeContent } from './_components/entry-notice';
 import { FinalizeDialog } from './_components/finalize-dialog';
 import { PatientContextBar } from './_components/patient-context-bar';
@@ -28,10 +31,14 @@ interface ResultEntryWorkspaceProps {
 /** Result entry beside a live preview. On small screens the two are tabs. */
 export function ResultEntryWorkspace({ report }: ResultEntryWorkspaceProps) {
   const router = useRouter();
-  const enterResults = useEnterResults(report.id);
   const finalizeReport = useFinalizeReport(report.id);
 
-  const { control, getValues, setValue } = useForm<ResultEntryValues>({ defaultValues: toFormValues(report) });
+  // Results that did not reach the backend the last time come back into the form.
+  const { unsaved } = useUnsavedResults();
+  const { control, getValues, setValue } = useForm<ResultEntryValues>({
+    defaultValues: toFormValues(unsaved[report.id]?.request ?? report),
+  });
+  const { saveChanges, saveAll, state: saveState } = useSaveResults(report, getValues);
   const results = useWatch({ control, name: 'results' });
   const remarks = useWatch({ control, name: 'remarks' });
 
@@ -39,27 +46,15 @@ export function ResultEntryWorkspace({ report }: ResultEntryWorkspaceProps) {
   const [notice, setNotice] = useState<EntryNoticeContent | null>(null);
   const [isFinalizeOpen, setIsFinalizeOpen] = useState(false);
 
-  const showError = (title: string, error: unknown) =>
-    setNotice({ type: 'error', text: `${title}: ${error instanceof Error ? error.message : 'please try again.'}` });
-
-  const saveDraft = async () => {
-    try {
-      await enterResults.mutateAsync(toEnterResultsRequest(getValues()));
-      setNotice({ type: 'success', text: 'Results saved as a draft.' });
-    } catch (error) {
-      showError('The results were not saved', error);
-    }
-  };
-
   /** Saves what is on the screen first, so what is signed is always what the signer sees. */
   const signReport = async () => {
     setIsFinalizeOpen(false);
     try {
-      await enterResults.mutateAsync(toEnterResultsRequest(getValues()));
+      await saveAll();
       await finalizeReport.mutateAsync();
       router.push(`/reports/${report.id}/preview`);
     } catch (error) {
-      showError('The report was not signed', error);
+      setNotice({ type: 'error', text: describeFailure('The report was not signed', error as Error) });
     }
   };
 
@@ -75,30 +70,13 @@ export function ResultEntryWorkspace({ report }: ResultEntryWorkspaceProps) {
       <EntryNotice notice={notice} onDismiss={() => setNotice(null)} />
       <PatientContextBar report={report} />
 
-      <div role="tablist" className="flex lg:hidden p-1 bg-muted rounded-lg border border-border">
-        {VIEWS.map(({ value, label, icon: Icon }) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={view === value}
-            onClick={() => setView(value)}
-            className={cn(
-              'flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-md transition-colors',
-              view === value ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <Icon className="w-3.5 h-3.5" />
-            {label}
-          </button>
-        ))}
-      </div>
+      <SegmentedTabs label="Show" tabs={VIEWS} value={view} onChange={setView} className="w-full lg:hidden" />
 
-      <div className="grid grid-cols-12 gap-6">
+      <div className="grid grid-cols-12 items-start gap-5">
         <div
           className={cn(
-            'col-span-12 lg:col-span-7 lg:flex flex-col lg:overflow-y-auto lg:max-h-[calc(100vh-14rem)] pr-1',
-            view === 'form' ? 'flex' : 'hidden',
+            'col-span-12 min-w-0 lg:col-span-7 lg:block',
+            view !== 'form' && 'hidden',
           )}
         >
           <ResultEntryForm
@@ -107,16 +85,16 @@ export function ResultEntryWorkspace({ report }: ResultEntryWorkspaceProps) {
             remarks={remarks}
             onValueChange={(parameterId, value) => setValue(`results.${parameterId}`, value, { shouldDirty: true })}
             onRemarksChange={(text) => setValue('remarks', text, { shouldDirty: true })}
-            onSaveDraft={saveDraft}
+            onSave={saveChanges}
+            saveState={saveState}
             onFinalize={() => setIsFinalizeOpen(true)}
-            isSaving={enterResults.isPending}
             isFinalizing={finalizeReport.isPending}
           />
         </div>
         <div
           className={cn(
-            'col-span-12 lg:col-span-5 lg:flex flex-col lg:overflow-y-auto lg:max-h-[calc(100vh-14rem)] pl-1',
-            view === 'preview' ? 'flex' : 'hidden',
+            'col-span-12 min-w-0 lg:sticky lg:top-44 lg:col-span-5 lg:block lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto',
+            view !== 'preview' && 'hidden',
           )}
         >
           <LiveReportPreview report={report} results={results} remarks={remarks} />

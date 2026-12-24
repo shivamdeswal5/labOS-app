@@ -39,7 +39,7 @@ export function BookingList({ collections, selectedId, onSelect }: BookingListPr
   ];
 
   return (
-    <div className="bg-card border border-border rounded-lg shadow-2xs overflow-hidden">
+    <div className="overflow-hidden rounded-2xl bg-card shadow-sheet">
       <div className="p-3 space-y-3 border-b border-border">
         <div className="flex flex-wrap items-center gap-3">
           <SearchInput
@@ -51,10 +51,10 @@ export function BookingList({ collections, selectedId, onSelect }: BookingListPr
           />
           <Button
             type="button"
-            variant={isFastingOnly ? 'default' : 'outline'}
+            variant="outline"
             aria-pressed={isFastingOnly}
             onClick={() => setParams({ fasting: isFastingOnly ? null : true, page: null })}
-            className="text-xs"
+            className="aria-pressed:bg-chosen aria-pressed:text-chosen-foreground"
           >
             Fasting only
           </Button>

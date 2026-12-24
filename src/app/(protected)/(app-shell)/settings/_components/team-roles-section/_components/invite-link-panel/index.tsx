@@ -37,7 +37,7 @@ export function InviteLinkPanel({ memberName, labName, inviteLink }: InviteLinkP
         them to choose a password. It expires soon (1 hour by default), so send it now. If it expires, create a new one
         from the team list.
       </p>
-      <Input readOnly value={inviteLink} onFocus={(event) => event.target.select()} aria-label="Invite link" className="font-mono text-xs" />
+      <Input readOnly value={inviteLink} onFocus={(event) => event.target.select()} aria-label="Invite link" className="text-sm" />
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" size="sm" onClick={copyLink}>
           {copyResult === 'copied' ? 'Copied' : 'Copy link'}
@@ -50,7 +50,7 @@ export function InviteLinkPanel({ memberName, labName, inviteLink }: InviteLinkP
         </Button>
       </div>
       {copyResult === 'failed' && (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           Your browser did not allow copying. Select the link above and copy it by hand.
         </p>
       )}

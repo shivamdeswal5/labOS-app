@@ -38,9 +38,9 @@ export function DoctorStatementModal({ doctor, entries, onClose }: DoctorStateme
 
   return (
     <Modal isOpen onClose={onClose} title="Commission statement" size="full" isPrintable>
-      <div className="space-y-5 text-xs">
+      <div className="space-y-5 text-sm">
         <LoadErrors errors={[error]} />
-        <div className="flex justify-end gap-2 print:hidden">
+        <div className="flex flex-wrap justify-end gap-2 print:hidden">
           <Button type="button" size="sm" variant="outline" onClick={exportStatement} className="gap-1.5">
             <ArrowDownToLine className="w-3.5 h-3.5" />
             Export CSV
@@ -68,7 +68,7 @@ export function DoctorStatementModal({ doctor, entries, onClose }: DoctorStateme
         <table className="w-full text-left">
           <thead className="border-b border-border">
             <tr>
-              <th className="py-2">Date</th>
+              <th className="hidden py-2 pr-3 sm:table-cell print:table-cell">Date</th>
               <th className="py-2">Details</th>
               <th className="py-2">Status</th>
               <th className="py-2 text-right">Amount</th>
@@ -77,25 +77,28 @@ export function DoctorStatementModal({ doctor, entries, onClose }: DoctorStateme
           <tbody className="divide-y divide-border">
             {entries.map((entry) => (
               <tr key={entry.id}>
-                <td className="py-2 whitespace-nowrap">{formatDate(entry.createdAt)}</td>
-                <td className="py-2">{entry.notes || 'Referral'}</td>
-                <td className="py-2 whitespace-nowrap">
+                <td className="hidden py-2 pr-3 whitespace-nowrap sm:table-cell print:table-cell">{formatDate(entry.createdAt)}</td>
+                <td className="py-2 pr-3 wrap-anywhere">
+                  {entry.notes || 'Referral'}
+                  <span className="block text-muted-foreground sm:hidden print:hidden">{formatDate(entry.createdAt)}</span>
+                </td>
+                <td className="py-2 pr-3">
                   {entry.status === 'SETTLED' ? `Paid ${entry.settledAt ? formatDate(entry.settledAt) : ''}` : 'Not paid'}
                 </td>
-                <td className="py-2 text-right font-mono">{formatCurrency(entry.amount)}</td>
+                <td className="py-2 text-right">{formatCurrency(entry.amount)}</td>
               </tr>
             ))}
           </tbody>
         </table>
 
-        <dl className="ml-auto w-64 space-y-1">
+        <dl className="ml-auto w-full max-w-64 space-y-1">
           <div className="flex justify-between">
             <dt>Paid</dt>
-            <dd className="font-mono">{formatCurrency(paidTotal)}</dd>
+            <dd>{formatCurrency(paidTotal)}</dd>
           </div>
           <div className="flex justify-between font-bold text-sm">
             <dt>Not paid yet</dt>
-            <dd className="font-mono">{formatCurrency(unpaidTotal)}</dd>
+            <dd>{formatCurrency(unpaidTotal)}</dd>
           </div>
         </dl>
         <p className="text-muted-foreground">Amounts are before any tax deduction (TDS). Ask your accountant what to deduct.</p>

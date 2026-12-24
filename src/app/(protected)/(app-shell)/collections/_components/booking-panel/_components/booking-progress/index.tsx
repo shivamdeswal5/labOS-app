@@ -36,12 +36,12 @@ export function BookingProgress({ collection, onAction, isUpdating }: BookingPro
   const canDispatch = can('COLLECTIONS:DISPATCH');
 
   return (
-    <div className="space-y-3 text-xs">
+    <div className="space-y-3 text-sm">
       <h3 className="text-sm font-semibold text-foreground">Progress</h3>
       {collection.status === 'CANCELLED' ? (
         <p className="text-muted-foreground">This booking is cancelled.</p>
       ) : (
-        <ol className="grid grid-cols-5 gap-1 text-center text-[11px]">
+        <ol className="grid grid-cols-5 gap-1 text-center text-sm">
           {STEPS.map((step, index) => (
             <li
               key={step.status}
@@ -49,7 +49,7 @@ export function BookingProgress({ collection, onAction, isUpdating }: BookingPro
               className={cn(
                 'p-1.5 rounded border',
                 index === currentStep && 'bg-primary text-primary-foreground border-primary font-bold',
-                index < currentStep && 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
+                index < currentStep && 'bg-emerald-50 text-emerald-700 border-emerald-300',
                 index > currentStep && 'bg-muted/40 text-muted-foreground border-border',
               )}
             >

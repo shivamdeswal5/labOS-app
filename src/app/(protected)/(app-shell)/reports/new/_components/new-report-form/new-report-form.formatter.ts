@@ -11,20 +11,25 @@ export const toFormValues = (patient?: Patient | null, collection?: CollectionRe
   name: collection?.patientName ?? '',
   ...(splitPatientAge(collection?.patientAge) ?? { age: '', ageUnit: 'YRS' as const }),
   dateOfBirth: '',
-  sex: collection && collection.patientSex !== 'UNSPECIFIED' ? collection.patientSex : 'MALE',
+  sex: collection && collection.patientSex !== 'UNSPECIFIED' ? collection.patientSex : '',
   phone: collection?.patientPhone ?? '',
   refByDoctorId: '',
   remarks: '',
   panelIds: [],
   discount: undefined,
-  paymentMode: 'PAID',
-  paymentMethod: 'UPI',
+  paymentMode: 'LATER',
+  advance: undefined,
+  paymentMethod: 'CASH',
 });
+
+/** Never more than the bill, also when a test is removed after the advance was typed. */
+export const amountPaidNow = ({ paymentMode, advance = 0 }: Pick<NewReportValues, 'paymentMode' | 'advance'>, netTotal: number): number =>
+  paymentMode === 'FULL' ? netTotal : paymentMode === 'ADVANCE' ? Math.min(advance, netTotal) : 0;
 
 export const toCreatePatientRequest = (values: NewReportValues): CreatePatientRequest => ({
   name: values.name,
   ...(values.dateOfBirth ? { dateOfBirth: values.dateOfBirth } : { age: `${Number(values.age)} ${values.ageUnit}` }),
-  sex: values.sex,
+  sex: values.sex || undefined,
   phone: toIndianMobile(values.phone),
 });
 
@@ -33,7 +38,7 @@ export const toCreateReportRequest = (
   patientId: string,
   bill: { discount: number; netTotal: number },
 ): CreateReportRequest => {
-  const isPaid = values.paymentMode === 'PAID';
+  const paidAmount = amountPaidNow(values, bill.netTotal);
   return {
     patientId,
     refByDoctorId: values.refByDoctorId || null,
@@ -41,9 +46,9 @@ export const toCreateReportRequest = (
     remarks: values.remarks || null,
     billing: {
       discount: bill.discount,
-      paymentMethod: isPaid ? values.paymentMethod : undefined,
-      paymentStatus: isPaid ? 'PAID' : 'UNPAID',
-      paidAmount: isPaid ? bill.netTotal : 0,
+      paymentMethod: paidAmount > 0 ? values.paymentMethod : undefined,
+      paymentStatus: paidAmount === 0 ? 'UNPAID' : paidAmount < bill.netTotal ? 'PARTIALLY_PAID' : 'PAID',
+      paidAmount,
     },
   };
 };

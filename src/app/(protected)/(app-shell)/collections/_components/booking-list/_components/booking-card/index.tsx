@@ -9,18 +9,18 @@ interface BookingCardProps {
 
 export function BookingCard({ booking, onSelect }: BookingCardProps) {
   return (
-    <button type="button" onClick={() => onSelect(booking.id)} className="w-full p-4 text-left text-xs space-y-1 hover:bg-secondary/40">
+    <button type="button" onClick={() => onSelect(booking.id)} className="w-full p-4 text-left text-sm space-y-1 hover:bg-secondary/40">
       <span className="flex items-center justify-between gap-2">
         <span className="font-semibold text-sm text-foreground">{booking.patientName}</span>
         <BookingStatusBadge status={booking.status} />
       </span>
       <span className="block text-foreground">
         {formatDate(booking.preferredDate)}, {booking.timeSlot}
-        {booking.isFastingRequired && <span className="font-semibold text-amber-700 dark:text-amber-300"> · Fasting</span>}
+        {booking.isFastingRequired && <span className="font-semibold text-amber-700"> · Fasting</span>}
       </span>
-      <span className="block text-muted-foreground line-clamp-1">{booking.address}</span>
+      <span className="block text-muted-foreground">{booking.address}</span>
       <span className="block text-muted-foreground">
-        <span className="font-mono">{booking.requestNumber}</span> · {booking.assignedPhlebotomistName || 'Nobody assigned'}
+        <span>{booking.requestNumber}</span> · {booking.assignedPhlebotomistName || 'Nobody assigned'}
       </span>
     </button>
   );

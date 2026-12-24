@@ -19,17 +19,17 @@ export function PatientSearch({ onSelect, noMatchHint }: PatientSearchProps) {
 
   return (
     <div className="relative">
-      <Search className="w-3.5 h-3.5 absolute left-3 top-[1.125rem] -translate-y-1/2 text-muted-foreground" />
+      <Search className="absolute top-6 left-3.5 size-4.5 -translate-y-1/2 sm:top-5.5 text-muted-foreground" />
       <Input
         type="search"
         value={searchTerm}
         onChange={(event) => setSearchTerm(event.target.value)}
         aria-label="Search patients"
         placeholder="Search by name, mobile or patient number"
-        className="pl-9"
+        className="pl-10.5"
       />
       {searchTerm.trim().length >= 2 && (
-        <div className="absolute top-10 inset-x-0 z-20 bg-card border border-border rounded-md elevation-overlay max-h-48 overflow-y-auto p-1 text-xs">
+        <div className="absolute inset-x-0 top-full z-20 mt-1.5 max-h-72 overflow-y-auto rounded-xl bg-card p-1.5 shadow-sheet">
           {error ? (
             <p role="alert" className="py-3 text-center text-destructive">The search failed: {error.message}</p>
           ) : patients?.length ? (
@@ -38,12 +38,12 @@ export function PatientSearch({ onSelect, noMatchHint }: PatientSearchProps) {
                 key={patient.id}
                 type="button"
                 onClick={() => onSelect(patient)}
-                className="w-full flex items-center justify-between gap-3 p-2 rounded text-left hover:bg-accent transition-colors"
+                className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left hover:bg-accent"
               >
                 <span className="flex items-center gap-2">
-                  <User className="w-3.5 h-3.5 text-muted-foreground" />
+                  <User className="size-4 text-muted-foreground" />
                   <span className="font-semibold text-foreground">{patient.name}</span>
-                  <span className="font-mono text-muted-foreground">{patient.patientNumber}</span>
+                  <span className="text-muted-foreground">{patient.patientNumber}</span>
                 </span>
                 <span className="text-muted-foreground">{patient.phone ?? 'No mobile'}</span>
               </button>

@@ -1,9 +1,11 @@
 'use client';
 
 import { use } from 'react';
-import { FlaskConical, Loader2 } from 'lucide-react';
+import { notFound } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
 import { PageContainer } from '@/components/layout/page-container';
 import { PageHeader, QueryErrorState } from '@/components/shared';
+import { isNotFound } from '@/config/api-error';
 import { useGetReport } from '@/features/reports/get-report/use-get-report';
 import { ResultEntryWorkspace } from './_components/result-entry-workspace';
 
@@ -14,21 +16,15 @@ interface ResultEntryPageProps {
 export default function ResultEntryPage({ params }: ResultEntryPageProps) {
   const { id: reportId } = use(params);
   const { data: report, isLoading, error, refetch, isFetching } = useGetReport(reportId);
-  const reportLabel = report?.reportNumber ?? '…';
+  if (isNotFound(error)) notFound();
 
   return (
     <PageContainer variant="full-bleed">
       <div className="flex flex-col gap-4 pb-12">
         <PageHeader
-          title={`Result Entry — ${reportLabel}`}
-          subtitle="Enter the results, check them against the reference ranges, then sign"
-          icon={<FlaskConical className="w-5 h-5" />}
-          backHref="/accessions"
-          breadcrumbs={[
-            { label: 'Sample Worklist', href: '/accessions' },
-            { label: `Report #${reportLabel}` },
-            { label: 'Result Entry' },
-          ]}
+          title="Enter results"
+          subtitle={report?.reportNumber}
+          back={{ label: 'Today', href: '/' }}
         />
         {isLoading && (
           <div className="flex items-center justify-center p-16 gap-3 bg-card rounded-xl border border-border text-sm text-muted-foreground">

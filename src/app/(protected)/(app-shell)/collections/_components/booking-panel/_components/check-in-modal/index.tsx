@@ -43,15 +43,15 @@ export function CheckInModal({ collection, onClose }: CheckInModalProps) {
               <li key={sample.id}>
                 <label className="flex items-center gap-2.5 p-2.5 rounded-md border border-border cursor-pointer">
                   <Checkbox checked={receivedIds.includes(sample.id)} onChange={() => toggleTube(sample.id)} />
-                  <span className="font-mono font-bold">{sample.barcode}</span>
-                  <span className="text-xs text-muted-foreground">{TUBE_LABELS[sample.tubeType]}</span>
+                  <span className="font-bold">{sample.barcode}</span>
+                  <span className="text-sm text-muted-foreground">{TUBE_LABELS[sample.tubeType]}</span>
                 </label>
               </li>
             ))}
           </ul>
         )}
         {missingCount > 0 && (
-          <p className="p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-200">
+          <p className="p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-800">
             {missingCount} {missingCount === 1 ? 'tube is' : 'tubes are'} not ticked. LabOS does not record missing tubes, so
             sort this out with the person who collected before you continue.
           </p>

@@ -1,6 +1,7 @@
 'use client';
 
-import { EllipsisCell, TablePagination } from '@/components/shared';
+import { TablePagination } from '@/components/shared';
+import { CutText } from '@/components/shared/cut-text';
 import type { Patient } from '@/features/patients/patients.interface';
 import { useTablePage } from '@/hooks/use-table-page';
 import { formatDate } from '@/lib/formatters';
@@ -17,37 +18,38 @@ export function PatientList({ patients, selectedId, onSelect }: PatientListProps
   const visiblePatients = useTablePage(patients);
 
   return (
-    <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="bg-muted/40 text-muted-foreground border-b border-border">
+    <div className="overflow-hidden rounded-2xl bg-card shadow-sheet">
+      <div>
+        <table className="w-full table-fixed text-left">
+          <thead className="border-b border-line text-muted-foreground">
             <tr>
-              <th className="py-2.5 px-3 font-semibold">Patient</th>
-              <th className="py-2.5 px-3 font-semibold">Contact</th>
-              <th className="py-2.5 px-3 font-semibold">Registered</th>
+              <th className="px-4 py-3 font-medium">Patient</th>
+              <th className="w-37 px-3 py-3 font-medium sm:w-auto">Contact</th>
+              <th className="hidden w-32 px-3 py-3 font-medium sm:table-cell">Registered</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/60">
+          <tbody className="divide-y divide-line">
             {visiblePatients.map((patient) => (
               <tr
                 key={patient.id}
                 onClick={() => onSelect(patient.id)}
-                className={cn('cursor-pointer', patient.id === selectedId ? 'bg-primary/5 dark:bg-primary/10' : 'hover:bg-muted/30')}
+                className={cn('cursor-pointer', patient.id === selectedId ? 'bg-chosen' : 'hover:bg-secondary')}
               >
-                <td className="py-2.5 px-3">
+                <td className="px-4 py-3">
                   {/* The button makes the row reachable by keyboard. */}
                   <button type="button" className="block max-w-full text-left hover:underline">
-                    <EllipsisCell value={patient.name} className="font-semibold text-foreground" />
+                    <CutText className="font-semibold text-foreground">{patient.name}</CutText>
                   </button>
                   <p className="text-muted-foreground">
-                    {describeAgeAndSex(patient)} · <span className="font-mono">{patient.patientNumber}</span>
+                    {describeAgeAndSex(patient)}
+                    <span className="hidden sm:inline">, {patient.patientNumber}</span>
                   </p>
                 </td>
                 <td className="py-2.5 px-3">
-                  <p className="font-mono text-foreground whitespace-nowrap">{patient.phone || '—'}</p>
-                  <EllipsisCell value={patient.address || ''} className="text-muted-foreground" />
+                  <p className="whitespace-nowrap">{patient.phone || '—'}</p>
+                  <CutText className="text-muted-foreground">{patient.address || ''}</CutText>
                 </td>
-                <td className="py-2.5 px-3 text-muted-foreground whitespace-nowrap">{formatDate(patient.createdAt)}</td>
+                <td className="hidden px-3 py-3 whitespace-nowrap text-muted-foreground sm:table-cell">{formatDate(patient.createdAt)}</td>
               </tr>
             ))}
           </tbody>

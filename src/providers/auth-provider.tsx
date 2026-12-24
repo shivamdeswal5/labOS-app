@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { useRouter } from 'next/navigation';
 import type { Session, User } from '@supabase/supabase-js';
 import { StatusCodes } from 'http-status-codes';
-import { ApiError } from '@/config/api-client';
+import { ApiError } from '@/config/api-error';
 import { supabaseBrowser } from '@/config/supabase-browser';
 import { getProfile } from '@/features/labs/get-profile/get-profile.service';
 

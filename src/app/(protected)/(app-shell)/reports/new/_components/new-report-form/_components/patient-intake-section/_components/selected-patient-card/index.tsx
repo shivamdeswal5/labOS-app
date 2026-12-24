@@ -16,12 +16,12 @@ export function SelectedPatientCard({ patient, onClear }: SelectedPatientCardPro
         <BadgeCheck className="w-4 h-4 mt-0.5 text-emerald-600 shrink-0" />
         <div>
           <p className="text-sm font-semibold text-foreground">{patient.name}</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {[patient.patientNumber, describeAgeAndSex(patient), patient.isBirthDateEstimated && 'age approximate', patient.phone].filter(Boolean).join(' • ')}
           </p>
         </div>
       </div>
-      <Button type="button" variant="outline" size="sm" onClick={onClear} className="gap-1.5 text-xs">
+      <Button type="button" variant="outline" size="sm" onClick={onClear} className="gap-1.5 text-sm">
         <UserPlus className="w-3.5 h-3.5" />
         Choose someone else
       </Button>

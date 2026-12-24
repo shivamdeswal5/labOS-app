@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useDialog } from '@/hooks/use-dialog';
+import { cn } from '@/lib/utils';
+import { Button } from '../button';
 
 const emptySubscribe = () => () => {};
 
@@ -36,7 +39,7 @@ export function Modal({
   description,
   children,
   size = 'md',
-  className = '',
+  className,
   contentClassName,
   showCloseButton = true,
   isPrintable = false,
@@ -47,75 +50,48 @@ export function Modal({
     () => false,
   );
 
-  // Handle Escape key
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  // Lock body scroll while open
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [isOpen]);
+  const panelRef = useDialog(isOpen, onClose);
 
   if (!isOpen || !isMounted) return null;
 
   return createPortal(
     <div
-      role="dialog"
-      aria-modal="true"
       data-printable-area={isPrintable || undefined}
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-xs animate-in fade-in duration-150 ${isPrintable ? 'printable-modal-backdrop' : ''}`}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-        }
+      className={cn(
+        'fixed inset-0 z-50 flex items-center justify-center bg-deep/45 p-4 animate-fade-in',
+        isPrintable && 'printable-modal-backdrop',
+      )}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
       }}
     >
       <div
-        className={`bg-card border border-border rounded-xl shadow-xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150 ${SIZE_CLASSES[size]} ${isPrintable ? 'printable-modal-content' : ''} ${className}`}
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={typeof title === 'string' ? title : undefined}
+        tabIndex={-1}
+        className={cn(
+          'flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-3xl bg-card shadow-sheet outline-none',
+          SIZE_CLASSES[size],
+          isPrintable && 'printable-modal-content',
+          className,
+        )}
       >
         {(title || showCloseButton) && (
-          <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-card print:hidden">
-            <div>
-              {title && (
-                <h2 className="text-base sm:text-lg font-bold text-foreground">
-                  {title}
-                </h2>
-              )}
-              {description && (
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {description}
-                </p>
-              )}
+          <div className="flex items-start justify-between gap-3 pt-4 pr-3 pb-2 pl-5 print:hidden">
+            <div className="pt-1.5">
+              {title && <h2 className="text-lg font-semibold">{title}</h2>}
+              {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
             </div>
             {showCloseButton && (
-              <button
-                type="button"
-                onClick={onClose}
-                className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-                aria-label="Close modal"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+                <X className="size-5" />
+              </Button>
             )}
           </div>
         )}
-        <div className={`flex-1 overflow-y-auto ${contentClassName ?? 'p-5'}`}>{children}</div>
+        <div className={cn('flex-1 overflow-y-auto', contentClassName ?? 'p-5')}>{children}</div>
       </div>
     </div>,
     document.body,

@@ -25,7 +25,7 @@ export function RadioCardField<TValues extends FieldValues>({
         const error = fieldState.error?.message;
         return (
           <fieldset className={cn('space-y-2', className)} aria-describedby={error ? errorIdFor(groupId) : undefined}>
-            <legend className="text-xs font-semibold text-muted-foreground">
+            <legend className="text-sm font-semibold text-muted-foreground">
               {label}
               {required && <span className="text-destructive"> *</span>}
             </legend>
@@ -53,14 +53,14 @@ export function RadioCardField<TValues extends FieldValues>({
                   <span>
                     <span className="block text-sm font-medium text-foreground">{option.label}</span>
                     {option.description && (
-                      <span className="block text-xs text-muted-foreground">{option.description}</span>
+                      <span className="block text-sm text-muted-foreground">{option.description}</span>
                     )}
                   </span>
                 </label>
               );
             })}
             {error && (
-              <p id={errorIdFor(groupId)} role="alert" className="text-[11px] text-destructive">
+              <p id={errorIdFor(groupId)} role="alert" className="text-sm text-destructive">
                 {error}
               </p>
             )}

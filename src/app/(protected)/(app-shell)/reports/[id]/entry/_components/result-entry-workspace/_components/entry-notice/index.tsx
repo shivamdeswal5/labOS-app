@@ -24,7 +24,7 @@ export function EntryNotice({ notice, onDismiss }: EntryNoticeProps) {
         'p-3 rounded-lg border text-sm flex items-center justify-between gap-3',
         isError
           ? 'bg-destructive/10 text-destructive border-destructive/20'
-          : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20',
+          : 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20',
       )}
     >
       <span className="flex items-center gap-2">

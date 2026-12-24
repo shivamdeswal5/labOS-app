@@ -35,7 +35,7 @@ function NewReport() {
     return (
       <PageContainer variant="contained">
         <QueryErrorState
-          title={failedQuery === patientQuery ? 'The patient could not be loaded' : 'The home collection could not be loaded'}
+          title={failedQuery === patientQuery ? 'The patient could not be loaded' : 'The home visit could not be loaded'}
           error={failedQuery.error}
           onRetry={failedQuery.refetch}
           isRetrying={failedQuery.isFetching}

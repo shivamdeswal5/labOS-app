@@ -21,8 +21,8 @@ describe('formatPatientAge', () => {
 
 describe('describeAgeAndSex', () => {
   it('leaves out what is not recorded', () => {
-    expect(describeAgeAndSex({ age: '5 MOS', sex: 'MALE' })).toBe('5 months / MALE');
-    expect(describeAgeAndSex({ sex: 'FEMALE' })).toBe('FEMALE');
+    expect(describeAgeAndSex({ age: '5 MOS', sex: 'MALE' })).toBe('5 months, male');
+    expect(describeAgeAndSex({ sex: 'FEMALE' })).toBe('female');
     expect(describeAgeAndSex(undefined)).toBe('Age and sex not recorded');
   });
 });

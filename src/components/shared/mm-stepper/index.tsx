@@ -24,7 +24,7 @@ export function MmStepper({ label, hint, value, min, max, onChange }: MmStepperP
       onClick={() => onChange(Math.min(max, Math.max(min, value + step)))}
       disabled={step < 0 ? value <= min : value >= max}
       aria-label={`${label}: ${Math.abs(step)} mm ${step < 0 ? 'less' : 'more'}`}
-      className="h-7 px-2 font-mono text-xs"
+      className="h-7 px-2 text-sm"
     >
       {step > 0 ? `+${step}` : step}
     </Button>
@@ -32,13 +32,13 @@ export function MmStepper({ label, hint, value, min, max, onChange }: MmStepperP
 
   return (
     <div role="group" aria-label={label} className="space-y-1.5">
-      <p className="text-xs font-semibold text-muted-foreground">{label}</p>
+      <p className="text-sm font-semibold text-muted-foreground">{label}</p>
       <div className="flex items-center gap-1">
         {STEPS.filter((step) => step < 0).map(stepButton)}
-        <output className="min-w-16 text-center text-sm font-mono font-bold text-foreground">{value} mm</output>
+        <output className="min-w-16 text-center text-sm font-bold text-foreground">{value} mm</output>
         {STEPS.filter((step) => step > 0).map(stepButton)}
       </div>
-      {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
+      {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
     </div>
   );
 }

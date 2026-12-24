@@ -21,7 +21,7 @@ export function DoctorLedger({ doctor }: { doctor: ReferringDoctor }) {
   const closeDialog = () => setOpenDialog(null);
 
   return (
-    <div className="bg-card rounded-xl border border-border shadow-sm divide-y divide-border text-xs">
+    <div className="bg-card rounded-xl border border-border shadow-sm divide-y divide-border text-sm">
       <div className="p-4 space-y-1">
         <h2 className="text-lg font-bold text-foreground">{doctor.name}</h2>
         <p className="text-muted-foreground">{[doctor.clinic, doctor.phone, doctor.email].filter(Boolean).join(' · ') || 'No contact details'}</p>
@@ -32,7 +32,7 @@ export function DoctorLedger({ doctor }: { doctor: ReferringDoctor }) {
       <div className="p-4 space-y-3">
         <p className="flex items-baseline justify-between">
           <span className="font-medium text-muted-foreground">Not paid yet</span>
-          <span className="text-2xl font-bold font-mono text-foreground">{formatCurrency(doctor.pendingAmount)}</span>
+          <span className="text-2xl font-bold text-foreground">{formatCurrency(doctor.pendingAmount)}</span>
         </p>
         <div className="flex gap-2">
           <Button type="button" size="sm" onClick={() => setOpenDialog('settle')} disabled={unpaidEntries.length === 0} className="gap-1.5">
@@ -76,8 +76,8 @@ export function DoctorLedger({ doctor }: { doctor: ReferringDoctor }) {
                 </p>
               </div>
               <div className="text-right whitespace-nowrap">
-                <p className="font-mono font-semibold text-foreground">{formatCurrency(entry.amount)}</p>
-                <p className={cn(entry.status === 'PENDING' ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400')}>
+                <p className="font-semibold text-foreground">{formatCurrency(entry.amount)}</p>
+                <p className={cn(entry.status === 'PENDING' ? 'text-amber-700' : 'text-emerald-700')}>
                   {entry.status === 'PENDING' ? 'Not paid' : `Paid ${entry.settledAt ? formatDate(entry.settledAt) : ''}`}
                 </p>
               </div>

@@ -8,6 +8,7 @@ import { TextField } from '@/components/form/text-field';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
+import { describeFailure } from '@/config/api-error';
 import { useGetLab } from '@/features/labs/get-lab/use-get-lab';
 import { useLatestReportNotification } from '@/features/notifications/list-notifications/use-list-notifications';
 import { useRecordWhatsAppOpened } from '@/features/notifications/record-whatsapp-opened/use-record-whatsapp-opened';
@@ -89,12 +90,12 @@ export function SendWhatsAppModal({ report, onClose }: SendWhatsAppModalProps) {
         )}
 
         {latestMessage?.status === 'FAILED' && (
-          <p className="text-xs text-destructive">
+          <p className="text-sm text-destructive">
             The last message failed: {latestMessage.failureReason ?? 'check the phone number.'}
           </p>
         )}
         {(latestMessage?.status === 'DELIVERED' || latestMessage?.status === 'READ') && (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Already delivered to {latestMessage.destination} on {formatDateTime(latestMessage.deliveredAt)}.
           </p>
         )}
@@ -102,17 +103,17 @@ export function SendWhatsAppModal({ report, onClose }: SendWhatsAppModalProps) {
         <MessageBubble text={message} />
 
         {recordOpened.isError && (
-          <p role="alert" className="text-xs text-destructive">
-            WhatsApp was opened, but this was not recorded: {recordOpened.error.message}
+          <p role="alert" className="text-sm text-destructive">
+            {describeFailure('WhatsApp was opened, but this was not recorded', recordOpened.error)}
           </p>
         )}
         {updatePatient.isError && (
-          <p role="alert" className="text-xs text-destructive">
-            The number was not saved to the patient: {updatePatient.error.message}
+          <p role="alert" className="text-sm text-destructive">
+            {describeFailure('The number was not saved to the patient', updatePatient.error)}
           </p>
         )}
         {copied === 'failed' && (
-          <p role="alert" className="text-xs text-destructive">
+          <p role="alert" className="text-sm text-destructive">
             Your browser did not allow copying. Select the text and copy it by hand.
           </p>
         )}

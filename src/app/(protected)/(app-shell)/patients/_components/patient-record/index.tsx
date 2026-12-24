@@ -18,12 +18,12 @@ export function PatientRecord({ patient }: { patient: Patient }) {
 
   return (
     <>
-      <section className="bg-card p-4 rounded-xl border border-border shadow-sm space-y-3 text-xs">
+      <section className="bg-card p-4 rounded-xl border border-border shadow-sm space-y-3 text-sm">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-foreground">{patient.name}</h2>
             <p className="text-muted-foreground">
-              {describeAgeAndSex(patient)} · <span className="font-mono">{patient.patientNumber}</span>
+              {describeAgeAndSex(patient)} · <span>{patient.patientNumber}</span>
             </p>
           </div>
           {can('REPORTS:CREATE') && (
@@ -38,7 +38,7 @@ export function PatientRecord({ patient }: { patient: Patient }) {
         <dl className="grid grid-cols-2 gap-3 pt-3 border-t border-border">
           <div>
             <dt className="text-muted-foreground">Phone</dt>
-            <dd className="font-mono font-semibold text-foreground">{patient.phone || '—'}</dd>
+            <dd className="font-semibold text-foreground">{patient.phone || '—'}</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Address</dt>

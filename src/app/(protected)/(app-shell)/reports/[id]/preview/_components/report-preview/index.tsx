@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { FileCheck, Loader2 } from 'lucide-react';
+import { notFound } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
 import { PageHeader, QueryErrorState } from '@/components/shared';
 import { A4DocumentSheet } from '@/components/shared/a4-document-sheet';
+import { isNotFound } from '@/config/api-error';
 import { useGetLab } from '@/features/labs/get-lab/use-get-lab';
 import type { LabPrintSettings } from '@/features/labs/labs.interface';
 import { useListOutsourcedTests } from '@/features/referrals/list-outsourced-tests/use-list-outsourced-tests';
@@ -28,6 +30,7 @@ export function ReportPreview({ reportId }: ReportPreviewProps) {
   const [changedSettings, setChangedSettings] = useState<LabPrintSettings | null>(null);
   const [isBlankAreaVisible, setIsBlankAreaVisible] = useState(true);
 
+  if (isNotFound(reportQuery.error)) notFound();
   const { data: report } = reportQuery;
   const { data: lab } = labQuery;
   const printSettings = changedSettings ?? withPrintDefaults(lab?.printSettings);
@@ -37,19 +40,11 @@ export function ReportPreview({ reportId }: ReportPreviewProps) {
 
   return (
     <div className="flex flex-col gap-4 pb-16">
-      <div className="print:hidden">
-        <PageHeader
-          title={report ? `Report ${report.reportNumber}` : 'Report'}
-          subtitle="Check it, then print it or send it to the patient"
-          icon={<FileCheck className="w-5 h-5" />}
-          backHref="/accessions"
-          breadcrumbs={[
-            { label: 'Samples', href: '/accessions' },
-            { label: 'Results', href: `/reports/${reportId}/entry` },
-            { label: 'Print and send' },
-          ]}
-        />
-      </div>
+      <PageHeader
+        title={report ? `Report ${report.reportNumber}` : 'Report'}
+        subtitle="Check it, then print it or send it to the patient"
+        back={{ label: 'Today', href: '/' }}
+      />
 
       {failedQuery && (
         <QueryErrorState

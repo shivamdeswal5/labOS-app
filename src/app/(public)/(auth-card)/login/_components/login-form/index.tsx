@@ -2,10 +2,10 @@
 'use no memo';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
-import { LogIn, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useAuthContext } from '@/providers/auth-provider';
 import { FormError } from '@/components/form/form-error';
 import { PasswordField } from '@/components/form/password-field';
@@ -13,6 +13,7 @@ import { TextField } from '@/components/form/text-field';
 import { Button } from '@/components/ui/button';
 import { useSignIn } from '@/features/auth/sign-in/use-sign-in';
 import { useSendPasswordReset } from '@/features/auth/send-password-reset/use-send-password-reset';
+import { AuthScreen } from '../../../_components/auth-screen';
 import { SignedInNotice } from './_components/signed-in-notice';
 import { loginSchema, type LoginSchema } from './login-form.schema';
 
@@ -36,6 +37,8 @@ export function LoginForm({ isLinkInvalid }: LoginFormProps) {
     defaultValues: { email: '', password: '' },
   });
 
+  const [email, password] = useWatch({ control, name: ['email', 'password'] });
+
   const onSubmit = handleSubmit((values) => {
     login.mutate(values);
   });
@@ -50,59 +53,47 @@ export function LoginForm({ isLinkInvalid }: LoginFormProps) {
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
-      {user?.email && <SignedInNotice email={user.email} />}
-      {isLinkInvalid && !login.error && !forgotSentEmail && (
-        <p role="alert" className="px-3.5 py-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs">
-          That link has expired or was already used. Ask the lab owner for a new invite, or use “Forgot password?”.
-        </p>
-      )}
-      <FormError title="You are not signed in" error={login.error} />
-      <FormError title="The reset link was not sent" error={forgotPassword.error} />
-      {forgotSentEmail && (
-        <div
-          role="status"
-          className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs"
-        >
-          <span className="shrink-0 font-bold">✓</span>
-          <span>Password reset link sent to <strong>{forgotSentEmail}</strong>.</span>
-        </div>
-      )}
+    <AuthScreen title="Sign in" doneParts={[/^\S+@\S+\.\S+$/.test(email), password !== '']}>
+      <form onSubmit={onSubmit} noValidate className="space-y-4">
+        {user?.email && <SignedInNotice email={user.email} />}
+        {isLinkInvalid && !login.error && !forgotSentEmail && (
+          <p role="alert" className="rounded-lg bg-critical-wash px-4 py-3 text-destructive">
+            That link has expired or was already used. Ask the lab owner for a new invite, or use “Forgot password?”.
+          </p>
+        )}
+        <FormError title="You are not signed in" error={login.error} />
+        <FormError title="The reset link was not sent" error={forgotPassword.error} />
+        {forgotSentEmail && (
+          <p role="status" className="rounded-lg bg-signed-wash px-4 py-3 text-signed">
+            A link to choose a new password is on its way to <strong className="wrap-anywhere">{forgotSentEmail}</strong>. It can take a few minutes.
+          </p>
+        )}
 
-      <TextField
-        name="email"
-        control={control}
-        label="Email address"
-        type="email"
-        autoComplete="email"
-        autoFocus
-        inputMode="email"
-      />
+        <TextField
+          name="email"
+          control={control}
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          autoFocus
+          inputMode="email"
+        />
 
-      <div className="space-y-1.5">
         <PasswordField name="password" control={control} label="Password" autoComplete="current-password" />
-        <button
-          type="button"
-          onClick={handleForgotPassword}
-          disabled={forgotPassword.isPending}
-          className="text-xs text-muted-foreground hover:text-foreground font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors hover:underline"
-        >
-          {forgotPassword.isPending ? 'Sending…' : 'Forgot password?'}
-        </button>
-      </div>
-      <Button type="submit" size="lg" disabled={login.isPending} className="w-full gap-2 mt-2 font-semibold">
-        {login.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
-        {login.isPending ? 'Signing in…' : 'Sign in'}
-      </Button>
-      <p className="text-center text-xs text-muted-foreground pt-2">
-        New lab?{' '}
-        <Link
-          href="/signup"
-          className="text-foreground font-semibold hover:underline"
-        >
-          Register your diagnostic lab
-        </Link>
-      </p>
-    </form>
+
+        <Button type="submit" disabled={login.isPending} className="mt-2 h-13 w-full sm:h-13">
+          {login.isPending && <Loader2 className="size-4.5 animate-spin" />}
+          {login.isPending ? 'Signing in…' : 'Sign in'}
+        </Button>
+        <div className="flex flex-wrap justify-between gap-x-5">
+          <Button type="button" variant="link" onClick={handleForgotPassword} disabled={forgotPassword.isPending} className="px-0">
+            {forgotPassword.isPending ? 'Sending…' : 'Forgot password?'}
+          </Button>
+          <Button asChild variant="link" className="px-0">
+            <Link href="/signup">Open a new lab account</Link>
+          </Button>
+        </div>
+      </form>
+    </AuthScreen>
   );
 }

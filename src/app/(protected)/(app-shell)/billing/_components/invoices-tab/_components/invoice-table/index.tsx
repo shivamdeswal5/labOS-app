@@ -1,7 +1,8 @@
-import { CheckCircle, Printer } from 'lucide-react';
-import { EllipsisCell } from '@/components/shared';
+import { Printer } from 'lucide-react';
+import { CutText } from '@/components/shared/cut-text';
 import { Button } from '@/components/ui/button';
 import type { Invoice } from '@/features/billing/billing.interface';
+import { amountDueOf } from '@/lib/amount-due';
 import { PAYMENT_METHOD_LABELS } from '@/lib/billing-labels';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
 import { isPending } from '../../filter-invoices';
@@ -13,20 +14,27 @@ interface InvoiceTableProps {
   onSettle: (invoice: Invoice) => void;
 }
 
-const describeMethod = (invoice: Invoice) => (invoice.paymentMethod ? PAYMENT_METHOD_LABELS[invoice.paymentMethod] : '—');
-const COLUMNS = ['Bill', 'Date', 'Patient', 'Tests', 'Total', 'Paid by', 'Status', ''];
+const COLUMNS = ['Bill', 'Patient and tests', 'Total', 'Status', ''];
+
+function InvoiceAmount({ invoice }: { invoice: Invoice }) {
+  return (
+    <>
+      <p className="font-semibold">{formatCurrency(invoice.totalAmount)}</p>
+      {invoice.paymentStatus === 'PARTIALLY_PAID' && <p className="text-caution">{formatCurrency(amountDueOf(invoice))} left</p>}
+    </>
+  );
+}
 
 function InvoiceActions({ invoice, onViewReceipt, onSettle }: Omit<InvoiceTableProps, 'invoices'> & { invoice: Invoice }) {
   return (
-    <div className="flex items-center justify-end gap-1.5">
+    <div className="flex items-center justify-end gap-2">
       {isPending(invoice) && (
-        <Button type="button" size="sm" onClick={() => onSettle(invoice)} className="gap-1">
-          <CheckCircle className="w-3.5 h-3.5" />
+        <Button type="button" variant="outline" onClick={() => onSettle(invoice)} className="text-primary">
           Take payment
         </Button>
       )}
-      <Button type="button" size="sm" variant="outline" onClick={() => onViewReceipt(invoice)} className="gap-1">
-        <Printer className="w-3.5 h-3.5" />
+      <Button type="button" variant="ghost" onClick={() => onViewReceipt(invoice)}>
+        <Printer className="size-4.5" />
         {isPending(invoice) ? 'Bill' : 'Receipt'}
       </Button>
     </div>
@@ -37,35 +45,37 @@ function InvoiceActions({ invoice, onViewReceipt, onSettle }: Omit<InvoiceTableP
 export function InvoiceTable({ invoices, onViewReceipt, onSettle }: InvoiceTableProps) {
   return (
     <>
-      <div className="hidden md:block bg-card rounded-lg border border-border overflow-x-auto shadow-xs">
-        <table className="w-full text-left text-xs">
-          <thead className="bg-muted/50 border-b border-border text-muted-foreground">
+      <div className="hidden overflow-hidden rounded-2xl bg-card shadow-sheet md:block">
+        <table className="w-full text-left">
+          <thead className="border-b border-line text-muted-foreground">
             <tr>
               {COLUMNS.map((column) => (
-                <th key={column} className="py-2.5 px-3 font-semibold">
+                <th key={column} className="px-4 py-3 font-medium">
                   {column || <span className="sr-only">Actions</span>}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody className="divide-y divide-line">
             {invoices.map((invoice) => (
-              <tr key={invoice.id} className="hover:bg-muted/30">
-                <td className="py-3 px-3 font-mono font-semibold whitespace-nowrap">{invoice.invoiceNumber}</td>
-                <td className="py-3 px-3 text-muted-foreground whitespace-nowrap">{formatDateTime(invoice.createdAt)}</td>
-                <td className="py-3 px-3">
-                  <EllipsisCell value={invoice.patientName ?? 'Name not recorded'} className="font-medium text-foreground" />
-                  <div className="font-mono text-[11px] text-muted-foreground">{invoice.patientMrn ?? '—'}</div>
+              <tr key={invoice.id} className="hover:bg-secondary">
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <p className="font-semibold">{invoice.invoiceNumber}</p>
+                  <p className="text-muted-foreground">{formatDateTime(invoice.createdAt)}</p>
                 </td>
-                <td className="py-3 px-3 text-muted-foreground max-w-xs">
-                  <EllipsisCell value={invoice.testsBilled} className="text-xs" />
+                {/* A width of 0 with w-full lets the long names take what the other columns leave. */}
+                <td className="w-full max-w-0 px-4 py-3">
+                  <CutText className="font-medium">{invoice.patientName ?? 'Name not recorded'}</CutText>
+                  <CutText className="text-muted-foreground">{invoice.testsBilled}</CutText>
                 </td>
-                <td className="py-3 px-3 font-mono font-bold whitespace-nowrap">{formatCurrency(invoice.totalAmount)}</td>
-                <td className="py-3 px-3 text-muted-foreground whitespace-nowrap">{describeMethod(invoice)}</td>
-                <td className="py-3 px-3">
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <InvoiceAmount invoice={invoice} />
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap">
                   <InvoiceStatusBadge status={invoice.paymentStatus} />
+                  {invoice.paymentMethod && <p className="text-muted-foreground">{PAYMENT_METHOD_LABELS[invoice.paymentMethod]}</p>}
                 </td>
-                <td className="py-3 px-3">
+                <td className="px-4 py-3">
                   <InvoiceActions invoice={invoice} onViewReceipt={onViewReceipt} onSettle={onSettle} />
                 </td>
               </tr>
@@ -74,24 +84,23 @@ export function InvoiceTable({ invoices, onViewReceipt, onSettle }: InvoiceTable
         </table>
       </div>
 
-      <ul className="md:hidden space-y-2.5">
+      <ul className="space-y-2.5 md:hidden">
         {invoices.map((invoice) => (
-          <li key={invoice.id} className="p-3 bg-card rounded-lg border border-border space-y-2.5 shadow-xs text-xs">
-            <div className="flex items-start justify-between gap-2">
+          <li key={invoice.id} className="space-y-3 rounded-2xl bg-card p-4 shadow-sheet">
+            <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-semibold text-sm text-foreground">{invoice.patientName ?? 'Name not recorded'}</p>
+                <p className="font-semibold">{invoice.patientName ?? 'Name not recorded'}</p>
                 <p className="text-muted-foreground">
-                  <span className="font-mono">{invoice.invoiceNumber}</span> · {formatDateTime(invoice.createdAt)}
+                  {invoice.invoiceNumber}, {formatDateTime(invoice.createdAt)}
                 </p>
               </div>
-              <div className="text-right space-y-1">
-                <p className="font-mono font-bold text-sm text-foreground">{formatCurrency(invoice.totalAmount)}</p>
-                <InvoiceStatusBadge status={invoice.paymentStatus} />
+              <div className="shrink-0 text-right">
+                <InvoiceAmount invoice={invoice} />
               </div>
             </div>
-            <p className="text-muted-foreground line-clamp-1">{invoice.testsBilled}</p>
-            <div className="flex items-center justify-between pt-2 border-t border-border">
-              <span className="text-muted-foreground">Paid by: {describeMethod(invoice)}</span>
+            <p className="text-muted-foreground">{invoice.testsBilled}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <InvoiceStatusBadge status={invoice.paymentStatus} />
               <InvoiceActions invoice={invoice} onViewReceipt={onViewReceipt} onSettle={onSettle} />
             </div>
           </li>

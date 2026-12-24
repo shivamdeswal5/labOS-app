@@ -60,7 +60,7 @@ export function SmartSummary({ token, report }: SmartSummaryProps) {
         <dl className="grid grid-cols-3 gap-3 pt-3 border-t border-border">
           {counts.map(({ label, count }) => (
             <div key={label}>
-              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dt className="text-sm text-muted-foreground">{label}</dt>
               <dd className="text-xl font-bold tabular-nums">{count}</dd>
             </div>
           ))}
@@ -77,7 +77,7 @@ export function SmartSummary({ token, report }: SmartSummaryProps) {
         language={language}
         recommendation={language === 'hi' ? summary.consultationRecommendationHi : summary.consultationRecommendationEn}
       />
-      <p className="px-1 text-xs text-muted-foreground">{texts.disclaimer}</p>
+      <p className="px-1 text-sm text-muted-foreground">{texts.disclaimer}</p>
     </div>
   );
 }

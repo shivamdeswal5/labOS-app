@@ -38,16 +38,16 @@ export function CheckboxField<TValues extends FieldValues>({
                 disabled={field.disabled || disabled}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? errorIdFor(inputId) : undefined}
-                className="mt-0.5 h-4 w-4 rounded border-input accent-primary"
+                className="size-5.5 shrink-0 accent-primary"
               />
               <span>
                 <span className="block text-sm font-medium text-foreground">{label}</span>
-                {description && <span className="block text-xs text-muted-foreground">{description}</span>}
+                {description && <span className="block text-sm text-muted-foreground">{description}</span>}
               </span>
             </label>
-            {hint && !error && <p className="text-[11px] text-muted-foreground pl-6.5">{hint}</p>}
+            {hint && !error && <p className="text-sm text-muted-foreground pl-8">{hint}</p>}
             {error && (
-              <p id={errorIdFor(inputId)} role="alert" className="text-[11px] text-destructive pl-6.5">
+              <p id={errorIdFor(inputId)} role="alert" className="text-sm text-destructive pl-8">
                 {error}
               </p>
             )}

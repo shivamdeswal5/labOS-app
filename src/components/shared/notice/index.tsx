@@ -24,7 +24,7 @@ export function Notice({ notice, onDismiss }: NoticeProps) {
         'flex items-start justify-between gap-3 p-3 rounded-lg border text-sm',
         isError
           ? 'bg-destructive/10 border-destructive/20 text-destructive'
-          : 'bg-emerald-50 border-emerald-300 text-emerald-800 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-200',
+          : 'bg-emerald-50 border-emerald-300 text-emerald-800',
       )}
     >
       <span>{notice.text}</span>

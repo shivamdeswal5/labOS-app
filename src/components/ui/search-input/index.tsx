@@ -13,7 +13,7 @@ interface SearchInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, '
 export function SearchInput({ value, onChange, label, className, ...inputProps }: SearchInputProps) {
   return (
     <div className={cn('relative', className)}>
-      <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+      <Search className="size-4.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
       <Input
         {...inputProps}
         type="text"
@@ -21,16 +21,16 @@ export function SearchInput({ value, onChange, label, className, ...inputProps }
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="pl-9 pr-9"
+        className="border-border bg-secondary pr-11 pl-10.5"
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange('')}
           aria-label="Clear search"
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground"
         >
-          <X className="w-3.5 h-3.5" />
+          <X className="size-4.5" />
         </button>
       )}
     </div>

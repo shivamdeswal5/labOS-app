@@ -35,16 +35,16 @@ export function SupportSessionBanner() {
   return (
     <aside
       aria-label="Support session"
-      className="bg-amber-500 text-amber-950 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm print:hidden"
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-caution-wash px-5 py-2 text-caution sm:px-8 print:hidden"
     >
       <p className="flex items-center gap-2">
-        <ShieldAlert className="w-4 h-4 shrink-0" />
+        <ShieldAlert className="size-5 shrink-0" />
         <span>
           <strong>Support session.</strong> You are signed in as the owner of {labName || 'this lab'}. Changes you make are real.
         </span>
       </p>
-      <Button type="button" size="sm" onClick={handleLeave} className="h-7 text-xs gap-1.5 bg-amber-950 text-white hover:bg-amber-900">
-        <LogOut className="w-3.5 h-3.5" />
+      <Button type="button" variant="outline" size="sm" onClick={handleLeave}>
+        <LogOut className="size-4" />
         Leave support session
       </Button>
     </aside>

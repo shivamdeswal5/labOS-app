@@ -76,7 +76,7 @@ export function ExpensesTab() {
           variant="outline"
           onClick={() => exportExpenses(matchingExpenses)}
           disabled={matchingExpenses.length === 0}
-          className="gap-1.5 text-xs sm:ml-auto"
+          className="gap-1.5 text-sm sm:ml-auto"
         >
           <ArrowDownToLine className="w-3.5 h-3.5" />
           Export CSV

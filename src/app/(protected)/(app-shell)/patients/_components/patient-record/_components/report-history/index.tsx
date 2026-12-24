@@ -24,7 +24,7 @@ export function ReportHistory({ patient, reports }: ReportHistoryProps) {
   const [whatsAppReport, setWhatsAppReport] = useState<DetailedReport | null>(null);
 
   return (
-    <section className="space-y-3 text-xs">
+    <section className="space-y-3 text-sm">
       <h3 className="text-sm font-semibold text-foreground">Past reports ({reports.length})</h3>
       {reports.length === 0 && (
         <p className="p-6 bg-card rounded-lg border border-border text-center text-muted-foreground">No reports yet.</p>
@@ -48,10 +48,10 @@ export function ReportHistory({ patient, reports }: ReportHistoryProps) {
                 </p>
                 <p className="mt-1 space-x-2 font-medium">
                   <span className="text-muted-foreground">{rulesFor(report).label}</span>
-                  {abnormalCount > 0 && <span className="text-red-700 dark:text-red-300">{abnormalCount} abnormal</span>}
+                  {abnormalCount > 0 && <span className="text-red-700">{abnormalCount} abnormal</span>}
                 </p>
               </div>
-              <span className="font-mono font-semibold text-foreground whitespace-nowrap">{report.reportNumber}</span>
+              <span className="font-semibold text-foreground whitespace-nowrap">{report.reportNumber}</span>
             </div>
 
             {shownValues.length > 0 && (
@@ -61,10 +61,10 @@ export function ReportHistory({ patient, reports }: ReportHistoryProps) {
                   return (
                     <li
                       key={value.parameterId}
-                      className={cn('flex justify-between gap-2', value.isOutOfRange ? 'font-bold text-red-700 dark:text-red-400' : 'text-foreground')}
+                      className={cn('flex justify-between gap-2', value.isOutOfRange ? 'font-bold text-red-700' : 'text-foreground')}
                     >
                       <span>{parameter?.name}</span>
-                      <span className="font-mono">
+                      <span>
                         {value.value} {parameter?.unit}
                       </span>
                     </li>

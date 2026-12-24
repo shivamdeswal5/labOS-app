@@ -35,7 +35,7 @@ export function SampleTubes({ collection }: { collection: CollectionRequest }) {
   });
 
   return (
-    <div className="p-4 space-y-3 text-xs">
+    <div className="p-4 space-y-3 text-sm">
       <h3 className="text-sm font-semibold text-foreground">Tests and tubes</h3>
       <p className="text-muted-foreground">{collection.testNames.join(', ') || 'No tests were chosen when this was booked.'}</p>
 
@@ -43,7 +43,7 @@ export function SampleTubes({ collection }: { collection: CollectionRequest }) {
         <ul className="divide-y divide-border border border-border rounded-md">
           {collection.samples.map((sample) => (
             <li key={sample.id} className="flex items-center justify-between gap-2 p-2.5">
-              <span className="font-mono font-bold text-foreground">{sample.barcode}</span>
+              <span className="font-bold text-foreground">{sample.barcode}</span>
               <span className="text-muted-foreground">{TUBE_LABELS[sample.tubeType]}</span>
             </li>
           ))}
@@ -54,7 +54,7 @@ export function SampleTubes({ collection }: { collection: CollectionRequest }) {
         <form onSubmit={addTube} noValidate className="space-y-2">
           <div className="grid grid-cols-2 gap-2 items-start">
             <SelectField control={control} name="tubeType" label="Tube" options={TUBE_OPTIONS} />
-            <TextField control={control} name="barcode" label="Barcode" placeholder="Scan or type" inputClassName="font-mono uppercase" />
+            <TextField control={control} name="barcode" label="Barcode" placeholder="Scan or type" inputClassName="uppercase" />
           </div>
           <FormError title="The tube was not saved" error={updateStatus.error} />
           <Button type="submit" size="sm" variant="outline" disabled={updateStatus.isPending} className="gap-1.5">

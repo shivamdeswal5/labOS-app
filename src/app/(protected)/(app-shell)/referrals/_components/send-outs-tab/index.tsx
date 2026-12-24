@@ -111,13 +111,13 @@ export function SendOutsTab() {
             variant="outline"
             onClick={() => exportSendOuts(matchingTests)}
             disabled={matchingTests.length === 0}
-            className="gap-1.5 text-xs"
+            className="gap-1.5 text-sm"
           >
             <ArrowDownToLine className="w-3.5 h-3.5" />
             Export CSV
           </Button>
           {can('REFERRALS:DISPATCH_OUTSOURCED') && (
-            <Button type="button" onClick={() => setIsNewSendOutOpen(true)} className="gap-1.5 text-xs">
+            <Button type="button" onClick={() => setIsNewSendOutOpen(true)} className="gap-1.5 text-sm">
               <Package className="w-4 h-4" />
               Send a test out
             </Button>

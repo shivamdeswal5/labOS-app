@@ -1,5 +1,5 @@
 import { api } from '@/config/api-client';
-import type { DetailedReport, ReportStatus } from '../reports.interface';
+import type { ListedReport, ReportStatus } from '../reports.interface';
 
-export const listReports = (status?: ReportStatus, patientId?: string): Promise<DetailedReport[]> =>
-  api.get<DetailedReport[]>('/reports', { params: { status, patientId } });
+export const listReports = (status?: ReportStatus, patientId?: string): Promise<ListedReport[]> =>
+  api.get<ListedReport[]>('/reports', { params: { status, patientId } });

@@ -1,30 +1,7 @@
 import axios, { type AxiosError, type AxiosRequestConfig, type AxiosResponse } from 'axios';
 import { StatusCodes } from 'http-status-codes';
+import { NO_ANSWER, toApiError, type ApiErrorResponse } from './api-error';
 import { supabaseBrowser } from './supabase-browser';
-
-/** The error body every backend error returns (AllExceptionsFilter). */
-export interface ApiErrorResponse {
-  statusCode: number;
-  message: string | string[];
-  error?: string;
-  details?: unknown;
-  path?: string;
-  timestamp?: string;
-}
-
-/** Every failed request rejects with this, so screens can show `error.message` and branch on `statusCode`. */
-export class ApiError extends Error {
-  constructor(
-    public readonly statusCode: number,
-    public readonly errorData: ApiErrorResponse,
-  ) {
-    const message = Array.isArray(errorData?.message)
-      ? errorData.message.join('; ')
-      : errorData?.message || 'API request failed';
-    super(message);
-    this.name = 'ApiError';
-  }
-}
 
 // Local default is the backend's dev port (labOS-service PORT=8080), never this app's own port.
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
@@ -48,18 +25,22 @@ apiClient.interceptors.request.use(async (config) => {
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError<ApiErrorResponse>) => {
-    if (error.response) {
-      const { status, data } = error.response;
-      if (status === StatusCodes.FORBIDDEN && typeof data?.message === 'string' && data.message.includes(NO_LAB_MESSAGE)) {
-        sendToOnboarding();
-      }
-      return Promise.reject(new ApiError(status, data));
-    }
-    const status = error.status || StatusCodes.INTERNAL_SERVER_ERROR;
-    return Promise.reject(new ApiError(status, { statusCode: status, message: error.message || 'Network or connection failure' }));
+  async (error: AxiosError<ApiErrorResponse | Blob>) => {
+    const isSave = error.config?.method?.toLowerCase() !== 'get';
+    if (!error.response) throw toApiError(NO_ANSWER, undefined, isSave);
+
+    const { status, data } = error.response;
+    const body = data instanceof Blob ? await readErrorBlob(data) : data;
+    if (status === StatusCodes.FORBIDDEN && body?.message?.includes(NO_LAB_MESSAGE)) sendToOnboarding();
+    throw toApiError(status, body, isSave);
   },
 );
+
+/** A failed PDF download also gets its error as a file. */
+async function readErrorBlob(blob: Blob): Promise<ApiErrorResponse | undefined> {
+  // A proxy in front of the backend answers with an HTML page.
+  return blob.type.includes('json') ? JSON.parse(await blob.text()) : undefined;
+}
 
 /** A signed-in account without a lab must finish onboarding; a full reload drops all cached lab data. */
 function sendToOnboarding(): void {

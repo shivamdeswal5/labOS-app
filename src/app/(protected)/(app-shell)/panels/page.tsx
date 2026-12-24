@@ -47,12 +47,10 @@ function Panels() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title="Tests & Prices"
+        title="Tests"
         subtitle="The tests your lab offers, with their prices and normal ranges"
-        icon={<FlaskConical className="w-4 h-4" />}
-        breadcrumbs={[{ label: 'Tests & Prices' }]}
         actions={
-          <Button type="button" onClick={() => setIsCreateOpen(true)} className="gap-1.5 text-xs">
+          <Button type="button" variant="mint" onClick={() => setIsCreateOpen(true)}>
             <Plus className="w-4 h-4" />
             New test
           </Button>
@@ -98,7 +96,7 @@ function Panels() {
           </div>
 
           <div className={cn('xl:col-span-8 xl:block space-y-3', !openedPanel && 'hidden')}>
-            <Button type="button" variant="ghost" onClick={() => openPanel(null)} className="xl:hidden gap-1.5 text-xs">
+            <Button type="button" variant="ghost" onClick={() => openPanel(null)} className="xl:hidden gap-1.5 text-sm">
               <ArrowLeft className="w-4 h-4" />
               All tests
             </Button>

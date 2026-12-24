@@ -4,26 +4,24 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition-[background-color,transform] duration-100 active:scale-[.98] disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        default:
-          'bg-primary text-primary-foreground shadow hover:bg-primary/90',
-        destructive:
-          'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
-        outline:
-          'border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground',
-        secondary:
-          'bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
-        link: 'text-primary underline-offset-4 hover:underline',
+        default: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover',
+        destructive: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90',
+        outline: 'bg-card text-foreground shadow-raised hover:bg-accent',
+        secondary: 'bg-secondary text-secondary-foreground hover:bg-muted',
+        ghost: 'hover:bg-accent',
+        link: 'text-primary underline underline-offset-4',
+        /** The two buttons that stand on the deep top of a page. */
+        mint: 'bg-mint text-deep hover:bg-mint-hover',
+        onDeep: 'bg-white/10 text-white hover:bg-white/20',
       },
       size: {
-        default: 'h-9 px-4 py-2',
-        sm: 'h-8 rounded-md px-3 text-xs',
-        lg: 'h-10 rounded-md px-8',
-        icon: 'h-9 w-9',
+        default: 'h-12 px-4.5 sm:h-11',
+        sm: 'h-11 px-3 text-sm sm:h-9 sm:rounded-md',
+        icon: 'size-12 shrink-0 sm:size-11',
       },
     },
     defaultVariants: {

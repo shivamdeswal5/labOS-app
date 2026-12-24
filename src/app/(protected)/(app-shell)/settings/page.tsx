@@ -1,7 +1,6 @@
 'use client';
 
 import { Suspense } from 'react';
-import { Settings } from 'lucide-react';
 import { PageContainer } from '@/components/layout/page-container';
 import { PageHeader } from '@/components/shared';
 import { RoleGate } from '@/components/shared/role-gate';
@@ -16,8 +15,6 @@ export default function SettingsPage() {
           <PageHeader
             title="Settings"
             subtitle="Your lab, reports, staff and plan"
-            icon={<Settings className="w-4 h-4" />}
-            breadcrumbs={[{ label: 'Settings' }]}
           />
           <Suspense>
             <SettingsTabs />

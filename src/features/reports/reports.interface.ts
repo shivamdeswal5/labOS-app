@@ -104,7 +104,7 @@ export interface Report {
   patientId: string;
   patient?: Patient;
   refByDoctorId?: string | null;
-  refByDoctor?: ReferringDoctor;
+  refByDoctor?: ReferringDoctor | null;
   status: ReportStatus;
   sampleStatus: SampleStatus;
   remarks?: string | null;
@@ -136,6 +136,14 @@ export interface DetailedReport extends Report {
   values: ReportValueItem[];
   /** The tests and ranges as they were when the report was signed. Null until then. */
   signedPanels?: PrintedPanel[] | null;
+}
+
+/** GET /reports: a report in a list, with what staff need to choose the next one. */
+export interface ListedReport extends DetailedReport {
+  patient: Patient;
+  refByDoctor: ReferringDoctor | null;
+  /** How many results the ordered tests need. */
+  expectedResultCount: number;
 }
 
 /** The lab details printed at the top of a report. */

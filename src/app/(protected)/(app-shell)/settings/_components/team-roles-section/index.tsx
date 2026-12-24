@@ -55,7 +55,7 @@ export function TeamRolesSection() {
           <h2 className="text-lg font-semibold text-foreground tracking-tight">
             Team and roles
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-sm text-muted-foreground mt-0.5">
             The role decides what each person can open and do. Only pathologists and the owner can sign reports.
           </p>
         </div>
@@ -72,7 +72,7 @@ export function TeamRolesSection() {
       <div className="overflow-x-auto">
         <table className="w-full text-left">
           <thead>
-            <tr className="bg-muted/40 text-muted-foreground text-xs border-b border-border">
+            <tr className="bg-muted/40 text-muted-foreground text-sm border-b border-border">
               <th className="py-2.5 px-4 font-semibold">Name</th>
               <th className="py-2.5 px-4 font-semibold">Role</th>
               <th className="py-2.5 px-4 font-semibold">Council registration</th>
@@ -82,7 +82,7 @@ export function TeamRolesSection() {
           <tbody className="divide-y divide-border text-sm">
             {isPending && (
               <tr>
-                <td colSpan={TEAM_COLUMN_COUNT} className="px-4 py-6 text-center text-xs text-muted-foreground">
+                <td colSpan={TEAM_COLUMN_COUNT} className="px-4 py-6 text-center text-sm text-muted-foreground">
                   Loading the team…
                 </td>
               </tr>
@@ -106,7 +106,7 @@ export function TeamRolesSection() {
         </table>
       </div>
       <div className="bg-muted/30 px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-border text-muted-foreground">
-        <span className="font-mono text-xs">
+        <span className="text-sm">
           {staffMembers.length} {staffMembers.length === 1 ? 'person' : 'people'}
         </span>
         <Button

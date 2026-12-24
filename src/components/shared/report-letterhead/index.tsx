@@ -2,7 +2,7 @@ import type { ReportLetterhead as Letterhead } from '@/features/reports/reports.
 
 export const DEFAULT_ACCENT_COLOR = '#0f766e';
 
-interface ReportLetterheadProps {
+export interface ReportLetterheadProps {
   lab: Partial<Pick<Letterhead, 'name' | 'address' | 'phoneNumbers' | 'accentColor' | 'tagline'>> | undefined;
 }
 
@@ -25,7 +25,8 @@ export function ReportLetterhead({ lab }: ReportLetterheadProps) {
           {lab?.name}
         </p>
         {lab?.tagline && <p className="text-xs text-zinc-600">{lab.tagline}</p>}
-        <p className="text-xs text-zinc-600">{[lab?.address, phones && `Phone: ${phones}`].filter(Boolean).join(' | ')}</p>
+        <p className="text-xs text-zinc-600">{lab?.address}</p>
+        {phones && <p className="text-xs text-zinc-600">Phone: {phones}</p>}
       </div>
     </div>
   );

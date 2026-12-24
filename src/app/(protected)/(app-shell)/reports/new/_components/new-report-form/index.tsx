@@ -4,22 +4,26 @@
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FilePlus2 } from 'lucide-react';
+import { Loader2, UserPlus } from 'lucide-react';
 import { PageContainer } from '@/components/layout/page-container';
 import { PageHeader } from '@/components/shared';
 import { LoadErrors } from '@/components/shared/load-errors';
+import { Button } from '@/components/ui/button';
 import type { CollectionRequest } from '@/features/collections/collections.interface';
 import { useListPanels } from '@/features/panels/list-panels/use-list-panels';
 import { useCreatePatient } from '@/features/patients/create-patient/use-create-patient';
 import type { Patient } from '@/features/patients/patients.interface';
 import { useCreateReport } from '@/features/reports/create-report/use-create-report';
 import { PlanUpgradeModal } from '@/components/shared/plan-upgrade-modal';
+import { describeFailure } from '@/config/api-error';
 import { useGetSubscription } from '@/features/subscription/get-subscription/use-get-subscription';
+import { formatCurrency } from '@/lib/formatters';
 import { isIntakeStopped } from '@/features/subscription/subscription.interface';
-import { toCreatePatientRequest, toCreateReportRequest, toFormValues } from './new-report-form.formatter';
+import { amountPaidNow, toCreatePatientRequest, toCreateReportRequest, toFormValues } from './new-report-form.formatter';
 import { newReportSchema, type NewReportValues } from './new-report-form.schema';
-import { OrderSummaryBar } from './_components/order-summary-bar';
+import { OrderPanel } from './_components/order-panel';
 import { PanelSelectorSection } from './_components/panel-selector-section';
+import { PaymentChoice } from './_components/payment-choice';
 import { PatientIntakeSection } from './_components/patient-intake-section';
 import { RegisteredSampleBanner } from './_components/registered-sample-banner';
 import { SampleSuccessModal } from './_components/sample-success-modal';
@@ -46,13 +50,14 @@ export function NewReportForm({ initialPatient, collection }: NewReportFormProps
     resolver: zodResolver(newReportSchema),
     defaultValues: toFormValues(initialPatient, collection),
   });
-  const [panelIds, enteredDiscount = 0] = useWatch({ control, name: ['panelIds', 'discount'] });
+  const [panelIds, enteredDiscount = 0, paymentMode, advance] = useWatch({ control, name: ['panelIds', 'discount', 'paymentMode', 'advance'] });
 
   const isLocked = isIntakeStopped(subscription?.status);
   const selectedPanels = panels.filter((panel) => panelIds.includes(panel.id));
   const totalPrice = selectedPanels.reduce((sum, panel) => sum + panel.price, 0);
   const discount = Math.min(enteredDiscount, totalPrice);
   const netTotal = totalPrice - discount;
+  const paidNow = amountPaidNow({ paymentMode, advance }, netTotal);
   const isSubmitting = createPatient.isPending || createReport.isPending;
   const submitError = createPatient.error ?? createReport.error;
 
@@ -98,37 +103,67 @@ export function NewReportForm({ initialPatient, collection }: NewReportFormProps
     setRegisteredSample(null);
   };
 
-  return (
-    <PageContainer variant="contained">
-      <div className="space-y-6 pb-12">
-        <PageHeader
-          title="New Sample Registration"
-          subtitle="Register the patient, choose the tests and print the barcode"
-          icon={<FilePlus2 className="w-5 h-5" />}
-          backHref="/accessions"
-          breadcrumbs={[{ label: 'Sample Worklist', href: '/accessions' }, { label: 'New Registration' }]}
-        />
+  const startNextButton = (
+    <Button type="button" onClick={startNextSample} className="h-13 sm:h-13">
+      <UserPlus className="size-4.5" />
+      Next patient
+    </Button>
+  );
+  const registerButton = (
+    <Button type="submit" disabled={isSubmitting} className="h-13 sm:h-13">
+      {isSubmitting && <Loader2 className="size-4.5 animate-spin" />}
+      {isSubmitting ? 'Registering…' : paidNow > 0 ? `Register, ${formatCurrency(paidNow)} paid` : 'Register'}
+    </Button>
+  );
 
+  return (
+    <PageContainer variant="full-bleed">
+      <div className="space-y-5">
+        <PageHeader title="New sample" subtitle="Who it is, which tests, and when they pay" back={{ label: 'Today', href: '/' }} />
         <LoadErrors errors={[panelsError]} />
         {registeredSample && <RegisteredSampleBanner sample={registeredSample} onRegisterNext={startNextSample} />}
 
-        <form onSubmit={submitForm} noValidate className="space-y-6">
-          <PatientIntakeSection control={control} setValue={setValue} />
-          <PanelSelectorSection control={control} />
-          {submitError && (
-            <p role="alert" className="p-4 rounded-lg bg-destructive/10 border border-destructive/20 text-sm text-destructive">
-              The sample was not registered: {submitError.message}
-            </p>
-          )}
-          <OrderSummaryBar
-            control={control}
-            selectedCount={selectedPanels.length}
-            totalPrice={totalPrice}
-            netTotal={netTotal}
-            isSubmitting={isSubmitting}
-            isRegistered={registeredSample !== null}
-            onRegisterNext={startNextSample}
-          />
+        <form onSubmit={submitForm} noValidate className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
+          <fieldset disabled={registeredSample !== null} className="min-w-0 space-y-5">
+            <PatientIntakeSection control={control} setValue={setValue} />
+            <PanelSelectorSection control={control} />
+          </fieldset>
+
+          <aside
+            aria-label="Bill and payment"
+            className="flex flex-col rounded-2xl bg-card shadow-sheet lg:sticky lg:top-22 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto"
+          >
+            {/* Only the tests scroll: the total and how it is paid are always in sight. */}
+            <fieldset disabled={registeredSample !== null} className="contents">
+              <div className="p-5 lg:min-h-32 lg:overflow-y-auto">
+                <OrderPanel
+                  panels={selectedPanels}
+                  onRemove={(panelId) => setValue('panelIds', panelIds.filter((id) => id !== panelId))}
+                />
+              </div>
+              {selectedPanels.length > 0 && (
+                <div className="shrink-0 border-t border-border p-5 lg:pb-0">
+                  <PaymentChoice control={control} totalPrice={totalPrice} netTotal={netTotal} paidNow={paidNow} />
+                </div>
+              )}
+            </fieldset>
+            <div className="hidden shrink-0 flex-col gap-3 p-5 lg:flex">
+              {submitError && <SubmitError error={submitError} />}
+              {registeredSample ? startNextButton : registerButton}
+            </div>
+          </aside>
+
+          {/* Phone and tablet: the total and the button stay in reach of the thumb. */}
+          <div className="sticky bottom-0 z-30 -mx-4 space-y-2 bg-card px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-1px_0_var(--color-border)] sm:-mx-6 sm:px-6 lg:hidden">
+            {submitError && <SubmitError error={submitError} />}
+            <div className="flex items-center justify-between gap-4">
+              <p className="leading-tight">
+                <span className="block text-xl font-semibold">{formatCurrency(netTotal)}</span>
+                <span className="text-sm text-muted-foreground">{selectedPanels.length === 1 ? '1 test' : `${selectedPanels.length} tests`}</span>
+              </p>
+              {registeredSample ? startNextButton : registerButton}
+            </div>
+          </div>
         </form>
 
         {registeredSample && (
@@ -142,5 +177,13 @@ export function NewReportForm({ initialPatient, collection }: NewReportFormProps
         <PlanUpgradeModal isOpen={isUpgradeOpen} onClose={() => setIsUpgradeOpen(false)} />
       </div>
     </PageContainer>
+  );
+}
+
+function SubmitError({ error }: { error: Error }) {
+  return (
+    <p role="alert" className="font-semibold text-destructive">
+      {describeFailure('The sample was not registered', error)}
+    </p>
   );
 }

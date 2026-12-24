@@ -14,7 +14,7 @@ export default function ReportPreviewPage({ params }: ReportPreviewPageProps) {
   const { id } = use(params);
   return (
     <PageContainer variant="contained">
-      <RoleGate allowedRoles={ROUTE_PERMISSIONS['/accessions']} showDeniedView>
+      <RoleGate allowedRoles={ROUTE_PERMISSIONS['/']} showDeniedView>
         <ReportPreview reportId={id} />
       </RoleGate>
     </PageContainer>

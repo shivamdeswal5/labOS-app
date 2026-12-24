@@ -21,16 +21,16 @@ export function MessageEntry({ message }: MessageEntryProps) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span>
           <span className="font-semibold text-foreground">{message.recipientName}</span>{' '}
-          <span className="font-mono text-xs text-muted-foreground">{message.destination}</span>
+          <span className="text-sm text-muted-foreground">{message.destination}</span>
         </span>
-        <span className="flex items-center gap-2 text-xs text-muted-foreground">
+        <span className="flex items-center gap-2 text-sm text-muted-foreground">
           {formatDateTime(message.sentAt ?? message.createdAt)}
           <NotificationStatusBadge status={message.status} deliveredAt={message.deliveredAt} />
         </span>
       </div>
-      <p className="text-xs text-muted-foreground whitespace-pre-wrap break-words">{message.messageContent}</p>
+      <p className="text-sm text-muted-foreground whitespace-pre-wrap break-words">{message.messageContent}</p>
       {message.status === 'FAILED' && (
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-destructive">{isResent ? 'Sent again.' : (failure ?? 'The message failed. Check the phone number.')}</span>
           {!isResent && (
             <Button type="button" size="sm" variant="outline" onClick={() => resend.mutate({ id: message.id })} disabled={resend.isPending}>

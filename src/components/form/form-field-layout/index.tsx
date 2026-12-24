@@ -12,18 +12,18 @@ export const describedByFor = (inputId: string, hasHint: boolean, hasError: bool
 export function FormFieldLayout({ inputId, label, required, hint, error, className, children }: FormFieldLayoutProps) {
   return (
     <div className={cn('space-y-1.5', className)}>
-      <label htmlFor={inputId} className="block text-xs font-semibold text-muted-foreground">
+      <label htmlFor={inputId} className="block text-sm font-semibold">
         {label}
         {required && <span className="text-destructive"> *</span>}
       </label>
       {children}
       {hint && !error && (
-        <p id={hintIdFor(inputId)} className="text-[11px] text-muted-foreground">
+        <p id={hintIdFor(inputId)} className="text-sm text-muted-foreground">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorIdFor(inputId)} role="alert" className="text-[11px] text-destructive">
+        <p id={errorIdFor(inputId)} role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}

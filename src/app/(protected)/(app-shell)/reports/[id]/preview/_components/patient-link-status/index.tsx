@@ -2,6 +2,7 @@
 
 import { Link2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { describeFailure } from '@/config/api-error';
 import { useRenewShareLink } from '@/features/reports/renew-share-link/use-renew-share-link';
 import type { DetailedReport } from '@/features/reports/reports.interface';
 import { rulesFor } from '@/lib/report-status';
@@ -30,7 +31,7 @@ export function PatientLinkStatus({ report }: PatientLinkStatusProps) {
       )}
       {renewLink.isError && (
         <p role="alert" className="w-full text-destructive">
-          The link was not renewed: {renewLink.error.message}
+          {describeFailure('The link was not renewed', renewLink.error)}
         </p>
       )}
     </div>

@@ -5,7 +5,8 @@ import type { RegisteredSample } from '../../sample-success-modal.interface';
 export interface Sticker {
   specimen: string;
   tests: string;
-  patient: string;
+  patientName: string;
+  ageAndSex: string;
   reportNumber: string;
   registeredAt: string;
 }
@@ -22,7 +23,8 @@ export function toStickers({ panels, patient, reportNumber, registeredAt }: Regi
   return [...testsBySpecimen].map(([specimen, tests]) => ({
     specimen,
     tests: tests.join(', '),
-    patient: `${patient.name.toUpperCase()} ${ageAndSex}`.trim(),
+    patientName: patient.name.toUpperCase(),
+    ageAndSex,
     reportNumber,
     registeredAt: formatDateTime(registeredAt),
   }));

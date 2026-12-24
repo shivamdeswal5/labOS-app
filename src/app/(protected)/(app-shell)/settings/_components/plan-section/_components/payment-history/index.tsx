@@ -19,7 +19,7 @@ export function PaymentHistory() {
       {invoices && invoices.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-muted/40 text-xs text-muted-foreground">
+            <thead className="bg-muted/40 text-sm text-muted-foreground">
               <tr>
                 <th className="py-2.5 px-5 font-semibold">Date</th>
                 <th className="py-2.5 px-3 font-semibold">Number</th>
@@ -33,12 +33,12 @@ export function PaymentHistory() {
               {invoices.map((invoice) => (
                 <tr key={invoice.id}>
                   <td className="py-3 px-5 whitespace-nowrap">{formatDate(invoice.createdAt)}</td>
-                  <td className="py-3 px-3 font-mono text-xs">{invoice.invoiceNumber}</td>
+                  <td className="py-3 px-3 text-sm">{invoice.invoiceNumber}</td>
                   <td className="py-3 px-3 whitespace-nowrap">
                     {formatDate(invoice.billingPeriodStart)} to {formatDate(invoice.billingPeriodEnd)}
                   </td>
-                  <td className="py-3 px-3 text-right tabular-nums">{formatCurrency(invoice.taxAmountInr)}</td>
-                  <td className="py-3 px-3 text-right font-semibold tabular-nums">{formatCurrency(invoice.amountInr)}</td>
+                  <td className="py-3 px-3 text-right">{formatCurrency(invoice.taxAmountInr)}</td>
+                  <td className="py-3 px-3 text-right font-semibold">{formatCurrency(invoice.amountInr)}</td>
                   <td className="py-3 px-5 text-right">
                     {invoice.pdfUrl ? (
                       <a href={invoice.pdfUrl} target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">

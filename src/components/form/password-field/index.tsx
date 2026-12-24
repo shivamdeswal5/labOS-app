@@ -43,13 +43,14 @@ export function PasswordField<TValues extends FieldValues>({
                 disabled={field.disabled || inputProps.disabled}
                 aria-invalid={Boolean(error)}
                 aria-describedby={describedByFor(inputId, Boolean(hint), Boolean(error))}
-                className={cn('pr-10', inputClassName)}
+                className={cn('pr-12', inputClassName)}
               />
               <button
                 type="button"
                 onClick={() => setIsVisible((visible) => !visible)}
                 aria-label={isVisible ? 'Hide characters' : 'Show characters'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                title={isVisible ? 'Hide' : 'Show'}
+                className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-muted-foreground hover:text-foreground"
               >
                 {isVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>

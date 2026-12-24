@@ -33,7 +33,7 @@ export function SignatureRow({ report: { status, shareToken, signer } }: Signatu
         <span className="font-bold text-xs">{signer?.fullName ?? (isSigned ? 'Signer not recorded' : 'Not signed yet')}</span>
         {signer?.qualification && <span className="text-zinc-600 text-[11px]">{signer.qualification}</span>}
         {signer?.councilRegistrationNumber && (
-          <span className="font-mono text-[10px] text-zinc-500">Regn. no. {signer.councilRegistrationNumber}</span>
+          <span className="text-[10px] text-zinc-500">Regn. no. {signer.councilRegistrationNumber}</span>
         )}
       </div>
     </div>

@@ -15,7 +15,7 @@ import { inviteStaffSchema, type InviteStaffSchema } from './invite-staff-modal.
 
 const ROLE_OPTIONS: { value: InvitableRole; label: string; description: string }[] = [
   { value: 'PATHOLOGIST', label: 'Pathologist', description: 'Enters results and signs reports (needs a registration number)' },
-  { value: 'TECHNICIAN', label: 'Technician', description: 'Registers patients, enters results, billing and home collections' },
+  { value: 'TECHNICIAN', label: 'Technician', description: 'Registers patients, enters results, billing and home visits' },
   { value: 'PHLEBOTOMIST', label: 'Phlebotomist', description: 'Home sample collection only' },
 ];
 
@@ -76,7 +76,7 @@ export function InviteStaffModal({ onClose }: InviteStaffModalProps) {
               control={control}
               label="Council registration no."
               placeholder="e.g. DMC/R/12345"
-              inputClassName="font-mono"
+              inputClassName=""
               required
             />
           </div>

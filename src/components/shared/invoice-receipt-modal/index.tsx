@@ -6,6 +6,7 @@ import { Modal } from '@/components/ui/modal';
 import type { Invoice } from '@/features/billing/billing.interface';
 import { useGetLab } from '@/features/labs/get-lab/use-get-lab';
 import { INVOICE_STATUS_LABELS, PAYMENT_METHOD_LABELS } from '@/lib/billing-labels';
+import { amountDueOf } from '@/lib/amount-due';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
 
@@ -23,7 +24,7 @@ export function InvoiceReceiptModal({ isOpen, invoice, onClose }: InvoiceReceipt
   const { data: lab } = useGetLab();
   const accentColor = lab?.accentColor || '#0f766e';
   const contactLine = [lab?.address, lab?.phoneNumbers?.join(', ')].filter(Boolean).join(' • ');
-  const amountDue = invoice.paymentStatus === 'REFUNDED' ? 0 : Math.max(0, invoice.totalAmount - invoice.paidAmount);
+  const amountDue = amountDueOf(invoice);
 
   const details = [
     ['Patient', invoice.patientName ?? 'Name not recorded'],
@@ -43,7 +44,7 @@ export function InvoiceReceiptModal({ isOpen, invoice, onClose }: InvoiceReceipt
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={`Bill ${invoice.invoiceNumber}`} size="xl" isPrintable>
-      <div className="space-y-5 text-xs text-foreground print:p-10">
+      <div className="space-y-5 text-sm text-foreground print:p-10">
         <Button type="button" size="sm" onClick={() => window.print()} className="gap-1.5 print:hidden">
           <Printer className="w-3.5 h-3.5" />
           Print
@@ -54,15 +55,15 @@ export function InvoiceReceiptModal({ isOpen, invoice, onClose }: InvoiceReceipt
             {lab?.name}
           </p>
           {lab?.tagline && <p className="text-muted-foreground">{lab.tagline}</p>}
-          <p className="text-[11px] text-muted-foreground">{contactLine}</p>
+          <p className="text-sm text-muted-foreground">{contactLine}</p>
           <p className="pt-2 font-bold">{invoice.paymentStatus === 'PAID' ? 'Receipt' : 'Bill'}</p>
         </div>
 
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+        <dl className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2 print:grid-cols-2">
           {details.map(([label, value]) => (
             <div key={label} className="flex gap-2">
               <dt className="text-muted-foreground">{label}:</dt>
-              <dd className="font-semibold">{value}</dd>
+              <dd className="min-w-0 font-semibold wrap-anywhere">{value}</dd>
             </div>
           ))}
         </dl>
@@ -80,15 +81,15 @@ export function InvoiceReceiptModal({ isOpen, invoice, onClose }: InvoiceReceipt
             {invoice.items.map((item) => (
               <tr key={item.id}>
                 <td className="py-2 px-3 font-medium">{item.description}</td>
-                <td className="py-2 px-3 text-center font-mono">{item.quantity}</td>
-                <td className="py-2 px-3 text-right font-mono">{formatCurrency(item.unitPrice)}</td>
-                <td className="py-2 px-3 text-right font-mono font-semibold">{formatCurrency(item.total)}</td>
+                <td className="py-2 px-3 text-center">{item.quantity}</td>
+                <td className="py-2 px-3 text-right">{formatCurrency(item.unitPrice)}</td>
+                <td className="py-2 px-3 text-right font-semibold">{formatCurrency(item.total)}</td>
               </tr>
             ))}
           </tbody>
         </table>
 
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid gap-6 sm:grid-cols-2 print:grid-cols-2">
           <div className="space-y-1 text-muted-foreground">
             {invoice.paymentMethod && <p>Paid by: {PAYMENT_METHOD_LABELS[invoice.paymentMethod]}</p>}
             {invoice.notes && <p className="whitespace-pre-line">Note: {invoice.notes}</p>}
@@ -97,13 +98,13 @@ export function InvoiceReceiptModal({ isOpen, invoice, onClose }: InvoiceReceipt
             {totals.map(({ label, amount, isStrong }) => (
               <div key={label} className={cn('flex justify-between', isStrong && 'pt-1 border-t border-border font-bold')}>
                 <dt>{label}</dt>
-                <dd className="font-mono">{formatCurrency(amount)}</dd>
+                <dd>{formatCurrency(amount)}</dd>
               </div>
             ))}
           </dl>
         </div>
 
-        <p className="pt-4 border-t border-border text-center text-[10px] text-muted-foreground">
+        <p className="pt-4 border-t border-border text-center text-sm text-muted-foreground">
           SAC {SAC_CODE}. Healthcare services, exempt from GST (Notification 12/2017). Computer-generated, no signature needed.
         </p>
       </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { describeFailure } from '@/config/api-error';
 import { useCancelDowngrade } from '@/features/subscription/cancel-downgrade/use-cancel-downgrade';
 import type { TenantSubscription } from '@/features/subscription/subscription.interface';
 import { formatDate } from '@/lib/formatters';
@@ -28,7 +29,7 @@ export function ScheduledPlanChange({ subscription }: ScheduledPlanChangeProps) 
       </div>
       {cancelDowngrade.error && (
         <p role="alert" className="text-destructive">
-          This was not changed: {cancelDowngrade.error.message}
+          {describeFailure('This was not changed', cancelDowngrade.error)}
         </p>
       )}
     </div>

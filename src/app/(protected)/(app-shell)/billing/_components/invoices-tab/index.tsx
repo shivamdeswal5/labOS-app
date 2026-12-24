@@ -94,12 +94,12 @@ export function InvoicesTab() {
             variant="outline"
             onClick={() => exportInvoices(matchingInvoices)}
             disabled={matchingInvoices.length === 0}
-            className="gap-1.5 text-xs"
+            className="gap-1.5 text-sm"
           >
             <ArrowDownToLine className="w-3.5 h-3.5" />
             Export CSV
           </Button>
-          <Button type="button" onClick={() => setIsNewInvoiceOpen(true)} className="gap-1.5 text-xs">
+          <Button type="button" onClick={() => setIsNewInvoiceOpen(true)} className="gap-1.5 text-sm">
             <Receipt className="w-3.5 h-3.5" />
             New bill
           </Button>
@@ -142,7 +142,7 @@ export function InvoicesTab() {
             setIsNewInvoiceOpen(false);
             setInvoiceToSettle({
               invoice,
-              warning: `Bill ${invoice.invoiceNumber} was created, but the payment was not recorded: ${reason} Record it here; do not create the bill again.`,
+              warning: `Bill ${invoice.invoiceNumber} was created. ${reason} Take the payment here if it is still open; do not create the bill again.`,
             });
           }}
         />

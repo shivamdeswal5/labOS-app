@@ -1,49 +1,26 @@
-'use client';
-
-import { cn } from '@/lib/utils';
+import { Skeleton } from '@/components/ui/skeleton';
+import { LoadingState } from '../loading-state';
 
 interface TableSkeletonProps {
   rows?: number;
   columns?: number;
-  className?: string;
 }
 
-/**
- * TableSkeleton
- * Standard table loading skeleton state with animated pulse indicators.
- */
-export function TableSkeleton({ rows = 5, columns = 6, className }: TableSkeletonProps) {
+/** A table while it loads: a name with a line under it, then the other columns. */
+export function TableSkeleton({ rows = 5, columns = 4 }: TableSkeletonProps) {
   return (
-    <div className={cn('w-full space-y-3 p-4 bg-card rounded-lg border border-border', className)}>
-      {/* Header bar skeleton */}
-      <div className="flex items-center justify-between pb-3 border-b border-border">
-        <div className="h-5 w-40 bg-muted animate-pulse rounded" />
-        <div className="h-8 w-28 bg-muted animate-pulse rounded" />
-      </div>
-
-      {/* Table rows skeleton */}
-      <div className="space-y-2">
-        {Array.from({ length: rows }).map((_, rIdx) => (
-          <div
-            key={rIdx}
-            className="flex items-center gap-4 py-3 px-2 border-b border-border/50 last:border-0"
-          >
-            {Array.from({ length: columns }).map((_, cIdx) => (
-              <div
-                key={cIdx}
-                className={cn(
-                  'h-4 bg-muted animate-pulse rounded',
-                  cIdx === 0 && 'w-24',
-                  cIdx === 1 && 'w-36 flex-1',
-                  cIdx === 2 && 'w-28',
-                  cIdx === 3 && 'w-20',
-                  cIdx >= 4 && 'w-16',
-                )}
-              />
-            ))}
+    <LoadingState>
+      {Array.from({ length: rows }, (_, row) => (
+        <div key={row} className="flex min-h-17 items-center gap-6 border-t border-line px-4 first:border-t-0">
+          <div className="flex-1 space-y-2">
+            <Skeleton className="w-2/5" />
+            <Skeleton className="h-3 w-1/4" />
           </div>
-        ))}
-      </div>
-    </div>
+          {Array.from({ length: columns - 1 }, (_, column) => (
+            <Skeleton key={column} className="w-20" />
+          ))}
+        </div>
+      ))}
+    </LoadingState>
   );
 }

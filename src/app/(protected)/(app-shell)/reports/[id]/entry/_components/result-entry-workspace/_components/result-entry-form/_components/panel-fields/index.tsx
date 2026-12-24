@@ -14,19 +14,19 @@ interface PanelFieldsProps {
 export function PanelFields({ panel, values, patientSex, isDisabled, onValueChange }: PanelFieldsProps) {
   return (
     <section className="space-y-4">
-      <div className="flex items-center justify-between pb-1.5 border-b border-border/80 text-xs text-muted-foreground">
-        <h3 className="font-semibold uppercase tracking-wider">{panel.name}</h3>
+      <div className="flex items-center justify-between pb-1.5 border-b border-border/80 text-sm text-muted-foreground">
+        <h3 className="text-base font-semibold text-foreground">{panel.name}</h3>
         <span>{panel.category}</span>
       </div>
 
       {panel.sections.map((section) => (
         <div key={section.id} className="space-y-2">
-          <h4 className="px-2.5 py-1 bg-muted/60 rounded-md text-xs font-semibold uppercase tracking-wide text-foreground">{section.name}</h4>
-          <div className="grid grid-cols-12 gap-2 px-2.5 py-1 text-[11px] font-mono uppercase text-muted-foreground">
-            <span className="col-span-5 sm:col-span-4">Test</span>
-            <span className="col-span-4">Result</span>
-            <span className="col-span-1 sm:col-span-2 text-center">Unit</span>
-            <span className="col-span-2 text-right">Normal range</span>
+          <h4 className="px-2.5 py-1 bg-muted/60 rounded-md font-semibold">{section.name}</h4>
+          <div className="hidden grid-cols-[minmax(0,5fr)_minmax(7rem,4fr)_minmax(0,2fr)_minmax(0,3fr)] gap-x-3 px-3 text-sm text-muted-foreground sm:grid">
+            <span>Test</span>
+            <span>Result</span>
+            <span>Unit</span>
+            <span>Normal range</span>
           </div>
           <div className="space-y-1">
             {section.parameters.map((parameter) => (

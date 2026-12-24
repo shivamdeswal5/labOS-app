@@ -41,7 +41,7 @@ export function ParameterFields({ control, path, onMoveUp, onRemove }: Parameter
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-12 gap-3 py-3 items-start">
-      <TextField control={control} name={`${path}.name`} label="Parameter" className="col-span-2 md:col-span-4" required />
+      <TextField control={control} name={`${path}.name`} label="Parameter" className="col-span-2 md:col-span-3" required />
       <TextField control={control} name={`${path}.unit`} label="Unit" className="md:col-span-2" />
       <SelectField
         control={control}
@@ -51,7 +51,7 @@ export function ParameterFields({ control, path, onMoveUp, onRemove }: Parameter
         className="md:col-span-2"
       />
       {hasAgeRows ? (
-        <p className="col-span-2 md:col-span-3 md:pt-6 text-xs text-muted-foreground">Normal range by age, below</p>
+        <p className="col-span-2 md:col-span-3 md:pt-6 text-sm text-muted-foreground">Normal range by age, below</p>
       ) : (
         <TextField
           control={control}
@@ -61,11 +61,11 @@ export function ParameterFields({ control, path, onMoveUp, onRemove }: Parameter
           className="col-span-2 md:col-span-3"
         />
       )}
-      <div className="col-span-2 md:col-span-1 flex md:pt-5 justify-end">
-        <Button type="button" variant="ghost" size="icon" onClick={onMoveUp} disabled={!onMoveUp} aria-label="Move up">
+      <div className="col-span-2 flex justify-end md:col-span-2 md:pt-6.5">
+        <Button type="button" variant="ghost" size="icon" onClick={onMoveUp} disabled={!onMoveUp} aria-label="Move up" title="Move up">
           <ArrowUp className="w-4 h-4" />
         </Button>
-        <Button type="button" variant="ghost" size="icon" onClick={onRemove} aria-label="Remove parameter">
+        <Button type="button" variant="ghost" size="icon" onClick={onRemove} aria-label="Remove parameter" title="Remove">
           <Trash2 className="w-4 h-4" />
         </Button>
       </div>
@@ -85,7 +85,7 @@ export function ParameterFields({ control, path, onMoveUp, onRemove }: Parameter
             name={`${path}.criticalLow`}
             label="Critical at or below"
             step="any"
-            className="md:col-start-5 md:col-span-3"
+            className="md:col-start-4 md:col-span-4"
           />
           <NumberField control={control} name={`${path}.criticalHigh`} label="Critical at or above" step="any" className="md:col-span-4" />
           <Button
@@ -94,7 +94,7 @@ export function ParameterFields({ control, path, onMoveUp, onRemove }: Parameter
             size="sm"
             onClick={addAgeRanges}
             disabled={readRange(parameter) === 'invalid'}
-            className="col-span-2 md:col-start-5 md:col-span-8 justify-self-start px-0"
+            className="col-span-2 md:col-start-4 md:col-span-9 justify-self-start px-0"
           >
             Add range for another age
           </Button>

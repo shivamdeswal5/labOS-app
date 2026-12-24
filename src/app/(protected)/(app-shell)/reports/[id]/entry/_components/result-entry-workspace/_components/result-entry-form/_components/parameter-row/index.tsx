@@ -35,55 +35,42 @@ export function ParameterRow({ parameter, value, patientSex, isDisabled, onChang
     disabled: isDisabled,
     [RESULT_FIELD_ATTRIBUTE]: '',
     'aria-label': parameter.name,
-    className: cn('h-8 text-xs', isOutOfRange && 'border-destructive text-destructive font-bold'),
+    className: cn('sm:h-10', isOutOfRange && 'border-destructive text-destructive font-bold'),
   };
 
   return (
     <div
       className={cn(
-        'grid grid-cols-12 gap-2 items-center px-2.5 py-1.5 rounded-lg border border-transparent hover:bg-muted/30',
-        isOutOfRange && 'bg-destructive/5 border-destructive/30 hover:bg-destructive/5',
-        isPanic && 'bg-destructive/15 border-destructive',
+        'grid grid-cols-[minmax(0,1fr)_8rem] items-center gap-x-3 rounded-lg border border-transparent px-2.5 py-2 hover:bg-muted/30 sm:grid-cols-[minmax(0,5fr)_minmax(7rem,4fr)_minmax(0,2fr)_minmax(0,3fr)] sm:py-1.5',
+        isOutOfRange && 'border-destructive/30 bg-destructive/5 hover:bg-destructive/5',
+        isPanic && 'border-destructive bg-destructive/15',
       )}
     >
-      <div className="col-span-5 sm:col-span-4 min-w-0 pr-1 flex items-center gap-1.5 text-xs">
-        <span title={parameter.name} className={cn('truncate font-medium', isOutOfRange && 'font-bold text-destructive')}>
-          {parameter.name}
-        </span>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 leading-snug">
+        <span className={cn('font-medium wrap-anywhere', isOutOfRange && 'font-bold text-destructive')}>{parameter.name}</span>
         {isOutOfRange && (
-          <span
-            className={cn(
-              'font-mono text-[9px] font-extrabold uppercase px-1 rounded shrink-0',
-              isPanic ? 'bg-destructive text-white' : 'bg-destructive/15 text-destructive',
-            )}
-          >
+          <span className={cn('rounded px-1 font-extrabold uppercase', isPanic ? 'bg-destructive text-white' : 'bg-destructive/15 text-destructive')}>
             {badgeLabel}
           </span>
         )}
-        {notCheckedReason && (
-          <span title={notCheckedReason} className="text-[10px] text-amber-700 dark:text-amber-400 shrink-0">
-            Not checked
-          </span>
-        )}
+        {/* On a phone the unit and the range stand under the name, so they are never cut. */}
+        <span className="w-full text-muted-foreground sm:hidden">{[formattedRange, parameter.unit].filter(Boolean).join(' ')}</span>
+        {notCheckedReason && <span className="w-full text-caution">{notCheckedReason}</span>}
       </div>
-      <div className="col-span-4">
-        {parameter.inputType === 'DROPDOWN' && parameter.options?.length ? (
-          <Select {...inputProps} onChange={(event) => onChange(event.target.value)}>
-            <option value="">Select…</option>
-            {withSavedValue(parameter.options, value).map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </Select>
-        ) : (
-          <Input {...inputProps} type="text" placeholder="-" onChange={(event) => onChange(event.target.value)} />
-        )}
-      </div>
-      <div className="col-span-1 sm:col-span-2 text-center text-xs font-mono text-muted-foreground truncate">{parameter.unit || '-'}</div>
-      <div className="col-span-2 text-right text-xs font-mono text-muted-foreground truncate" title={formattedRange}>
-        {formattedRange}
-      </div>
+      {parameter.inputType === 'DROPDOWN' && parameter.options?.length ? (
+        <Select {...inputProps} onChange={(event) => onChange(event.target.value)}>
+          <option value="">Select…</option>
+          {withSavedValue(parameter.options, value).map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </Select>
+      ) : (
+        <Input {...inputProps} type="text" onChange={(event) => onChange(event.target.value)} />
+      )}
+      <span className="hidden text-muted-foreground wrap-anywhere sm:block">{parameter.unit}</span>
+      <span className="hidden text-muted-foreground wrap-anywhere sm:block">{formattedRange}</span>
     </div>
   );
 }

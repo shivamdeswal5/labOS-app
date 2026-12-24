@@ -8,9 +8,9 @@ export interface ResultEntryValues {
   remarks: string;
 }
 
-export const toFormValues = (report: DetailedReport): ResultEntryValues => ({
-  results: Object.fromEntries(report.values.map((value) => [value.parameterId, value.value])),
-  remarks: report.remarks ?? '',
+export const toFormValues = ({ values, remarks }: Pick<DetailedReport, 'remarks'> & EnterResultsRequest): ResultEntryValues => ({
+  results: Object.fromEntries(values.map((value) => [value.parameterId, value.value])),
+  remarks: remarks ?? '',
 });
 
 /** Empty boxes are left out: the backend replaces all saved results, so clearing a box removes its result. */

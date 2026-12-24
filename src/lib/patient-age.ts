@@ -17,9 +17,9 @@ export function formatPatientAge(age: PatientAge | string | null | undefined): s
   return text;
 }
 
-/** "38 yrs / FEMALE", leaving out what is not recorded. */
+/** "38 yrs, female", leaving out what is not recorded. */
 export const describeAgeAndSex = (patient: { age?: PatientAge | string | null; sex?: string } | null | undefined): string =>
-  [formatPatientAge(patient?.age), patient?.sex].filter(Boolean).join(' / ') || 'Age and sex not recorded';
+  [formatPatientAge(patient?.age), patient?.sex?.toLowerCase()].filter(Boolean).join(', ') || 'Age and sex not recorded';
 
 /** "5 MOS" as the number and unit of the registration form. Null when the text has another shape. */
 export function splitPatientAge(age: string | null | undefined): { age: string; ageUnit: 'YRS' | 'MOS' | 'DAYS' } | null {

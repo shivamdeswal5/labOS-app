@@ -1,8 +1,7 @@
 'use client';
 
 import { Suspense } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, UserPlus, Users } from 'lucide-react';
+import { ArrowLeft, Users } from 'lucide-react';
 import { PageContainer } from '@/components/layout/page-container';
 import { EmptyState, PageHeader, QueryErrorState, TableSkeleton } from '@/components/shared';
 import { RoleGate } from '@/components/shared/role-gate';
@@ -10,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { SearchInput } from '@/components/ui/search-input';
 import { useGetPatient } from '@/features/patients/get-patient/use-get-patient';
 import { useListPatients } from '@/features/patients/list-patients/use-list-patients';
-import { useRBAC } from '@/hooks/use-rbac';
 import { useSearchParam } from '@/hooks/use-search-param';
 import { useURLState } from '@/hooks/use-url-state';
 import { ROUTE_PERMISSIONS } from '@/lib/access-control';
@@ -20,7 +18,6 @@ import { PatientRecord } from './_components/patient-record';
 
 /** The opened patient lives in the URL. On phones the list and the record take turns on the screen. */
 function Patients() {
-  const { can } = useRBAC();
   const { getParam, setParams } = useURLState();
   const [search, setSearch] = useSearchParam();
   const { data: patients = [], isLoading, error, refetch, isFetching } = useListPatients(search.trim());
@@ -32,20 +29,8 @@ function Patients() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title="Patients & History"
+        title="Patients"
         subtitle="Patient details, past reports and how results changed over time"
-        icon={<Users className="w-4 h-4" />}
-        breadcrumbs={[{ label: 'Patients & History' }]}
-        actions={
-          can('REPORTS:CREATE') && (
-            <Button asChild className="gap-1.5 text-xs">
-              <Link href="/reports/new">
-                <UserPlus className="w-4 h-4" />
-                New patient and sample
-              </Link>
-            </Button>
-          )
-        }
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
@@ -66,7 +51,7 @@ function Patients() {
         </div>
 
         <div className={cn('xl:col-span-5 xl:block space-y-4', !openedId && 'hidden')}>
-          <Button type="button" variant="ghost" onClick={() => setParams({ patient: null })} className="xl:hidden gap-1.5 text-xs">
+          <Button type="button" variant="ghost" onClick={() => setParams({ patient: null })} className="xl:hidden gap-1.5 text-sm">
             <ArrowLeft className="w-4 h-4" />
             All patients
           </Button>

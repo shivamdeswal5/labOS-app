@@ -33,10 +33,8 @@ function Billing() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title="Billing & Expenses"
+        title="Billing"
         subtitle="Patient bills, payments and what the lab spends"
-        icon={<Receipt className="w-4 h-4" />}
-        breadcrumbs={[{ label: 'Billing & Expenses' }]}
       />
       {canViewSummary && activeTab !== 'statement' && <FinancialSummary />}
       {tabs.length > 1 && (

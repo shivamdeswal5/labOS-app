@@ -36,7 +36,7 @@ export function SignatureUpload({ hasSignature }: SignatureUploadProps) {
         {upload.isPending ? 'Saving…' : hasSignature ? 'Replace signature' : 'Upload signature'}
       </Button>
       {upload.error && (
-        <p role="alert" className="text-[11px] text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           {upload.error.message}
         </p>
       )}

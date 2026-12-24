@@ -59,9 +59,9 @@ export function PanelEditor({ panel, onUnsavedChange }: PanelEditorProps) {
     <form onSubmit={savePanel} noValidate className="space-y-4">
       <section className="p-4 bg-card rounded-xl border border-border shadow-sm space-y-4">
         <TextField control={control} name="name" label="Test name" required />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1.8fr_.8fr_1fr]">
           <SelectField control={control} name="category" label="Category" options={panelCategoryOptions(panel.category)} />
-          <TextField control={control} name="specimenType" label="Sample" />
+          <TextField control={control} name="specimenType" label="Sample" className="sm:col-span-2 lg:col-span-1" />
           <NumberField control={control} name="price" label="Price (₹)" min={0} required />
           <NumberField control={control} name="tatMinutes" label="Time to report (minutes)" min={1} inputMode="numeric" />
         </div>
@@ -70,7 +70,7 @@ export function PanelEditor({ panel, onUnsavedChange }: PanelEditorProps) {
       {sections.map((section, index) => (
         <PanelSectionFields key={section.id} control={control} index={index} onRemove={() => remove(index)} />
       ))}
-      <Button type="button" variant="outline" onClick={() => append({ name: '', parameters: [EMPTY_PARAMETER] })} className="gap-1.5 text-xs">
+      <Button type="button" variant="outline" onClick={() => append({ name: '', parameters: [EMPTY_PARAMETER] })} className="gap-1.5 text-sm">
         <Plus className="w-3.5 h-3.5" />
         Add a heading
       </Button>
@@ -79,12 +79,12 @@ export function PanelEditor({ panel, onUnsavedChange }: PanelEditorProps) {
         <Notice notice={isDirty ? null : notice} onDismiss={() => setNotice(null)} />
         <FormError title="The test was not saved" error={updatePanel.error} />
         {Object.keys(errors).length > 0 && (
-          <p role="alert" className="text-xs text-destructive">
+          <p role="alert" className="text-sm text-destructive">
             Some fields need your attention. They are marked in red above.
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {isDirty ? 'You have unsaved changes.' : `Last changed ${formatDateTime(panel.updatedAt)}`}
           </p>
           <div className="flex gap-2">

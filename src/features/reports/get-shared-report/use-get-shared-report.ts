@@ -10,7 +10,5 @@ export function useGetSharedReport(shareToken: string) {
     queryFn: () => getSharedReport(shareToken),
     enabled: Boolean(shareToken),
     staleTime: 60 * 1000,
-    refetchOnWindowFocus: false,
-    retry: 1,
   });
 }

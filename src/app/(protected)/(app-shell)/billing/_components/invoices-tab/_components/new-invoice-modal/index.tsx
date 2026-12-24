@@ -14,6 +14,7 @@ import { PatientSearch } from '@/components/shared/patient-search';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { Select } from '@/components/ui/select';
+import { describeFailure } from '@/config/api-error';
 import type { Invoice } from '@/features/billing/billing.interface';
 import { useCreateInvoice } from '@/features/billing/create-invoice/use-create-invoice';
 import { useRecordPayment } from '@/features/billing/record-payment/use-record-payment';
@@ -75,7 +76,7 @@ export function NewInvoiceModal({ onClose, onCreated, onPaid, onPaymentFailed }:
       const payload = { amount: invoice.totalAmount, paymentMethod: values.paymentMethod };
       onPaid(await recordPayment.mutateAsync({ invoiceId: invoice.id, payload }));
     } catch (error) {
-      onPaymentFailed({ ...invoice, patientName: values.patient.name }, error instanceof Error ? error.message : 'unknown error.');
+      onPaymentFailed({ ...invoice, patientName: values.patient.name }, describeFailure('The payment was not recorded', error as Error));
     }
   });
 
@@ -91,14 +92,14 @@ export function NewInvoiceModal({ onClose, onCreated, onPaid, onPaymentFailed }:
         <LoadErrors errors={[panelsError]} />
 
         <section className="space-y-1.5">
-          <h3 className="text-xs font-semibold text-muted-foreground">
+          <h3 className="text-sm font-semibold text-muted-foreground">
             Patient <span className="text-destructive">*</span>
           </h3>
           {patientField.value ? (
             <div className="flex items-center justify-between gap-2 p-2.5 bg-muted/30 border border-input rounded-md text-sm">
               <span>
                 <span className="font-semibold">{patientField.value.name}</span>{' '}
-                <span className="font-mono text-xs text-muted-foreground">{patientField.value.patientNumber}</span>
+                <span className="text-sm text-muted-foreground">{patientField.value.patientNumber}</span>
               </span>
               <Button type="button" variant="link" size="sm" onClick={() => patientField.onChange(null)}>
                 Change
@@ -108,14 +109,14 @@ export function NewInvoiceModal({ onClose, onCreated, onPaid, onPaymentFailed }:
             <PatientSearch onSelect={patientField.onChange} noMatchHint="New patients are added when you register a sample." />
           )}
           {patientState.error && (
-            <p role="alert" className="text-[11px] text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {patientState.error.message}
             </p>
           )}
         </section>
 
         <section className="space-y-2">
-          <h3 className="text-xs font-semibold text-muted-foreground">
+          <h3 className="text-sm font-semibold text-muted-foreground">
             Billed items <span className="text-destructive">*</span>
           </h3>
           {itemFields.map((item, index) => (
@@ -132,7 +133,7 @@ export function NewInvoiceModal({ onClose, onCreated, onPaid, onPaymentFailed }:
               aria-label="Add a test from your price list"
               value={panelId}
               onChange={(event) => addPanel(event.target.value)}
-              className="w-auto"
+              className="sm:w-auto"
             >
               <option value="">Add a test from your price list…</option>
               {panels.map((panel) => (
@@ -141,13 +142,13 @@ export function NewInvoiceModal({ onClose, onCreated, onPaid, onPaymentFailed }:
                 </option>
               ))}
             </Select>
-            <Button type="button" variant="outline" onClick={() => append({ description: '', unitPrice: 0 })} className="gap-1.5 text-xs">
+            <Button type="button" variant="outline" onClick={() => append({ description: '', unitPrice: 0 })} className="gap-1.5 text-sm">
               <Plus className="w-3.5 h-3.5" />
               Add another charge
             </Button>
           </div>
           {itemsError && (
-            <p role="alert" className="text-[11px] text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {itemsError}
             </p>
           )}
@@ -165,7 +166,7 @@ export function NewInvoiceModal({ onClose, onCreated, onPaid, onPaymentFailed }:
         <FormError title="The bill was not saved" error={createInvoice.error} />
         <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border">
           <p className="text-sm text-muted-foreground">
-            To pay <span className="ml-1 font-mono font-bold text-lg text-foreground">{formatCurrency(total)}</span>
+            To pay <span className="ml-1 font-bold text-lg text-foreground">{formatCurrency(total)}</span>
           </p>
           <div className="flex gap-2">
             <Button type="button" variant="outline" onClick={onClose}>

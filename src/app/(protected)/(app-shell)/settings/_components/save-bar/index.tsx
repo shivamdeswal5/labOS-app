@@ -15,9 +15,9 @@ export function SaveBar({ isDirty, isSaving, isSaved, error, onDiscard }: SaveBa
     <div className="space-y-3 pt-4 border-t border-border">
       <FormError title="Your changes were not saved" error={error} />
       <div className="flex items-center justify-end gap-3">
-        {isDirty && <span className="text-xs text-muted-foreground">Not saved yet</span>}
+        {isDirty && <span className="text-sm text-muted-foreground">Not saved yet</span>}
         {isSaved && !isDirty && (
-          <span role="status" className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+          <span role="status" className="text-sm font-semibold text-emerald-700">
             Saved
           </span>
         )}

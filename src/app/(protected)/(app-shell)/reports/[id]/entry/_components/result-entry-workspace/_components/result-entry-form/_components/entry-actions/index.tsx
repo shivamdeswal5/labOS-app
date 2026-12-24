@@ -1,64 +1,73 @@
 import Link from 'next/link';
-import { FileCheck2, Lock, Save } from 'lucide-react';
+import { FileCheck2, Lock } from 'lucide-react';
 import { ReportStatusBadge } from '@/components/shared/report-status-badge';
 import { Button } from '@/components/ui/button';
 import type { DetailedReport } from '@/features/reports/reports.interface';
 import { rulesFor } from '@/lib/report-status';
+import type { SaveState } from '../../../../use-save-results';
 
 interface EntryActionsProps {
   report: DetailedReport;
   enteredCount: number;
   testCount: number;
-  /** Something is typed and nothing is being saved. */
+  /** Something is typed and the report is not being signed. */
   canSubmit: boolean;
   canSign: boolean;
-  onSaveDraft: () => void;
+  onSave: () => void;
+  saveState: SaveState;
   onFinalize: () => void;
-  isSaving: boolean;
   isFinalizing: boolean;
 }
 
-/** Save and sign while the report is open; a way to print it once it is signed. */
+/** Whether the draft is saved, and signing, while the report is open; a way to print it once it is signed. */
 export function EntryActions({
   report,
   enteredCount,
   testCount,
   canSubmit,
   canSign,
-  onSaveDraft,
+  onSave,
+  saveState,
   onFinalize,
-  isSaving,
   isFinalizing,
 }: EntryActionsProps) {
   const { canEditResults } = rulesFor(report);
 
   return (
-    <div className="p-3.5 bg-card border-t border-border flex flex-wrap items-center justify-between gap-3 mt-auto text-xs">
+    <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-b-2xl border-t border-border bg-card px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
       {canEditResults ? (
-        <Button type="button" variant="outline" size="sm" onClick={onSaveDraft} disabled={!canSubmit} className="h-9 gap-1.5 text-xs">
-          <Save className="w-3.5 h-3.5" />
-          {isSaving ? 'Saving…' : 'Save draft (Ctrl+S)'}
-        </Button>
+        <div role="status" className="flex items-center gap-3">
+          {saveState.error ? (
+            <>
+              <span className="text-destructive">Not saved: {saveState.error}</span>
+              <Button type="button" variant="outline" size="sm" onClick={onSave}>
+                Save again
+              </Button>
+            </>
+          ) : (
+            <span className="text-muted-foreground">{saveState.isSaving ? 'Saving…' : 'Saves as you go'}</span>
+          )}
+        </div>
       ) : (
         <ReportStatusBadge status={report.status} />
       )}
 
       <p className="text-muted-foreground">
-        <span className="font-mono font-semibold text-foreground">
+        <span className="font-semibold text-foreground">
           {enteredCount} / {testCount}
         </span>{' '}
-        results{enteredCount === 0 && canEditResults && ': enter at least one to save'}
+        results
       </p>
 
       {!canEditResults && (
-        <Button asChild variant="outline" size="sm" className="h-9 text-xs">
+        <Button asChild variant="outline">
           <Link href={`/reports/${report.id}/preview`}>View and print</Link>
         </Button>
       )}
       {canEditResults && canSign && (
-        <Button type="button" size="sm" onClick={onFinalize} disabled={!canSubmit} className="h-9 gap-1.5 text-xs font-semibold px-4">
-          <FileCheck2 className="w-3.5 h-3.5" />
-          {isFinalizing ? 'Signing…' : 'Sign report (Ctrl+Enter)'}
+        <Button type="button" onClick={onFinalize} disabled={!canSubmit} title="Ctrl+Enter" className="w-full sm:w-auto">
+          <FileCheck2 className="size-4.5" />
+          {isFinalizing ? 'Signing…' : 'Check and sign'}
         </Button>
       )}
       {canEditResults && !canSign && (

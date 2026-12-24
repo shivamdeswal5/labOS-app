@@ -4,7 +4,6 @@ import { createPortal } from 'react-dom';
 import { Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
-import { useGetLab } from '@/features/labs/get-lab/use-get-lab';
 import type { RegisteredSample } from '../../sample-success-modal.interface';
 import { SampleSticker } from './_components/sample-sticker';
 import { toStickers } from './sticker-modal.formatter';
@@ -27,9 +26,8 @@ interface StickerModalProps {
 }
 
 export function StickerModal({ onClose, sample }: StickerModalProps) {
-  const { data: lab } = useGetLab();
   const stickers = toStickers(sample);
-  const renderedStickers = stickers.map((sticker) => <SampleSticker key={sticker.specimen} sticker={sticker} labName={lab?.name} />);
+  const renderedStickers = stickers.map((sticker) => <SampleSticker key={sticker.specimen} sticker={sticker} />);
 
   return (
     <>
@@ -43,11 +41,11 @@ export function StickerModal({ onClose, sample }: StickerModalProps) {
         <div className="space-y-4">
           <div className="flex flex-wrap justify-center gap-3 p-4 rounded-xl border border-border bg-muted">{renderedStickers}</div>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={onClose}>
+            <Button type="button" variant="outline" onClick={onClose}>
               Back
             </Button>
-            <Button type="button" size="sm" onClick={() => window.print()} className="gap-1.5">
-              <Printer className="w-3.5 h-3.5" />
+            <Button type="button" onClick={() => window.print()}>
+              <Printer className="size-4.5" />
               Print
             </Button>
           </div>

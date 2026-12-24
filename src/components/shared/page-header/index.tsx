@@ -1,125 +1,31 @@
-'use client';
-
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { ArrowLeft, ChevronRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-
-export interface BreadcrumbItem {
-  label: string;
-  href?: string;
-}
+import { ChevronLeft } from 'lucide-react';
 
 interface PageHeaderProps {
   title: string;
   subtitle?: string;
-  icon?: ReactNode;
-  breadcrumbs?: BreadcrumbItem[];
-  backHref?: string;
-  onBack?: () => void;
+  /** Only on a page opened from another one. The menu is the way back from a main page. */
+  back?: { label: string; href: string };
   actions?: ReactNode;
-  badge?: ReactNode;
-  className?: string;
 }
 
-/**
- * PageHeader
- * Unified clinical page header component benchmarking residency-frontend standards.
- * Enforces consistent breadcrumb hierarchy, title typography, back navigation, and actions.
- */
-export function PageHeader({
-  title,
-  subtitle,
-  icon,
-  breadcrumbs,
-  backHref,
-  onBack,
-  actions,
-  badge,
-  className,
-}: PageHeaderProps) {
-  const router = useRouter();
-
-  const handleBack = () => {
-    if (onBack) {
-      onBack();
-    } else if (backHref) {
-      router.push(backHref);
-    } else {
-      router.back();
-    }
-  };
-
-  const hasBackAction = Boolean(backHref || onBack);
-
+/** The deep top of a page inside a `PageContainer`: it reaches the menu above, and its shadow colours both edges of the window. */
+export function PageHeader({ title, subtitle, back, actions }: PageHeaderProps) {
   return (
-    <div className={cn('flex flex-col gap-3 pb-4 border-b border-border', className)}>
-      {/* Breadcrumb Hierarchy */}
-      {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Link href="/" className="hover:text-foreground transition-colors">
-            Dashboard
-          </Link>
-          {breadcrumbs.map((crumb, idx) => {
-            const isLast = idx === breadcrumbs.length - 1;
-            return (
-              <Fragment key={crumb.label}>
-                <ChevronRight className="w-3 h-3 text-muted-foreground/60 shrink-0" />
-                {crumb.href && !isLast ? (
-                  <Link href={crumb.href} className="hover:text-foreground transition-colors">
-                    {crumb.label}
-                  </Link>
-                ) : (
-                  <span className={cn(isLast && 'text-foreground font-medium')}>{crumb.label}</span>
-                )}
-              </Fragment>
-            );
-          })}
-        </nav>
+    <div className="-mx-4 -mt-4 bg-deep px-5 shadow-[0_0_0_100vmax_var(--color-deep)] [clip-path:inset(0_-100vmax)] pt-2 pb-6 text-deep-foreground sm:-mx-6 sm:-mt-6 sm:px-8 sm:pt-4 sm:pb-8 lg:-mx-8 lg:-mt-8 print:hidden">
+      {back && (
+        <Link href={back.href} className="-ml-1.5 inline-flex min-h-11 items-center gap-1 pr-2 text-deep-muted hover:text-white">
+          <ChevronLeft className="size-5" />
+          {back.label}
+        </Link>
       )}
-
-      {/* Main Title & Action Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          {hasBackAction && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleBack}
-              className="h-8 w-8 p-0 shrink-0"
-              title="Back"
-              aria-label="Back"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-          )}
-
-          {icon && (
-            <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
-              {icon}
-            </div>
-          )}
-
-          <div className="flex flex-col min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground truncate">
-                {title}
-              </h1>
-              {badge}
-            </div>
-            {subtitle && (
-              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 line-clamp-1">
-                {subtitle}
-              </p>
-            )}
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0">
+          <h1 className="text-[28px] leading-tight font-medium tracking-tight wrap-anywhere sm:text-4xl">{title}</h1>
+          {subtitle && <p className="mt-1.5 text-deep-muted">{subtitle}</p>}
         </div>
-
-        {/* Action Buttons Slot */}
-        {actions && <div className="flex items-center gap-2 shrink-0 flex-wrap">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </div>
   );

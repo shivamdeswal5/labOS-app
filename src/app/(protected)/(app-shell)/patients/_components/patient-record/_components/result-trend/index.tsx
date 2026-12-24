@@ -22,14 +22,14 @@ export function ResultTrend({ reports, sex }: ResultTrendProps) {
 
   if (!series) {
     return (
-      <p className="p-6 bg-card rounded-xl border border-border text-center text-xs text-muted-foreground">
+      <p className="p-6 bg-card rounded-xl border border-border text-center text-sm text-muted-foreground">
         Results over time appear here after the first signed report with a number in it.
       </p>
     );
   }
 
   return (
-    <section className="p-4 bg-card rounded-xl border border-border shadow-sm space-y-3 text-xs">
+    <section className="p-4 bg-card rounded-xl border border-border shadow-sm space-y-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-foreground">Results over time</h3>
         <span className="text-muted-foreground">{describeChange(series.points)}</span>
@@ -47,9 +47,9 @@ export function ResultTrend({ reports, sex }: ResultTrendProps) {
         {[...series.points].reverse().map((point) => (
           <li key={point.reportNumber} className="flex justify-between gap-2 py-1.5">
             <span className="text-muted-foreground">
-              {formatDate(point.measuredAt)} · <span className="font-mono">{point.reportNumber}</span>
+              {formatDate(point.measuredAt)} · <span>{point.reportNumber}</span>
             </span>
-            <span className={cn('font-mono font-semibold', point.isOutOfRange ? 'text-red-700 dark:text-red-400' : 'text-foreground')}>
+            <span className={cn('font-semibold', point.isOutOfRange ? 'text-red-700' : 'text-foreground')}>
               {point.value} {series.unit}
             </span>
           </li>

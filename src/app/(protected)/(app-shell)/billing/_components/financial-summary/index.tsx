@@ -21,7 +21,7 @@ export function FinancialSummary() {
     summary.totalRevenue > 0 ? `${Math.round((summary.totalPaid / summary.totalRevenue) * 100)}% paid` : 'No bills yet';
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
       <StatCard label="Billed this month" value={formatCurrency(summary.totalRevenue)} detail={`${summary.invoicesCount} bills`} icon={Wallet} />
       <StatCard label="Collected on these bills" value={formatCurrency(summary.totalPaid)} detail={paidShare} icon={CheckCircle2} />
       <StatCard label="Expenses this month" value={formatCurrency(summary.totalExpenses)} detail={`${summary.expensesCount} recorded`} icon={TrendingDown} />

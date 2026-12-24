@@ -11,20 +11,20 @@ const STATUSES: Record<NotificationStatus, { label: string; icon: ComponentType<
   READ: {
     label: 'Read',
     icon: CheckCheck,
-    className: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800',
+    className:'bg-sky-50 text-sky-700 border-sky-200',
     hint: 'The person has read the message.',
   },
   DELIVERED: {
     label: 'Delivered',
     icon: CheckCheck,
-    className: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
+    className:'bg-emerald-50 text-emerald-700 border-emerald-200',
     hint: 'The message reached the phone.',
   },
   SENT: { label: 'Sent', icon: Check, className: NEUTRAL, hint: 'Sent. Delivery is not confirmed yet.' },
   PENDING: {
     label: 'Waiting',
     icon: Clock,
-    className: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
+    className:'bg-amber-50 text-amber-700 border-amber-200',
     hint: 'Waiting to be sent.',
   },
   OPENED_IN_WHATSAPP: {
@@ -36,7 +36,7 @@ const STATUSES: Record<NotificationStatus, { label: string; icon: ComponentType<
   FAILED: {
     label: 'Failed',
     icon: AlertCircle,
-    className: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800',
+    className:'bg-red-50 text-red-700 border-red-200',
     hint: 'The message was not sent. Check the phone number.',
   },
 };
@@ -48,7 +48,7 @@ interface NotificationStatusBadgeProps {
 }
 
 export function NotificationStatusBadge({ status, deliveredAt }: NotificationStatusBadgeProps) {
-  const shape = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold whitespace-nowrap';
+  const shape = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-sm font-semibold whitespace-nowrap';
   if (!status) return <span className={cn(shape, 'bg-muted text-muted-foreground border-border')}>Not sent</span>;
 
   const { label, icon: Icon, className, hint } = STATUSES[status];

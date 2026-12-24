@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
-import { ApiError } from '@/config/api-client';
+import { ApiError } from '@/config/api-error';
 import { supabaseBrowser } from '@/config/supabase-browser';
 import { createLab } from '@/features/labs/create-lab/create-lab.service';
 import { getProfile } from '@/features/labs/get-profile/get-profile.service';

@@ -41,16 +41,16 @@ export function CurrentPlan({ subscription, onChangePlan }: CurrentPlanProps) {
       </div>
       <dl className="flex flex-wrap gap-x-10 gap-y-3 text-sm">
         <div>
-          <dt className="text-xs text-muted-foreground">{endLabel}</dt>
+          <dt className="text-sm text-muted-foreground">{endLabel}</dt>
           <dd className="font-semibold">{formatDate(endDateOf(subscription))}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Days left</dt>
+          <dt className="text-sm text-muted-foreground">Days left</dt>
           <dd className="font-semibold tabular-nums">{subscription.daysRemaining}</dd>
         </div>
         {subscription.status !== 'TRIALING' && (
           <div>
-            <dt className="text-xs text-muted-foreground">You pay</dt>
+            <dt className="text-sm text-muted-foreground">You pay</dt>
             <dd className="font-semibold">{subscription.billingCycle === 'YEARLY' ? 'Every year' : 'Every month'}</dd>
           </div>
         )}

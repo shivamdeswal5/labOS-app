@@ -53,7 +53,7 @@ export function TrendLine({ series }: { series: TrendSeries }) {
           />
           {/* With many visits the numbers would overlap; the list below has them all. */}
           {(points.length <= 6 || index === points.length - 1) && (
-            <text x={toX(index)} y={toY(point.value) - 8} textAnchor="middle" className="fill-foreground font-mono text-[10px] font-bold">
+            <text x={toX(index)} y={toY(point.value) - 8} textAnchor="middle" className="fill-foreground text-sm font-bold">
               {point.value}
             </text>
           )}

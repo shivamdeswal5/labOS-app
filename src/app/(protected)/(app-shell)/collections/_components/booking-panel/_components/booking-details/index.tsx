@@ -23,10 +23,10 @@ export function BookingDetails({ collection }: { collection: CollectionRequest }
   const whatsAppNumber = (toIndianMobile(collection.patientPhone) ?? collection.patientPhone).replace(/\D/g, '');
 
   return (
-    <div className="p-4 space-y-3 text-xs">
+    <div className="p-4 space-y-3 text-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-muted-foreground">{collection.requestNumber}</p>
+          <p className="text-muted-foreground">{collection.requestNumber}</p>
           <h2 className="text-lg font-bold text-foreground">{collection.patientName}</h2>
           <p className="text-muted-foreground">{describeAgeAndSex({ age: collection.patientAge, sex: collection.patientSex })}</p>
         </div>
@@ -48,7 +48,7 @@ export function BookingDetails({ collection }: { collection: CollectionRequest }
 
       <div className="p-3 rounded-md bg-secondary/50 border border-border space-y-2">
         <p className="font-semibold text-sm text-foreground">{visitTime}</p>
-        {collection.isFastingRequired && <p className="font-semibold text-amber-700 dark:text-amber-300">The patient must be fasting</p>}
+        {collection.isFastingRequired && <p className="font-semibold text-amber-700">The patient must be fasting</p>}
         <p className="flex items-start gap-1.5 text-foreground">
           <MapPin className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
           <span>

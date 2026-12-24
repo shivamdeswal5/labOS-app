@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Button } from '@/components/ui/button';
+import { AuthScreen } from '../../_components/auth-screen';
 
 export const metadata: Metadata = {
   title: 'Open your account — LabOS',
@@ -15,18 +16,16 @@ export default async function ConfirmLinkPage({ searchParams }: ConfirmLinkPageP
   const { token_hash: tokenHash, type, next } = await searchParams;
 
   return (
-    <form action="/auth/callback" method="get" className="space-y-5 text-center">
-      <div className="space-y-1">
-        <h1 className="text-xl font-bold text-foreground">Open your account</h1>
-        <p className="text-sm text-muted-foreground">Next you choose the password you will sign in with.</p>
-      </div>
-      <input type="hidden" name="token_hash" value={tokenHash ?? ''} />
-      <input type="hidden" name="type" value={type ?? 'invite'} />
-      <input type="hidden" name="next" value={next ?? '/auth/set-password'} />
-      <input type="hidden" name="confirmed" value="1" />
-      <Button type="submit" size="lg" className="w-full">
-        Continue
-      </Button>
-    </form>
+    <AuthScreen title="Open your account" subtitle="Next you choose the password you will sign in with.">
+      <form action="/auth/callback" method="get">
+        <input type="hidden" name="token_hash" value={tokenHash ?? ''} />
+        <input type="hidden" name="type" value={type ?? 'invite'} />
+        <input type="hidden" name="next" value={next ?? '/auth/set-password'} />
+        <input type="hidden" name="confirmed" value="1" />
+        <Button type="submit" className="h-13 w-full sm:h-13">
+          Continue
+        </Button>
+      </form>
+    </AuthScreen>
   );
 }

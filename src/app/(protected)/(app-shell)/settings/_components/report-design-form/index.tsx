@@ -37,7 +37,7 @@ export function ReportDesignForm({ lab }: ReportDesignFormProps) {
   return (
     <form onSubmit={save} noValidate className="max-w-3xl p-5 space-y-5 bg-card rounded-xl border border-border">
       <div className="space-y-1.5">
-        <p className="text-xs font-semibold text-muted-foreground">Top of your reports</p>
+        <p className="text-sm font-semibold text-muted-foreground">Top of your reports</p>
         <div className="p-4 bg-white rounded-lg border border-border">
           <ReportLetterhead lab={{ ...lab, tagline, accentColor }} />
         </div>
@@ -73,7 +73,7 @@ export function ReportDesignForm({ lab }: ReportDesignFormProps) {
           )}
         </div>
       )}
-      <p className="text-xs text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         Downloaded PDFs and the patient&apos;s online report always show your lab name, whatever paper you print on.
       </p>
 

@@ -29,19 +29,19 @@ export function PanelList({ panels, selectedId, onSelect }: PanelListProps) {
                 onClick={() => onSelect(panel.id)}
                 aria-current={panel.id === selectedId || undefined}
                 className={cn(
-                  'w-full p-3 flex items-start justify-between gap-3 text-left text-xs',
-                  panel.id === selectedId ? 'bg-primary/5 dark:bg-primary/10' : 'hover:bg-muted/30',
+                  'w-full p-3 flex items-start justify-between gap-3 text-left text-sm',
+                  panel.id === selectedId ? 'bg-primary/5' : 'hover:bg-muted/30',
                 )}
               >
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-foreground truncate">{panel.name}</span>
+                  <span className="block font-semibold leading-snug">{panel.name}</span>
                   <span className="text-muted-foreground">
                     {[panel.code, panel.category, `${parameterCount} ${parameterCount === 1 ? 'parameter' : 'parameters'}`]
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
                 </span>
-                <span className="font-mono font-semibold text-foreground">{formatCurrency(panel.price)}</span>
+                <span className="font-semibold text-foreground">{formatCurrency(panel.price)}</span>
               </button>
             </li>
           );

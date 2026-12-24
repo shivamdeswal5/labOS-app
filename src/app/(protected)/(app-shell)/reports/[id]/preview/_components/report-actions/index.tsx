@@ -13,6 +13,7 @@ import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { useLatestReportNotification } from '@/features/notifications/list-notifications/use-list-notifications';
 import { getReportPdf } from '@/features/reports/get-report-pdf/get-report-pdf.service';
 import type { DetailedReport } from '@/features/reports/reports.interface';
+import { amountDueOf } from '@/lib/amount-due';
 import { formatCurrency } from '@/lib/formatters';
 import { describeAgeAndSex } from '@/lib/patient-age';
 import { canSendToPatient, hasAbnormalResult, rulesFor } from '@/lib/report-status';
@@ -32,7 +33,7 @@ export function ReportActions({ report, isPrintable }: ReportActionsProps) {
 
   const { patient, invoice } = report;
   const { isSigned, canEditResults } = rulesFor(report);
-  const isUnpaid = invoice != null && invoice.paymentStatus !== 'PAID';
+  const amountDue = invoice ? amountDueOf(invoice) : 0;
 
   const downloadPdf = async () => {
     setIsDownloading(true);
@@ -54,7 +55,7 @@ export function ReportActions({ report, isPrintable }: ReportActionsProps) {
           <span className="text-muted-foreground">{describeAgeAndSex(patient)}</span>
           {!isSigned && <ReportStatusBadge status={report.status} />}
           {hasAbnormalResult(report) && <Badge variant="destructive">Abnormal result</Badge>}
-          {isUnpaid && <Badge variant="outline">Payment due: {formatCurrency(invoice.totalAmount)}</Badge>}
+          {amountDue > 0 && <Badge variant="outline">Payment due: {formatCurrency(amountDue)}</Badge>}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

@@ -6,14 +6,15 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Building2, Loader2, UserPlus } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { FormError } from '@/components/form/form-error';
 import { PasswordField } from '@/components/form/password-field';
 import { TextField } from '@/components/form/text-field';
 import { Button } from '@/components/ui/button';
 import { useSignUp } from '@/features/auth/sign-up/use-sign-up';
 import { rememberChosenPlan } from '@/lib/chosen-plan';
-import { PasswordRules } from './_components/password-rules';
+import { AuthScreen } from '../../../_components/auth-screen';
+import { PASSWORD_RULES, PasswordRules } from './_components/password-rules';
 import { VerifyEmailNotice } from './_components/verify-email-notice';
 import { signupSchema, type SignupSchema } from './signup-form.schema';
 
@@ -36,53 +37,52 @@ export function SignupForm() {
     },
   });
 
-  const password = useWatch({ control, name: 'password' });
+  const [name, email, password, confirmPassword] = useWatch({ control, name: ['ownerFullName', 'email', 'password', 'confirmPassword'] });
 
   const onSubmit = handleSubmit((values) => signup.mutate(values));
 
   if (signup.data?.requiresEmailConfirmation) return <VerifyEmailNotice email={signup.variables.email} />;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <FormError title="The account was not created" error={signup.error} />
+    <AuthScreen
+      title="Open your lab"
+      subtitle="Free for 14 days. No card needed."
+      doneParts={[name.trim().length > 1, /^\S+@\S+\.\S+$/.test(email), ...PASSWORD_RULES.map(({ isMet }) => isMet(password)), password !== '' && password === confirmPassword]}
+    >
+      <form onSubmit={onSubmit} noValidate className="space-y-4">
+        <FormError title="The account was not created" error={signup.error} />
 
-      <TextField name="ownerFullName" control={control} label="Full name" autoComplete="name" />
+        <TextField name="ownerFullName" control={control} label="Your full name" autoComplete="name" />
 
-      <TextField name="email" control={control} label="Work email" type="email" autoComplete="email" inputMode="email" />
+        <TextField name="email" control={control} label="Email" type="email" autoComplete="email" inputMode="email" />
 
-      <PasswordField
-        name="password"
-        control={control}
-        label="Password"
-        placeholder="Min. 8 characters"
-        autoComplete="new-password"
-      />
+        <PasswordField
+          name="password"
+          control={control}
+          label="Password"
+          autoComplete="new-password"
+        />
 
-      <PasswordRules password={password} />
+        <PasswordRules password={password} />
 
-      <PasswordField
-        name="confirmPassword"
-        control={control}
-        label="Confirm password"
-        placeholder="Repeat password"
-        autoComplete="new-password"
-      />
-      <div className="flex items-center gap-2.5 p-3 rounded-lg bg-muted/50 border border-border text-xs text-muted-foreground">
-        <Building2 className="w-4 h-4 text-primary shrink-0" />
-        <span>Lab details and test panels are configured in the next onboarding step.</span>
-      </div>
+        <PasswordField
+          name="confirmPassword"
+          control={control}
+          label="Password again"
+          autoComplete="new-password"
+        />
 
-      <Button type="submit" size="lg" disabled={signup.isPending} className="w-full gap-2 mt-2 font-semibold">
-        {signup.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-        {signup.isPending ? 'Creating account…' : 'Create account and continue'}
-      </Button>
-
-      <p className="text-center text-xs text-muted-foreground pt-2">
-        Already registered?{' '}
-        <Link href="/login" className="text-foreground font-semibold hover:underline">
-          Sign in
-        </Link>
-      </p>
-    </form>
+        <Button type="submit" disabled={signup.isPending} className="mt-2 h-13 w-full sm:h-13">
+          {signup.isPending && <Loader2 className="size-4.5 animate-spin" />}
+          {signup.isPending ? 'Opening your account…' : 'Continue'}
+        </Button>
+        <p className="text-center text-muted-foreground">
+          You already have an account?{' '}
+          <Link href="/login" className="font-semibold text-primary underline underline-offset-4">
+            Sign in
+          </Link>
+        </p>
+      </form>
+    </AuthScreen>
   );
 }

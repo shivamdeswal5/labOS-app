@@ -29,7 +29,7 @@ export function LiveReportPreview({ report, results, remarks }: LiveReportPrevie
       <div className="flex items-center justify-between min-h-8">
         <h2 className="text-sm font-semibold text-foreground">Live preview</h2>
         {rulesFor(report).isSigned && (
-          <Button asChild size="sm" variant="outline" className="h-8 text-xs gap-1.5">
+          <Button asChild size="sm" variant="outline" className="h-8 text-sm gap-1.5">
             <Link href={`/reports/${report.id}/preview`}>
               <Printer className="w-3.5 h-3.5" />
               Print or send

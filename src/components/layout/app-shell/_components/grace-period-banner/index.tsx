@@ -28,14 +28,12 @@ export function GracePeriodBanner() {
     <div
       role="status"
       className={cn(
-        'w-full px-4 py-2.5 border-b text-xs flex flex-wrap items-center justify-between gap-2 print:hidden',
-        isLocked
-          ? 'bg-destructive/10 border-destructive/30 text-destructive'
-          : 'bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-200',
+        'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2.5 sm:px-8 print:hidden',
+        isLocked ? 'bg-critical-wash text-destructive' : 'bg-caution-wash text-caution',
       )}
     >
       <p className="flex items-center gap-2">
-        <Icon className="w-4 h-4 shrink-0" />
+        <Icon className="size-5 shrink-0" />
         <span>
           <strong>{isSuspended ? 'This account is paused.' : isLocked ? 'The plan has ended.' : 'The plan needs to be renewed.'}</strong>{' '}
           {isLocked
@@ -47,7 +45,7 @@ export function GracePeriodBanner() {
       </p>
       {isOwner && !isSuspended && (
         <>
-          <Button size="sm" variant={isLocked ? 'default' : 'outline'} onClick={() => setIsModalOpen(true)} className="h-7 text-xs">
+          <Button size="sm" variant={isLocked ? 'default' : 'outline'} onClick={() => setIsModalOpen(true)}>
             Renew plan
           </Button>
           <PlanUpgradeModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />

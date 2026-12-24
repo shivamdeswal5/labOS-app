@@ -10,6 +10,7 @@ import { Modal } from '@/components/ui/modal';
 import type { Invoice } from '@/features/billing/billing.interface';
 import { useRecordPayment } from '@/features/billing/record-payment/use-record-payment';
 import { PAYMENT_METHOD_OPTIONS } from '@/lib/billing-labels';
+import { amountDueOf } from '@/lib/amount-due';
 import { formatCurrency } from '@/lib/formatters';
 import { settleBillSchema, type SettleBillValues } from './settle-bill-modal.schema';
 
@@ -28,7 +29,7 @@ export function SettleBillModal({ invoice, warning, onClose, onSettled }: Settle
     resolver: zodResolver(settleBillSchema),
     defaultValues: { paymentMethod: 'UPI', notes: '' },
   });
-  const amountDue = Math.max(0, invoice.totalAmount - invoice.paidAmount);
+  const amountDue = amountDueOf(invoice);
 
   const submitPayment = handleSubmit(({ paymentMethod, notes }) =>
     recordPayment.mutate(
@@ -46,13 +47,13 @@ export function SettleBillModal({ invoice, warning, onClose, onSettled }: Settle
           </p>
         )}
         <div className="flex items-center justify-between gap-3 p-3 bg-muted/40 rounded-lg border border-border">
-          <div className="min-w-0 text-xs text-muted-foreground">
+          <div className="min-w-0 text-sm text-muted-foreground">
             <p className="font-semibold text-sm text-foreground">{invoice.patientName ?? 'Name not recorded'}</p>
-            <p className="line-clamp-1">{invoice.testsBilled}</p>
+            <p>{invoice.testsBilled}</p>
           </div>
           <div className="text-right shrink-0">
-            <p className="text-xs text-muted-foreground">Amount due</p>
-            <p className="text-xl font-bold font-mono text-foreground">{formatCurrency(amountDue)}</p>
+            <p className="text-sm text-muted-foreground">Amount due</p>
+            <p className="text-xl font-bold text-foreground">{formatCurrency(amountDue)}</p>
           </div>
         </div>
         <SelectField control={control} name="paymentMethod" label="Paid by" options={PAYMENT_METHOD_OPTIONS} required />

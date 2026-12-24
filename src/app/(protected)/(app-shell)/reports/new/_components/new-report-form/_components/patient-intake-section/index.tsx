@@ -30,24 +30,17 @@ export function PatientIntakeSection({ control, setValue }: PatientIntakeSection
     setValue('existingPatient', patient, { shouldDirty: true, shouldValidate: false });
 
   return (
-    <section className="bg-card rounded-xl p-4 sm:p-6 border border-border elevation-flat space-y-5">
-      <div className="flex items-center gap-3 pb-4 border-b border-border">
-        <div className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs">
-          01
-        </div>
-        <div>
-          <h2 className="text-base font-semibold text-foreground">Patient Details</h2>
-          <p className="text-xs text-muted-foreground">The sample number is assigned when you register</p>
-        </div>
-      </div>
+    <section className="space-y-5 rounded-2xl bg-card p-4 shadow-sheet sm:p-7">
+      <h2 className="text-xl font-semibold tracking-tight">Patient</h2>
 
       {existingPatient ? (
         <SelectedPatientCard patient={existingPatient} onClear={() => selectPatient(null)} />
       ) : (
         <>
           <PatientSearch onSelect={selectPatient} noMatchHint="Fill in the form to register them." />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
-            <TextField control={control} name="name" label="Patient full name" required className="lg:col-span-4" />
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-12">
+            <TextField control={control} name="name" label="Full name" required className="col-span-2 sm:col-span-7" />
+            <TextField control={control} name="phone" label="Mobile" type="tel" placeholder="98765 43210" className="col-span-2 sm:col-span-5" />
             <TextField
               control={control}
               name="age"
@@ -56,51 +49,41 @@ export function PatientIntakeSection({ control, setValue }: PatientIntakeSection
               disabled={Boolean(dateOfBirth)}
               inputMode="numeric"
               maxLength={3}
-              className="lg:col-span-1"
+              className="sm:col-span-2"
             />
-            <SelectField control={control} name="ageUnit" label="Age in" options={AGE_UNIT_OPTIONS} disabled={Boolean(dateOfBirth)} className="lg:col-span-2" />
-            <SelectField control={control} name="sex" label="Sex" required options={SEX_OPTIONS} className="lg:col-span-2" />
-            <TextField
-              control={control}
-              name="phone"
-              label="Mobile"
-              type="tel"
-              placeholder="98765 43210"
-              className="lg:col-span-3"
-            />
+            <SelectField control={control} name="ageUnit" label="Age in" options={AGE_UNIT_OPTIONS} disabled={Boolean(dateOfBirth)} className="sm:col-span-2" />
+            <SelectField control={control} name="sex" label="Sex" required options={SEX_OPTIONS} placeholder="Choose…" className="col-span-2 sm:col-span-3" />
             <TextField
               control={control}
               name="dateOfBirth"
               type="date"
               label="Date of birth, if known"
               max={todayInIndia()}
-              hint="Best for babies and children: used instead of the age."
-              className="lg:col-span-4"
+              hint="Best for babies: used instead of the age."
+              className="col-span-2 sm:col-span-5"
             />
           </div>
           <PhoneMatches patients={phoneMatches} onSelect={selectPatient} />
         </>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <SelectField
           control={control}
           name="refByDoctorId"
-          label="Referring doctor"
-          placeholder="Self / walk-in"
+          label="Doctor who sent them"
+          placeholder="No doctor, came directly"
           options={doctors.map((doctor) => ({
             value: doctor.id,
             label: doctor.clinic ? `${doctor.name} (${doctor.clinic})` : doctor.name,
           }))}
           hint={doctorsError ? `Doctors could not be loaded: ${doctorsError.message}` : undefined}
-          className="lg:col-span-7"
         />
         <TextField
           control={control}
           name="remarks"
-          label="Notes"
-          placeholder="For example: fasting 10 h, collected 08:30"
-          className="lg:col-span-5"
+          label="Note for the lab"
+          placeholder="For example, fasting since 10 pm"
         />
       </div>
     </section>

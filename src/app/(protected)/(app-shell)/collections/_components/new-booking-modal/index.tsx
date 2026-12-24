@@ -47,7 +47,7 @@ export function NewBookingModal({ onClose, onBooked }: NewBookingModalProps) {
   });
 
   return (
-    <Modal isOpen onClose={onClose} title="New home collection" size="2xl">
+    <Modal isOpen onClose={onClose} title="New home visit" size="2xl">
       <form onSubmit={saveBooking} noValidate className="space-y-5">
         <LoadErrors errors={[collectorsError, panelsError]} />
 
@@ -76,10 +76,10 @@ export function NewBookingModal({ onClose, onBooked }: NewBookingModalProps) {
 
         <fieldset className="space-y-2 pt-4 border-t border-border">
           <legend className="sr-only">Tests</legend>
-          <p className="text-xs font-semibold text-muted-foreground">Tests</p>
+          <p className="text-sm font-semibold text-muted-foreground">Tests</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto">
             {panels.map((panel) => (
-              <label key={panel.id} className="flex items-center gap-2 p-2 rounded-md border border-border text-xs cursor-pointer">
+              <label key={panel.id} className="flex items-center gap-2 p-2 rounded-md border border-border text-sm cursor-pointer">
                 <Checkbox checked={testsField.value.includes(panel.name)} onChange={() => toggleTest(panel.name)} />
                 {panel.name}
               </label>

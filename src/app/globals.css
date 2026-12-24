@@ -1,245 +1,168 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
+/* One light theme. Colours and sizes come from docs/product/design-direction.md. */
 @theme {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
 
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
+  /* Phone under 700, tablet to 1079, computer from 1080. Tables become cards under 960. */
+  --breakpoint-sm: 43.75rem;
+  --breakpoint-md: 60rem;
+  --breakpoint-lg: 67.5rem;
 
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
+  --color-background: #eef3f3;
+  --color-foreground: #0c2329;
+  --color-card: #ffffff;
+  --color-card-foreground: #0c2329;
 
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: #0b6b78;
+  --color-primary-hover: #08545f;
+  --color-primary-foreground: #ffffff;
 
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
+  /* The deep top of every page, and what is written on it. */
+  --color-deep: #06323a;
+  --color-deep-raised: #0a4650;
+  --color-deep-foreground: #ffffff;
+  --color-deep-muted: #a9cdd1;
+  --color-mint: #9fe0db;
+  --color-mint-hover: #b9ebe7;
 
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: #f0f5f5;
+  --color-secondary-foreground: #0c2329;
+  --color-muted: #e8eff0;
+  --color-muted-foreground: #52666c;
+  --color-accent: #f0f5f5;
+  --color-accent-foreground: #0c2329;
+  /* A chosen option: tinted, so it never looks like the button to press. */
+  --color-chosen: #e0f0f0;
+  --color-chosen-foreground: #06454f;
 
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-line: #edf2f2;
+  --color-border: #d3dee0;
+  --color-input: #8ba0a4;
+  --color-ring: #0b6b78;
 
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+  /* Red only for critical, amber for high, low, late or unpaid, green only for signed or paid. */
+  --color-destructive: #a3211a;
+  --color-destructive-foreground: #ffffff;
+  --color-critical-wash: #fff4f2;
+  --color-critical-line: #f3c9c4;
+  --color-caution: #7a4a00;
+  --color-caution-wash: #fff3dc;
+  --color-signed: #1e6b45;
+  --color-signed-wash: #e3f2ea;
 
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
 
-  --color-panic: var(--panic);
-  --color-panic-dark: var(--panic-dark);
-  --color-panic-wash: var(--panic-wash);
-  --color-panic-border: var(--panic-border);
+  --shadow-sheet: 0 0 0 1px rgb(6 50 58 / 0.06), 0 12px 32px -12px rgb(6 50 58 / 0.22);
+  --shadow-raised: 0 0 0 1px var(--color-border), 0 1px 2px rgb(6 50 58 / 0.08);
 
-  --color-caution: var(--caution);
-  --color-caution-dark: var(--caution-dark);
-  --color-caution-wash: var(--caution-wash);
-  --color-caution-border: var(--caution-border);
+  --ease-settle: cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-fade-in: fade-in 0.18s;
+  --animate-slide-left: slide-left 0.22s var(--ease-settle);
+  --animate-slide-up: slide-up 0.26s var(--ease-settle);
+  /* Loading shapes: nothing for 0.3 seconds, so a quick answer never flashes grey. */
+  --animate-appear-late: fade-in 0.2s 0.3s backwards;
 
-  --color-verified: var(--verified);
-  --color-verified-dark: var(--verified-dark);
-  --color-verified-wash: var(--verified-wash);
-  --color-verified-border: var(--verified-border);
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes slide-left {
+    from { opacity: 0; transform: translateX(40px); }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(60px); }
+  }
 }
 
 @layer base {
-  :root {
-    /* Achromatic Core (Stitch 'Clinical Precision') */
-    --background: #ffffff;
-    --foreground: #09090b;
-
-    --card: #ffffff;
-    --card-foreground: #09090b;
-
-    --popover: #ffffff;
-    --popover-foreground: #09090b;
-
-    /* Primary Brand Ink (Medical Deep Teal) */
-    --primary: #0d9488;
-    --primary-foreground: #ffffff;
-
-    /* Neutral & Muted Surfaces */
-    --secondary: #f4f4f5;
-    --secondary-foreground: #18181b;
-
-    --muted: #f4f4f5;
-    --muted-foreground: #71717a;
-
-    --accent: #f4f4f5;
-    --accent-foreground: #09090b;
-
-    /* Hairline Dividers */
-    --border: #e4e4e7;
-    --border-subtle: #e4e4e7;
-    --border-default: #d4d4d8;
-    --input: #d4d4d8;
-    --ring: #0d9488;
-
-    /* Semantic Telemetry Palette */
-    --destructive: #ef4444;
-    --destructive-foreground: #ffffff;
-
-    --panic: #ef4444;
-    --panic-dark: #dc2626;
-    --panic-wash: #fef2f2;
-    --panic-border: rgba(239, 68, 68, 0.35);
-
-    --caution: #f59e0b;
-    --caution-dark: #d97706;
-    --caution-wash: #fffbeb;
-    --caution-border: rgba(245, 158, 11, 0.35);
-
-    --verified: #10b981;
-    --verified-dark: #059669;
-    --verified-wash: #ecfdf5;
-    --verified-border: rgba(16, 185, 129, 0.3);
-
-    /* Radii (Surgical 6px/8px aesthetic) */
-    --radius-sm: 0.125rem; /* 2px */
-    --radius: 0.375rem;    /* 6px */
-    --radius-md: 0.375rem; /* 6px */
-    --radius-lg: 0.5rem;   /* 8px */
-    --radius-xl: 0.75rem;  /* 12px */
-
-    /* Formal Z-Index Scale */
-    --z-base: 1;
-    --z-table-sticky: 10;
-    --z-header: 30;
-    --z-sidebar: 40;
-    --z-drawer: 50;
-    --z-modal-backdrop: 60;
-    --z-modal: 61;
-    --z-toast: 70;
-    --z-command: 80;
-  }
-
-  .dark {
-    --background: #09090b;
-    --foreground: #fafafa;
-
-    --card: #121215;
-    --card-foreground: #fafafa;
-
-    --popover: #121215;
-    --popover-foreground: #fafafa;
-
-    --primary: #14b8a6;
-    --primary-foreground: #ffffff;
-
-    --secondary: #27272a;
-    --secondary-foreground: #fafafa;
-
-    --muted: #18181b;
-    --muted-foreground: #a1a1aa;
-
-    --accent: #27272a;
-    --accent-foreground: #fafafa;
-
-    --border: #27272a;
-    --border-subtle: #27272a;
-    --border-default: #3f3f46;
-    --input: #3f3f46;
-    --ring: #14b8a6;
-
-    --destructive: #ef4444;
-    --destructive-foreground: #ffffff;
-
-    --panic: #ef4444;
-    --panic-dark: #f87171;
-    --panic-wash: rgba(239, 68, 68, 0.15);
-    --panic-border: rgba(239, 68, 68, 0.4);
-
-    --caution: #f59e0b;
-    --caution-dark: #fbbf24;
-    --caution-wash: rgba(245, 158, 11, 0.15);
-    --caution-border: rgba(245, 158, 11, 0.4);
-
-    --verified: #10b981;
-    --verified-dark: #34d399;
-    --verified-wash: rgba(16, 185, 129, 0.15);
-    --verified-border: rgba(16, 185, 129, 0.4);
-    /* Formal Z-Index Scale */
-    --z-base: 1;
-    --z-table-sticky: 10;
-    --z-header: 30;
-    --z-sidebar: 40;
-    --z-drawer: 50;
-    --z-modal-backdrop: 60;
-    --z-modal: 61;
-    --z-toast: 70;
-    --z-command: 80;
-  }
-
   * {
-    border-color: var(--border);
+    border-color: var(--color-border);
+  }
+
+  html {
+    scrollbar-gutter: stable;
+    background: var(--color-background);
+  }
+
+  /* Something scrolled to, or focused, never hides behind the top bar. */
+  @media (width >= 43.75rem) {
+    html {
+      scroll-padding-top: 5.5rem;
+    }
+  }
+
+  /* The page behind an open panel stays where it is. */
+  html:has([aria-modal="true"]) {
+    overflow: hidden;
   }
 
   body {
-    background-color: var(--background);
-    color: var(--foreground);
-    font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 1rem;
+    line-height: 1.42;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (width >= 43.75rem) {
+    body {
+      font-size: 0.9375rem;
+    }
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  .bg-deep :is(a, button, input):focus-visible {
+    outline-color: var(--color-mint);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 }
 
-/* Surgical Precision Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--border-default);
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--muted-foreground);
-}
-
-/* Clinical Telemetry & Tabular Numerical Formatting */
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1, "cv05" 1;
-}
-
-.font-mono-code {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-/* Mechanical Elevation & Hairline Dividers (Stitch Level Hierarchy) */
-.elevation-flat {
-  box-shadow: none;
-  border: 1px solid var(--border);
-}
-
-.elevation-overlay {
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.08);
-}
-
-.elevation-modal {
-  box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(9, 9, 11, 0.1);
-}
-
-/* Pulse Animation for Critical Panic Results */
-@keyframes panic-pulse {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
+/* A slim round scroll bar without arrows. Phones and tablets keep their own. */
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
   }
-  50% {
-    opacity: 0.4;
-    transform: scale(1.15);
+  ::-webkit-scrollbar-button {
+    display: none;
   }
-}
-
-.animate-panic {
-  animation: panic-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    min-height: 48px;
+    border: 3px solid transparent;
+    border-radius: 99px;
+    background: #7d9296 padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-primary);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #7d9296 transparent;
+    }
+  }
 }
 
 /* ==========================================================================
@@ -250,13 +173,7 @@
   aside,
   header,
   nav,
-  .mobile-nav,
-  .live-activity-drawer,
-  .realtime-toast-stack,
-  #command-palette,
-  button:not(.print-keep),
-  [data-print-hidden="true"],
-  .print-hidden {
+  button {
     display: none !important;
   }
 
@@ -268,6 +185,7 @@
     margin: 0 !important;
     padding: 0 !important;
     min-width: 100% !important;
+    overflow: visible !important;
     font-size: 11pt !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;

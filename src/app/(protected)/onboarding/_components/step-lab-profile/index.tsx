@@ -1,19 +1,20 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { ColorField } from '@/components/form/color-field';
 import { FormError } from '@/components/form/form-error';
 import { TextField } from '@/components/form/text-field';
 import { TextareaField } from '@/components/form/textarea-field';
 import { Button } from '@/components/ui/button';
+import { toPhoneNumbers } from '@/lib/lab-phone-numbers';
 import { REPORT_COLORS } from '@/lib/report-colors';
 import type { OnboardingStepProps } from '../onboarding-wizard/onboarding-wizard.interface';
 import { StepFrame } from '../step-frame';
 import { labProfileStepSchema, type LabProfileStepValues } from './step-lab-profile.schema';
 import { useSaveLabProfile } from './use-save-lab-profile';
 
-export function StepLabProfile({ onNext }: OnboardingStepProps) {
+export function StepLabProfile({ step, saved, onNext }: OnboardingStepProps) {
   const saveLabProfile = useSaveLabProfile();
   const { control, handleSubmit } = useForm<LabProfileStepValues>({
     resolver: zodResolver(labProfileStepSchema),
@@ -28,14 +29,19 @@ export function StepLabProfile({ onNext }: OnboardingStepProps) {
     },
   });
 
+  const [name, address, phoneNumbers, accentColor, tagline] = useWatch({ control, name: ['name', 'address', 'phoneNumbers', 'accentColor', 'tagline'] });
+  const lab = { name, address, phoneNumbers: toPhoneNumbers(phoneNumbers), accentColor, tagline };
+
   return (
-    <form onSubmit={handleSubmit((values) => saveLabProfile.mutate(values, { onSuccess: onNext }))} noValidate>
+    <form onSubmit={handleSubmit((values) => saveLabProfile.mutate(values, { onSuccess: () => onNext({ lab }) }))} noValidate>
       <StepFrame
         title="Your lab"
+        step={step}
+        report={{ ...saved, lab }}
         description="This is printed on every report. You can change it later in Settings."
         actions={
-          <Button type="submit" disabled={saveLabProfile.isPending}>
-            {saveLabProfile.isPending ? 'Saving…' : 'Save and continue'}
+          <Button type="submit" disabled={saveLabProfile.isPending} className="h-13 flex-1 sm:h-13">
+            {saveLabProfile.isPending ? 'Saving…' : 'Continue'}
           </Button>
         }
       >

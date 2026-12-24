@@ -32,7 +32,7 @@ export function RegistrationForm({ memberId, currentNumber, onDone }: Registrati
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-2">
       {updateRegistration.error && (
-        <p role="alert" className="text-[11px] text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           {updateRegistration.error.message}
         </p>
       )}
@@ -41,7 +41,7 @@ export function RegistrationForm({ memberId, currentNumber, onDone }: Registrati
         control={control}
         label="Medical council registration number"
         placeholder="e.g. DMC/R/12345"
-        inputClassName="font-mono"
+        inputClassName=""
       />
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={updateRegistration.isPending} className="gap-1.5">

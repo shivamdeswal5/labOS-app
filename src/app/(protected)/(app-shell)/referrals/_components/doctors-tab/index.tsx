@@ -64,7 +64,7 @@ export function DoctorsTab() {
   return (
     <div className="space-y-4">
       <LoadErrors errors={[summaryError]} />
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className={cn('grid grid-cols-2 gap-3 *:first:col-span-2 sm:grid-cols-3 sm:*:first:col-span-1', openedDoctor && 'hidden xl:grid')}>
         <StatCard label="Referring doctors" value={isLoading || error ? '—' : doctors.length} icon={Stethoscope} />
         <StatCard label="Commission not paid yet" value={summary ? formatCurrency(summary.totalPending) : '—'} icon={Wallet} />
         <StatCard label="Commission paid" value={summary ? formatCurrency(summary.totalSettled) : '—'} detail="all time" icon={IndianRupee} />
@@ -91,12 +91,12 @@ export function DoctorsTab() {
               variant="outline"
               onClick={() => exportDoctors(matchingDoctors)}
               disabled={matchingDoctors.length === 0}
-              className="gap-1.5 text-xs"
+              className="gap-1.5 text-sm"
             >
               <ArrowDownToLine className="w-3.5 h-3.5" />
               Export CSV
             </Button>
-            <Button type="button" onClick={() => setIsAddDoctorOpen(true)} className="gap-1.5 text-xs">
+            <Button type="button" onClick={() => setIsAddDoctorOpen(true)} className="gap-1.5 text-sm">
               <UserPlus className="w-4 h-4" />
               Add doctor
             </Button>
@@ -117,7 +117,7 @@ export function DoctorsTab() {
         </div>
 
         <div className={cn('xl:col-span-5 xl:block space-y-3', !openedDoctor && 'hidden')}>
-          <Button type="button" variant="ghost" onClick={() => setParams({ doctor: null })} className="xl:hidden gap-1.5 text-xs">
+          <Button type="button" variant="ghost" onClick={() => setParams({ doctor: null })} className="xl:hidden gap-1.5 text-sm">
             <ArrowLeft className="w-4 h-4" />
             All doctors
           </Button>

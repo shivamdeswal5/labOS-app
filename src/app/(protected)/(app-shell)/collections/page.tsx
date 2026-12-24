@@ -30,7 +30,7 @@ function Collections() {
   const shownBooking = openedBooking ?? collections[0];
 
   const newBookingButton = canDispatch && (
-    <Button type="button" onClick={() => setIsNewBookingOpen(true)} className="gap-1.5 text-xs">
+    <Button type="button" variant="mint" onClick={() => setIsNewBookingOpen(true)}>
       <Plus className="w-4 h-4" />
       New booking
     </Button>
@@ -39,10 +39,8 @@ function Collections() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title="Home Collections"
+        title="Home visits"
         subtitle="Book home visits, choose who goes, and check samples in at the lab"
-        icon={<Truck className="w-4 h-4" />}
-        breadcrumbs={[{ label: 'Home Collections' }]}
         actions={newBookingButton}
       />
       <Notice notice={notice} onDismiss={() => setNotice(null)} />
@@ -52,7 +50,7 @@ function Collections() {
       {!isLoading && !error && collections.length === 0 && (
         <EmptyState
           icon={Truck}
-          title="No home collections yet"
+          title="No home visits yet"
           description="Bookings appear here, from the first call to the sample reaching the lab."
           action={newBookingButton}
         />
@@ -60,13 +58,15 @@ function Collections() {
 
       {shownBooking && (
         <>
-          <BookingSummary collections={collections} />
+          <div className={cn(openedBooking && 'hidden xl:block')}>
+            <BookingSummary collections={collections} />
+          </div>
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
             <div className={cn('xl:col-span-7 2xl:col-span-8 xl:block', openedBooking && 'hidden')}>
               <BookingList collections={collections} selectedId={shownBooking.id} onSelect={(id) => setParams({ booking: id })} />
             </div>
-            <div className={cn('xl:col-span-5 2xl:col-span-4 xl:block xl:sticky xl:top-18 space-y-3', !openedBooking && 'hidden')}>
-              <Button type="button" variant="ghost" onClick={() => setParams({ booking: null })} className="xl:hidden gap-1.5 text-xs">
+            <div className={cn('xl:col-span-5 2xl:col-span-4 xl:block xl:sticky xl:top-22 space-y-3', !openedBooking && 'hidden')}>
+              <Button type="button" variant="ghost" onClick={() => setParams({ booking: null })} className="xl:hidden gap-1.5 text-sm">
                 <ArrowLeft className="w-4 h-4" />
                 All bookings
               </Button>

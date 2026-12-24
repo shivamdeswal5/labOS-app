@@ -7,7 +7,7 @@ const FEATURE_LABELS: [keyof PlanFeatureEntitlements, string][] = [
   ['doctor_referral_ledger', 'Referring doctors and their accounts'],
   ['sendout_reference_labs', 'Tests sent to other laboratories'],
   ['pnl_analytics', 'Expenses and profit'],
-  ['home_collection_dispatch', 'Home collections'],
+  ['home_collection_dispatch', 'Home visits'],
   ['priority_support', 'Priority support'],
 ];
 
