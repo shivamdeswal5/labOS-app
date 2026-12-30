@@ -1,6 +1,7 @@
 'use client';
 
-import { QueryErrorState, TableSkeleton } from '@/components/shared';
+import { QueryErrorState } from '@/components/shared';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useListSubscriptionInvoices } from '@/features/subscription/list-subscription-invoices/use-list-subscription-invoices';
 import { formatCurrency, formatDate } from '@/lib/formatters';
 
@@ -9,51 +10,36 @@ export function PaymentHistory() {
   const { data: invoices, isLoading, error, refetch, isFetching } = useListSubscriptionInvoices();
 
   return (
-    <section className="bg-card rounded-xl border border-border overflow-hidden">
-      <h2 className="px-5 py-4 text-sm font-semibold text-foreground border-b border-border">Your payments to LabOS</h2>
-      {isLoading && <TableSkeleton rows={3} columns={5} />}
-      {error && (
-        <QueryErrorState title="Your payments could not be loaded" error={error} onRetry={refetch} isRetrying={isFetching} className="m-4" />
-      )}
-      {invoices?.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">No payments yet.</p>}
-      {invoices && invoices.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-muted/40 text-sm text-muted-foreground">
-              <tr>
-                <th className="py-2.5 px-5 font-semibold">Date</th>
-                <th className="py-2.5 px-3 font-semibold">Number</th>
-                <th className="py-2.5 px-3 font-semibold">For</th>
-                <th className="py-2.5 px-3 text-right font-semibold">GST</th>
-                <th className="py-2.5 px-3 text-right font-semibold">Total</th>
-                <th className="py-2.5 px-5 text-right font-semibold">Invoice</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {invoices.map((invoice) => (
-                <tr key={invoice.id}>
-                  <td className="py-3 px-5 whitespace-nowrap">{formatDate(invoice.createdAt)}</td>
-                  <td className="py-3 px-3 text-sm">{invoice.invoiceNumber}</td>
-                  <td className="py-3 px-3 whitespace-nowrap">
-                    {formatDate(invoice.billingPeriodStart)} to {formatDate(invoice.billingPeriodEnd)}
-                  </td>
-                  <td className="py-3 px-3 text-right">{formatCurrency(invoice.taxAmountInr)}</td>
-                  <td className="py-3 px-3 text-right font-semibold">{formatCurrency(invoice.amountInr)}</td>
-                  <td className="py-3 px-5 text-right">
-                    {invoice.pdfUrl ? (
-                      <a href={invoice.pdfUrl} target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">
-                        Download
-                      </a>
-                    ) : (
-                      <span className="text-muted-foreground">Being prepared</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+    <section>
+      <h2 className="mb-1.5 text-xl font-semibold tracking-tight">Your payments to LabOS</h2>
+      {isLoading && <Skeleton className="h-11" />}
+      {error && <QueryErrorState title="Your payments could not be loaded" error={error} onRetry={refetch} isRetrying={isFetching} />}
+      {invoices?.length === 0 && <p className="text-muted-foreground">No payments yet.</p>}
+      <ul className="divide-y divide-line">
+        {invoices?.map(({ id, invoiceNumber, createdAt, billingPeriodStart, billingPeriodEnd, taxAmountInr, amountInr, pdfUrl }) => (
+          <li key={id} className="flex flex-wrap items-center gap-x-6 gap-y-1 py-3">
+            <span className="min-w-0 flex-[1_1_220px]">
+              <span className="block font-semibold">
+                {formatDate(createdAt)}, {invoiceNumber}
+              </span>
+              <span className="block text-sm text-muted-foreground">
+                For {formatDate(billingPeriodStart)} to {formatDate(billingPeriodEnd)}
+              </span>
+            </span>
+            <span className="text-right">
+              <span className="block font-semibold">{formatCurrency(amountInr)}</span>
+              <span className="block text-sm text-muted-foreground">with {formatCurrency(taxAmountInr)} GST</span>
+            </span>
+            {pdfUrl ? (
+              <a href={pdfUrl} target="_blank" rel="noreferrer" className="flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">
+                Invoice
+              </a>
+            ) : (
+              <span className="text-sm text-muted-foreground">Invoice is being made</span>
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

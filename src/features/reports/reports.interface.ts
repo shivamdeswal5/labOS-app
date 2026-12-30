@@ -8,8 +8,8 @@ export interface TestPanel {
   category: string;
   price: number;
   sortOrder: number;
-  /** What to collect. Null: the lab has not set it. */
-  specimenType?: string | null;
+  /** What to collect, one entry per tube. Empty: the lab has not set it. */
+  specimens: string[];
   tatMinutes?: number | null;
 }
 
@@ -70,15 +70,15 @@ export interface DetailedPanel {
   name: string;
   category: string;
   price?: number;
-  /** What to collect. Null: the lab has not set it. */
-  specimenType?: string | null;
+  /** What to collect, one entry per tube. Empty: the lab has not set it. */
+  specimens: string[];
   tatMinutes?: number | null;
   sortOrder: number;
   sections: PanelSection[];
 }
 
 /** A test as printed on a report. */
-export type PrintedPanel = Pick<DetailedPanel, 'id' | 'name' | 'category' | 'specimenType' | 'sections'>;
+export type PrintedPanel = Pick<DetailedPanel, 'id' | 'name' | 'category' | 'specimens' | 'sections'>;
 
 export interface ReportPanelItem {
   id?: string;
@@ -123,7 +123,27 @@ export interface ReportSigner {
   signatureUrl: string | null;
 }
 
+export interface CriticalResult {
+  parameterName: string;
+  value: string;
+  unit: string | null;
+}
+
+/** A critical result nobody was told about yet. Without a doctor, the patient is phoned. */
+export interface DoctorToPhone {
+  reportId: string;
+  patientName: string;
+  patientPhone: string | null;
+  doctorId: string | null;
+  doctorName: string | null;
+  doctorPhone: string | null;
+  results: CriticalResult[];
+}
+
 export interface DetailedReport extends Report {
+  criticalResults: CriticalResult[] | null;
+  /** Null while somebody still has to phone. */
+  criticalToldAt: string | null;
   sampleCollectedAt?: string | null;
   resultsEnteredAt?: string | null;
   finalizedAt?: string | null;
@@ -138,16 +158,35 @@ export interface DetailedReport extends Report {
   signedPanels?: PrintedPanel[] | null;
 }
 
-/** GET /reports: a report in a list, with what staff need to choose the next one. */
-export interface ListedReport extends DetailedReport {
-  patient: Patient;
-  refByDoctor: ReferringDoctor | null;
+/** GET /reports/:id: with everything that is printed. The answers to saving results and signing leave out the last three. */
+export interface ReportWithDetails extends DetailedReport {
+  outsourcedTests: PrintedOutsourcedTest[];
+  /** The member of staff who phoned the doctor. */
+  criticalToldByName: string | null;
+}
+
+/** GET /reports: only what staff need to choose the next report. */
+export interface ListedReport {
+  id: string;
+  reportNumber: string;
+  status: ReportStatus;
+  createdAt: string;
+  finalizedAt: string | null;
+  /** When the slowest test should be ready. Null: signed, or the lab set no time for these tests. */
+  dueAt: string | null;
+  enteredResultCount: number;
   /** How many results the ordered tests need. */
   expectedResultCount: number;
+  hasAbnormalResult: boolean;
+  patient: Pick<Patient, 'id' | 'name' | 'patientNumber' | 'age' | 'sex' | 'phone'>;
+  doctorName: string | null;
+  tests: { name: string; specimens: string[] }[];
+  /** Null: no bill was made. */
+  amountDue: number | null;
 }
 
 /** The lab details printed at the top of a report. */
-export type ReportLetterhead = Pick<LabProfile, 'name' | 'address' | 'phoneNumbers' | 'accentColor' | 'tagline' | 'footerNote'> & {
+export type ReportLetterhead = Pick<LabProfile, 'name' | 'address' | 'phoneNumbers' | 'accentColor' | 'tagline' | 'logoUrl' | 'footerNote'> & {
   printSettings: Partial<LabPrintSettings> | null;
 };
 

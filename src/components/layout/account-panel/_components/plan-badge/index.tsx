@@ -32,7 +32,7 @@ export function PlanBadge() {
       <Button type="button" variant="link" size="sm" aria-haspopup="dialog" onClick={() => setIsModalOpen(true)}>
         See plans
       </Button>
-      <PlanUpgradeModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      {isModalOpen && <PlanUpgradeModal onClose={() => setIsModalOpen(false)} />}
     </div>
   );
 }

@@ -3,6 +3,9 @@ import { Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '../input';
 
+/** The longest search the backend takes. */
+const MAX_SEARCH_LENGTH = 100;
+
 interface SearchInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'> {
   value: string;
   onChange: (text: string) => void;
@@ -17,6 +20,7 @@ export function SearchInput({ value, onChange, label, className, ...inputProps }
       <Input
         {...inputProps}
         type="text"
+        maxLength={MAX_SEARCH_LENGTH}
         role="searchbox"
         aria-label={label}
         value={value}

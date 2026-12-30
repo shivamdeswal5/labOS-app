@@ -67,8 +67,15 @@ export interface MasterPanel {
   name: string;
   category: string;
   price: number;
-  specimenType: string | null;
+  /** What to collect, one entry per tube. Empty: the lab has not set it. */
+  specimens: string[];
   tatMinutes: number | null;
+  /** What one test costs the lab. Null when it is not set, or for people who do not set prices. */
+  cost: number | null;
+  /** False: kept for old reports, but not offered for new samples. */
+  isOffered: boolean;
+  needsFasting: boolean;
+  doneThisMonth: number;
   sortOrder: number;
   sections: MasterSection[];
   updatedAt: string;

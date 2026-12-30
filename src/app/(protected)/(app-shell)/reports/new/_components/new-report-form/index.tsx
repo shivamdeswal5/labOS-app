@@ -2,6 +2,7 @@
 'use no memo';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, UserPlus } from 'lucide-react';
@@ -9,17 +10,16 @@ import { PageContainer } from '@/components/layout/page-container';
 import { PageHeader } from '@/components/shared';
 import { LoadErrors } from '@/components/shared/load-errors';
 import { Button } from '@/components/ui/button';
-import type { CollectionRequest } from '@/features/collections/collections.interface';
-import { useListPanels } from '@/features/panels/list-panels/use-list-panels';
+import { useListOfferedPanels } from '@/features/panels/list-panels/use-list-offered-panels';
 import { useCreatePatient } from '@/features/patients/create-patient/use-create-patient';
 import type { Patient } from '@/features/patients/patients.interface';
 import { useCreateReport } from '@/features/reports/create-report/use-create-report';
 import { PlanUpgradeModal } from '@/components/shared/plan-upgrade-modal';
 import { describeFailure } from '@/config/api-error';
 import { useGetSubscription } from '@/features/subscription/get-subscription/use-get-subscription';
-import { formatCurrency } from '@/lib/formatters';
+import { formatCurrency, formatDateTime } from '@/lib/formatters';
 import { isIntakeStopped } from '@/features/subscription/subscription.interface';
-import { amountPaidNow, toCreatePatientRequest, toCreateReportRequest, toFormValues } from './new-report-form.formatter';
+import { amountPaidNow, toCreatePatientRequest, toCreateReportRequest, toFormValues, type VisitedSample } from './new-report-form.formatter';
 import { newReportSchema, type NewReportValues } from './new-report-form.schema';
 import { OrderPanel } from './_components/order-panel';
 import { PanelSelectorSection } from './_components/panel-selector-section';
@@ -31,14 +31,17 @@ import type { RegisteredSample } from './_components/sample-success-modal/sample
 
 interface NewReportFormProps {
   initialPatient?: Patient | null;
-  /** The home collection this sample came from. */
-  collection?: CollectionRequest;
+  /** The home visit this sample came from. */
+  visited?: VisitedSample;
+  /** The doctor whose page the form was opened from. */
+  doctorId?: string;
 }
 
 /** Registers a sample: saves the patient if they are new, then creates the report and its invoice together. */
-export function NewReportForm({ initialPatient, collection }: NewReportFormProps) {
-  const { data: panels = [], error: panelsError } = useListPanels();
+export function NewReportForm({ initialPatient, visited, doctorId }: NewReportFormProps) {
+  const { data: panels = [], error: panelsError } = useListOfferedPanels();
   const { data: subscription } = useGetSubscription();
+  const router = useRouter();
   const createPatient = useCreatePatient();
   const createReport = useCreateReport();
 
@@ -48,7 +51,7 @@ export function NewReportForm({ initialPatient, collection }: NewReportFormProps
 
   const { control, handleSubmit, reset, setValue } = useForm<NewReportValues>({
     resolver: zodResolver(newReportSchema),
-    defaultValues: toFormValues(initialPatient, collection),
+    defaultValues: toFormValues(initialPatient, visited, doctorId),
   });
   const [panelIds, enteredDiscount = 0, paymentMode, advance] = useWatch({ control, name: ['panelIds', 'discount', 'paymentMode', 'advance'] });
 
@@ -76,7 +79,7 @@ export function NewReportForm({ initialPatient, collection }: NewReportFormProps
       setValue('existingPatient', patient);
     }
 
-    const report = await createReport.mutateAsync(toCreateReportRequest(values, patient.id, { discount, netTotal }));
+    const report = await createReport.mutateAsync(toCreateReportRequest(values, patient.id, { discount, netTotal }, visited?.visit.id));
     setRegisteredSample({
       reportId: report.id,
       reportNumber: report.reportNumber,
@@ -96,6 +99,8 @@ export function NewReportForm({ initialPatient, collection }: NewReportFormProps
   });
 
   const startNextSample = () => {
+    // The next patient is not from this visit.
+    if (visited) return router.push('/reports/new');
     reset(toFormValues());
     createPatient.reset();
     createReport.reset();
@@ -119,7 +124,9 @@ export function NewReportForm({ initialPatient, collection }: NewReportFormProps
   return (
     <PageContainer variant="full-bleed">
       <div className="space-y-5">
-        <PageHeader title="New sample" subtitle="Who it is, which tests, and when they pay" back={{ label: 'Today', href: '/' }} />
+        <PageHeader title="New sample" subtitle={
+            visited ? `Samples taken at home, ${formatDateTime(visited.visit.collectedAt)}` : 'Who it is, which tests, and when they pay'
+          } back={visited ? { label: 'Home visit', href: `/collections?booking=${visited.visit.id}` } : { label: 'Today', href: '/' }} />
         <LoadErrors errors={[panelsError]} />
         {registeredSample && <RegisteredSampleBanner sample={registeredSample} onRegisterNext={startNextSample} />}
 
@@ -174,7 +181,7 @@ export function NewReportForm({ initialPatient, collection }: NewReportFormProps
             onRegisterNext={startNextSample}
           />
         )}
-        <PlanUpgradeModal isOpen={isUpgradeOpen} onClose={() => setIsUpgradeOpen(false)} />
+        {isUpgradeOpen && <PlanUpgradeModal onClose={() => setIsUpgradeOpen(false)} />}
       </div>
     </PageContainer>
   );

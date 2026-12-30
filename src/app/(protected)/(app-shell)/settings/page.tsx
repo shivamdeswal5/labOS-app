@@ -1,26 +1,17 @@
 'use client';
 
 import { Suspense } from 'react';
-import { PageContainer } from '@/components/layout/page-container';
-import { PageHeader } from '@/components/shared';
+import { SplitPageSkeleton } from '@/components/layout/split-page/split-page-skeleton';
 import { RoleGate } from '@/components/shared/role-gate';
 import { ROUTE_PERMISSIONS } from '@/lib/access-control';
-import { SettingsTabs } from './_components/settings-tabs';
+import { Settings } from './_components/settings';
 
 export default function SettingsPage() {
   return (
-    <PageContainer variant="full-bleed">
-      <RoleGate allowedRoles={ROUTE_PERMISSIONS['/settings']} showDeniedView>
-        <div className="flex flex-col gap-5 pb-16">
-          <PageHeader
-            title="Settings"
-            subtitle="Your lab, reports, staff and plan"
-          />
-          <Suspense>
-            <SettingsTabs />
-          </Suspense>
-        </div>
-      </RoleGate>
-    </PageContainer>
+    <RoleGate allowedRoles={ROUTE_PERMISSIONS['/settings']} showDeniedView>
+      <Suspense fallback={<SplitPageSkeleton />}>
+        <Settings />
+      </Suspense>
+    </RoleGate>
   );
 }

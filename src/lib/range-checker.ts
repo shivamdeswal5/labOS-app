@@ -29,7 +29,7 @@ interface RangeStrategy {
 const NO_RANGE_TEXT = 'Not Specified';
 const OUT_OF_RANGE: readonly RangeEvaluationStatus[] = ['LOW', 'HIGH', 'ABNORMAL', 'PANIC'];
 
-const NORMAL: Verdict = { status: 'NORMAL', badgeLabel: 'NORMAL' };
+const NORMAL: Verdict = { status: 'NORMAL', badgeLabel: 'Normal' };
 const NOT_CHECKED: Verdict = { status: 'NOT_CHECKED', badgeLabel: 'Not checked' };
 
 /** The limits for this patient: none for a text range, or when a range by sex has none for theirs. */
@@ -45,13 +45,13 @@ function evaluateNumber(range: StructuredNormalRange, value: string, sex?: SexEn
   if (measured === null) return NOT_CHECKED;
 
   // Critical limits come first and hold for every patient, also when no range fits their sex.
-  if (range.panicLow !== undefined && measured <= range.panicLow) return { status: 'PANIC', badgeLabel: 'CRITICAL LOW' };
-  if (range.panicHigh !== undefined && measured >= range.panicHigh) return { status: 'PANIC', badgeLabel: 'CRITICAL HIGH' };
+  if (range.panicLow !== undefined && measured <= range.panicLow) return { status: 'PANIC', badgeLabel: 'Critical low' };
+  if (range.panicHigh !== undefined && measured >= range.panicHigh) return { status: 'PANIC', badgeLabel: 'Critical high' };
 
   const { min, max } = limitsFor(range, sex) ?? {};
   if (min === undefined && max === undefined) return NOT_CHECKED;
-  if (min !== undefined && measured < min) return { status: 'LOW', badgeLabel: 'LOW' };
-  if (max !== undefined && measured > max) return { status: 'HIGH', badgeLabel: 'HIGH' };
+  if (min !== undefined && measured < min) return { status: 'LOW', badgeLabel: 'Low' };
+  if (max !== undefined && measured > max) return { status: 'HIGH', badgeLabel: 'High' };
   return NORMAL;
 }
 
@@ -70,7 +70,7 @@ function formatBySex(range: StructuredNormalRange, sex?: SexEnum): string {
 
 function evaluateText({ text }: StructuredNormalRange, value: string): Verdict {
   if (!text) return NOT_CHECKED;
-  return matchesTextRange(text, value) ? NORMAL : { status: 'ABNORMAL', badgeLabel: 'ABNORMAL' };
+  return matchesTextRange(text, value) ? NORMAL : { status: 'ABNORMAL', badgeLabel: 'Outside normal' };
 }
 
 /** A new kind of range does not compile until it is added here. */

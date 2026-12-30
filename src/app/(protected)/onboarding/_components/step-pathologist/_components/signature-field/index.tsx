@@ -6,7 +6,7 @@ import { useController, type Control } from 'react-hook-form';
 import { FormFieldLayout } from '@/components/form/form-field-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { toSignatureImage } from '@/lib/signature-image';
+import { toStoredImage } from '@/lib/stored-image';
 import type { PathologistStepValues } from '../../step-pathologist.schema';
 
 interface SignatureFieldProps {
@@ -17,7 +17,7 @@ interface SignatureFieldProps {
 export function SignatureField({ control }: SignatureFieldProps) {
   const inputId = useId();
   const { field } = useController({ control, name: 'signatureUrl' });
-  const readImage = useMutation({ mutationFn: toSignatureImage, onSuccess: field.onChange });
+  const readImage = useMutation({ mutationFn: toStoredImage, onSuccess: field.onChange });
 
   return (
     <FormFieldLayout

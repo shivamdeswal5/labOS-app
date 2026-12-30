@@ -20,12 +20,11 @@ const CYCLES = [
 ] as const;
 
 interface PlanUpgradeModalProps {
-  isOpen: boolean;
   onClose: () => void;
 }
 
-/** All plans, and the way to buy or change one. */
-export function PlanUpgradeModal({ isOpen, onClose }: PlanUpgradeModalProps) {
+/** All plans, and the way to buy or change one. Shown only when opened, so no page loads the plans for nothing. */
+export function PlanUpgradeModal({ onClose }: PlanUpgradeModalProps) {
   const plansQuery = useListPlans();
   const subscriptionQuery = useGetSubscription();
   const [cycle, setCycle] = useState<BillingCycle>('MONTHLY');
@@ -44,7 +43,7 @@ export function PlanUpgradeModal({ isOpen, onClose }: PlanUpgradeModalProps) {
 
   return (
     <>
-      <Modal isOpen={isOpen && !chosenPlan} onClose={onClose} size="full" title="Plans" description="Prices are without 18% GST.">
+      <Modal isOpen={!chosenPlan} onClose={onClose} size="full" title="Plans" description="Prices are without 18% GST.">
         <div className="space-y-4">
           <Notice notice={doneMessage ? { tone: 'success', text: doneMessage } : null} onDismiss={() => setDoneMessage(null)} />
           {failedQuery && (
@@ -79,10 +78,10 @@ export function PlanUpgradeModal({ isOpen, onClose }: PlanUpgradeModalProps) {
         </div>
       </Modal>
 
-      {isOpen && chosenPlan && subscription && chosenAction === 'DOWNGRADE' && (
+      {chosenPlan && subscription && chosenAction === 'DOWNGRADE' && (
         <DowngradeDialog plan={chosenPlan} cycle={cycle} subscription={subscription} onClose={() => setChosenPlan(null)} onDone={finish} />
       )}
-      {isOpen && chosenPlan && subscription && chosenAction === 'UPGRADE' && (
+      {chosenPlan && subscription && chosenAction === 'UPGRADE' && (
         <CheckoutDialog plan={chosenPlan} cycle={cycle} subscription={subscription} onClose={() => setChosenPlan(null)} onDone={finish} />
       )}
     </>

@@ -9,7 +9,7 @@ interface TestOptionProps {
 }
 
 export function TestOption({ panel, isSelected, onToggle }: TestOptionProps) {
-  const details = [panel.specimenType || 'Sample not set', panel.tatMinutes && `ready in ${formatDuration(panel.tatMinutes)}`].filter(Boolean).join(', ');
+  const details = [panel.specimens.join('; ') || 'Sample not set', panel.tatMinutes && `ready in ${formatDuration(panel.tatMinutes)}`].filter(Boolean).join(', ');
   return (
     <label className="flex min-h-15 cursor-pointer items-center gap-4 border-t border-line px-4 py-2.5 hover:bg-secondary has-checked:bg-chosen sm:px-7">
       <Checkbox checked={isSelected} onChange={onToggle} />

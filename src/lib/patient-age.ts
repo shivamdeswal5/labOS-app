@@ -27,3 +27,10 @@ export function splitPatientAge(age: string | null | undefined): { age: string; 
   if (!count) return null;
   return { age: count, ageUnit: /^m/i.test(unit) ? 'MOS' : /^d/i.test(unit) ? 'DAYS' : 'YRS' };
 }
+
+/** A worked-out age as the number and unit a form asks for. A baby keeps months or days. */
+export function ageForForm(age: PatientAge | null | undefined): { age: string; ageUnit: 'YRS' | 'MOS' | 'DAYS' } {
+  if (!age) return { age: '', ageUnit: 'YRS' };
+  if (age.years > 0) return { age: String(age.years), ageUnit: 'YRS' };
+  return age.months > 0 ? { age: String(age.months), ageUnit: 'MOS' } : { age: String(age.days), ageUnit: 'DAYS' };
+}

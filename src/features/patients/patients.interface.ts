@@ -22,3 +22,9 @@ export interface Patient {
   address?: string | null;
   createdAt: string;
 }
+
+/** GET /patients: a patient in the list. */
+export interface ListedPatient extends Patient {
+  /** Null: no sample was registered yet. */
+  lastVisitAt: string | null;
+}

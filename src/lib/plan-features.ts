@@ -4,7 +4,6 @@ const FEATURE_LABELS: [keyof PlanFeatureEntitlements, string][] = [
   ['barcode_generation', 'Barcode stickers'],
   ['custom_letterhead_calibration', 'Printing on your own letterhead'],
   ['whatsapp_sharing', 'Reports on WhatsApp'],
-  ['doctor_referral_ledger', 'Referring doctors and their accounts'],
   ['sendout_reference_labs', 'Tests sent to other laboratories'],
   ['pnl_analytics', 'Expenses and profit'],
   ['home_collection_dispatch', 'Home visits'],

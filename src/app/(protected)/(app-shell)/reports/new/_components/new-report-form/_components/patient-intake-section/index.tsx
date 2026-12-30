@@ -12,7 +12,7 @@ import { toIndianMobile } from '@/lib/phone';
 import type { NewReportValues } from '../../new-report-form.schema';
 import { AGE_UNIT_OPTIONS, SEX_OPTIONS } from '@/lib/patient-options';
 import { PatientSearch } from '@/components/shared/patient-search';
-import { PhoneMatches } from './_components/phone-matches';
+import { PhoneMatches } from '@/components/shared/phone-matches';
 import { SelectedPatientCard } from './_components/selected-patient-card';
 
 interface PatientIntakeSectionProps {
@@ -23,7 +23,7 @@ interface PatientIntakeSectionProps {
 export function PatientIntakeSection({ control, setValue }: PatientIntakeSectionProps) {
   const [existingPatient, phone, dateOfBirth] = useWatch({ control, name: ['existingPatient', 'phone', 'dateOfBirth'] });
   const typedMobile = existingPatient ? null : toIndianMobile(phone);
-  const { data: phoneMatches = [] } = useSearchPatients(typedMobile?.slice(-10) ?? '');
+  const { patients: phoneMatches = [] } = useSearchPatients(typedMobile?.slice(-10) ?? '');
   const { data: doctors = [], error: doctorsError } = useListDoctors();
 
   const selectPatient = (patient: Patient | null) =>

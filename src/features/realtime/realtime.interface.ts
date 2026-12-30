@@ -2,9 +2,8 @@ import type { CollectionStatus } from '@/features/collections/collections.interf
 
 /** The events labOS-service sends; keep equal to its RealtimeChannelEnum. */
 export enum RealtimeChannelEnum {
-  REPORT_CREATED = 'report:created',
+  REPORT_CHANGED = 'report:changed',
   REPORT_FINALIZED = 'report:finalized',
-  REPORT_AMENDED = 'report:amended',
   COLLECTION_CREATED = 'collection:created',
   COLLECTION_ASSIGNED = 'collection:assigned',
   COLLECTION_STATUS_UPDATED = 'collection:status_updated',
@@ -64,32 +63,27 @@ export interface ICollectionStatusUpdatedPayload {
   newStatus: CollectionStatus;
 }
 
-export interface IPaymentRecordedPayload {
-  invoiceId: string;
-  labId: string;
-  invoiceNumber: string;
-  amount: number;
-  paymentMethod: string;
-  paymentStatus: string;
-  paidAt: string;
-}
-
 /** What each event carries. Unknown: the app does not read it. */
 export interface EventPayloads {
-  [RealtimeChannelEnum.REPORT_CREATED]: unknown;
+  [RealtimeChannelEnum.REPORT_CHANGED]: unknown;
   [RealtimeChannelEnum.REPORT_FINALIZED]: IReportFinalizedPayload;
-  [RealtimeChannelEnum.REPORT_AMENDED]: unknown;
   [RealtimeChannelEnum.COLLECTION_CREATED]: ICollectionCreatedPayload;
   [RealtimeChannelEnum.COLLECTION_ASSIGNED]: ICollectionAssignedPayload;
   [RealtimeChannelEnum.COLLECTION_STATUS_UPDATED]: ICollectionStatusUpdatedPayload;
   [RealtimeChannelEnum.ALERT_CRITICAL_VALUE]: ICriticalAlertPayload;
-  [RealtimeChannelEnum.BILLING_PAYMENT_RECORDED]: IPaymentRecordedPayload;
+  [RealtimeChannelEnum.BILLING_PAYMENT_RECORDED]: unknown;
   [RealtimeChannelEnum.SUBSCRIPTION_ACTIVATED]: unknown;
   [RealtimeChannelEnum.SUBSCRIPTION_UPDATED]: unknown;
   [RealtimeChannelEnum.SUBSCRIPTION_LOCKED]: unknown;
 }
 
-export interface EventMessage<E extends RealtimeChannelEnum = RealtimeChannelEnum> {
+/** Sent so often that a pop-up for each would be noise. They only refresh what is on screen. */
+export const SILENT_EVENTS = [RealtimeChannelEnum.REPORT_CHANGED, RealtimeChannelEnum.BILLING_PAYMENT_RECORDED] as const;
+export type SilentEvent = (typeof SILENT_EVENTS)[number];
+/** An event staff are told about. */
+export type ActivityEvent = Exclude<RealtimeChannelEnum, SilentEvent>;
+
+export interface EventMessage<E extends RealtimeChannelEnum = ActivityEvent> {
   channels: string[];
   event: E;
   timestamp: string;

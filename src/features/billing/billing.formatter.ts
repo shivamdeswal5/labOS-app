@@ -1,13 +1,15 @@
-import type { Expense, Invoice, InvoiceItem } from './billing.interface';
+import type { Expense, Invoice, InvoiceItem, InvoicePayment } from './billing.interface';
 
 /** The same record as the backend sends it: Postgres decimals arrive as text. */
 type WithTextAmounts<TRecord, TKey extends keyof TRecord> = Omit<TRecord, TKey> & Record<TKey, number | string>;
 
 type InvoiceItemResponse = WithTextAmounts<InvoiceItem, 'unitPrice' | 'total'>;
+type InvoicePaymentResponse = WithTextAmounts<InvoicePayment, 'amount'>;
+/** A bill without a sample has no payments yet when it is created, so that answer leaves them out. */
 export type InvoiceResponse = Omit<
   WithTextAmounts<Invoice, 'subtotal' | 'discount' | 'totalAmount' | 'paidAmount'>,
-  'items' | 'testsBilled'
-> & { items?: InvoiceItemResponse[]; testsBilled?: string };
+  'items' | 'payments' | 'testsBilled'
+> & { items?: InvoiceItemResponse[]; payments?: InvoicePaymentResponse[]; testsBilled?: string };
 export type ExpenseResponse = WithTextAmounts<Expense, 'amount'>;
 
 export const toInvoice = (invoice: InvoiceResponse): Invoice => {
@@ -15,6 +17,7 @@ export const toInvoice = (invoice: InvoiceResponse): Invoice => {
   return {
     ...invoice,
     items,
+    payments: (invoice.payments ?? []).map((payment) => ({ ...payment, amount: Number(payment.amount) })),
     // Only the list and detail calls add this text; a just-created invoice carries its items alone.
     testsBilled: invoice.testsBilled ?? items.map((item) => item.description).join(', '),
     subtotal: Number(invoice.subtotal),

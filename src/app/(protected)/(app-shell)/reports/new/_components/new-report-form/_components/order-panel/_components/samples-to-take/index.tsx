@@ -3,7 +3,9 @@ import type { MasterPanel } from '@/features/panels/panels.interface';
 
 /** What to draw from the patient, in the lab's own words. Tests that share a tube are listed once. */
 export function SamplesToTake({ panels }: { panels: MasterPanel[] }) {
-  const specimens = [...new Set(panels.map(({ specimenType }) => specimenType || 'Sample not set for one of the tests'))];
+  const specimens = [
+    ...new Set(panels.flatMap((panel) => (panel.specimens.length > 0 ? panel.specimens : ['Sample not set for one of the tests']))),
+  ];
 
   return (
     <div className="rounded-xl bg-secondary p-4">

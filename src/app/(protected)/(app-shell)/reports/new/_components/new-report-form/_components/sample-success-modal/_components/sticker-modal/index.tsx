@@ -36,7 +36,7 @@ export function StickerModal({ onClose, sample }: StickerModalProps) {
         onClose={onClose}
         size="md"
         title={stickers.length === 1 ? 'Print the sticker' : `Print ${stickers.length} stickers`}
-        description="Labels of 50 × 25 mm, one for each kind of sample."
+        description="Labels of 50 × 25 mm, one for each tube."
       >
         <div className="space-y-4">
           <div className="flex flex-wrap justify-center gap-3 p-4 rounded-xl border border-border bg-muted">{renderedStickers}</div>

@@ -1,4 +1,8 @@
 import { api } from '@/config/api-client';
-import type { DetailedReport } from '../reports.interface';
+import { toInvoice, type InvoiceResponse } from '@/features/billing/billing.formatter';
+import type { ReportWithDetails } from '../reports.interface';
 
-export const getReport = (reportId: string): Promise<DetailedReport> => api.get<DetailedReport>(`/reports/${reportId}`);
+export const getReport = async (reportId: string): Promise<ReportWithDetails> => {
+  const report = await api.get<Omit<ReportWithDetails, 'invoice'> & { invoice: InvoiceResponse | null }>(`/reports/${reportId}`);
+  return { ...report, invoice: report.invoice && toInvoice(report.invoice) };
+};

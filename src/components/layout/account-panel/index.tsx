@@ -28,9 +28,9 @@ export function AccountPanel() {
       </div>
       <PlanBadge />
       <div className="grid gap-2">
-        {canAccessRoute('/messages') && (
+        {canAccessRoute('/settings') && (
           <Button asChild variant="outline">
-            <Link href="/messages">Messages sent</Link>
+            <Link href="/settings?tab=messages">Messages sent</Link>
           </Button>
         )}
         {canSimulate && (

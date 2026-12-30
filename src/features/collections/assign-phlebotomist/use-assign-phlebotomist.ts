@@ -1,13 +1,10 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { collectionsQueryKeys } from '../collections.query-keys';
+import { keepSavedVisit } from '../collections.cache';
 import { assignPhlebotomist } from './assign-phlebotomist.service';
 
 export function useAssignPhlebotomist() {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: assignPhlebotomist,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: collectionsQueryKeys.all }),
-  });
+  return useMutation({ mutationFn: assignPhlebotomist, onSuccess: (visit) => keepSavedVisit(queryClient, visit) });
 }

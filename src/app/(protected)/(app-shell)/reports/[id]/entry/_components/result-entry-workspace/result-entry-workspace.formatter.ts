@@ -1,6 +1,5 @@
 import type { EnterResultsRequest } from '@/features/reports/enter-results/enter-results.interface';
-import type { DetailedReport, PanelParameter } from '@/features/reports/reports.interface';
-import { printedPanelsOf } from '@/lib/printed-parameter';
+import type { DetailedReport } from '@/features/reports/reports.interface';
 
 export interface ResultEntryValues {
   /** Typed result by parameter id. */
@@ -20,13 +19,3 @@ export const toEnterResultsRequest = ({ results, remarks }: ResultEntryValues): 
     .filter(({ value }) => value.length > 0),
   remarks: remarks.trim() || null,
 });
-
-/** Every ordered test, in the order it is printed. */
-export const orderedTests = (report: DetailedReport): PanelParameter[] =>
-  printedPanelsOf(report)
-    .flatMap(({ sections }) => sections ?? [])
-    .flatMap(({ parameters }) => parameters ?? []);
-
-/** The ordered tests that have no result yet. Only what is on the screen counts, not what was saved before. */
-export const testsWithoutResult = (report: DetailedReport, results: Record<string, string>): PanelParameter[] =>
-  orderedTests(report).filter(({ id }) => !results[id]?.trim());

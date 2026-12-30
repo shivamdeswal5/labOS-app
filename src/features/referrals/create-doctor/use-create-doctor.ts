@@ -8,9 +8,6 @@ export function useCreateDoctor() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createDoctor,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: referralsQueryKeys.doctors() });
-      queryClient.invalidateQueries({ queryKey: referralsQueryKeys.commissionSummary() });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: referralsQueryKeys.doctors() }),
   });
 }

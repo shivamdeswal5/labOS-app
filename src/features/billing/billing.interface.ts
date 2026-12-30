@@ -10,6 +10,7 @@ export type ExpenseCategory =
   | 'UTILITIES'
   | 'SALARIES'
   | 'MAINTENANCE'
+  | 'TRAVEL'
   | 'OTHER';
 
 export interface InvoiceItem {
@@ -21,6 +22,16 @@ export interface InvoiceItem {
   total: number;
 }
 
+/** Money received for a bill, or given back when the amount is negative. A bill paid in parts has several. */
+export interface InvoicePayment {
+  id: string;
+  amount: number;
+  paymentMethod: PaymentMethod;
+  paidAt: string;
+  /** For example the UPI reference number, or why money was given back. */
+  note: string | null;
+}
+
 export interface Invoice {
   id: string;
   invoiceNumber: string;
@@ -30,17 +41,19 @@ export interface Invoice {
   patientMrn: string | null;
   patientPhone?: string | null;
   reportId?: string | null;
+  reportNumber?: string | null;
+  isReportSigned?: boolean;
   testsBilled: string;
   subtotal: number;
   discount: number;
   totalAmount: number;
   paidAmount: number;
   paymentStatus: InvoicePaymentStatus;
-  paymentMethod: PaymentMethod | null;
-  paidAt?: string | null;
   notes?: string | null;
   createdAt: string;
   items: InvoiceItem[];
+  /** Oldest first: an advance, then the rest. */
+  payments: InvoicePayment[];
 }
 
 export interface Expense {

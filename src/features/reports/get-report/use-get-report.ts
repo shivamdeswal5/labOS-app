@@ -9,6 +9,5 @@ export function useGetReport(reportId: string) {
     queryKey: reportsQueryKeys.detail(reportId),
     queryFn: () => getReport(reportId),
     enabled: Boolean(reportId),
-    staleTime: 10 * 1000,
   });
 }

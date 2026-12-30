@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import { describeEvent } from '@/features/realtime/realtime.formatter';
 import type { EventMessage } from '@/features/realtime/realtime.interface';
@@ -33,14 +34,18 @@ function ActivityToast({ event, onClose }: { event: EventMessage; onClose: (trac
   const { canAccessRoute } = useRBAC();
   const { tone, title, detail, href } = describeEvent(event);
   const { traceId } = event;
+  // The page someone works on already shows the change; a pop-up would only cover it.
+  const isOnThisPage = usePathname() === href?.split('?')[0];
   const isCritical = tone === 'critical';
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     if (isCritical || isPaused) return;
-    const timer = setTimeout(() => onClose(traceId), VISIBLE_MS);
+    const timer = setTimeout(() => onClose(traceId), isOnThisPage ? 0 : VISIBLE_MS);
     return () => clearTimeout(timer);
-  }, [traceId, isCritical, isPaused, onClose]);
+  }, [traceId, isCritical, isPaused, isOnThisPage, onClose]);
+
+  if (isOnThisPage && !isCritical) return null;
 
   return (
     <div

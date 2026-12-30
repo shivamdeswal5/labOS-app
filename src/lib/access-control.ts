@@ -20,8 +20,7 @@ export type Permission =
   // Doctor Referrals & Outsourcing
   | 'REFERRALS:VIEW_OUTSOURCED'
   | 'REFERRALS:DISPATCH_OUTSOURCED'
-  | 'REFERRALS:COMMISSIONS_VIEW'
-  | 'REFERRALS:SETTLE_COMMISSIONS'
+  | 'DOCTORS:EDIT'
   // Home Collections & Dispatch
   | 'COLLECTIONS:VIEW'
   | 'COLLECTIONS:DISPATCH'
@@ -81,8 +80,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, Permission[]> = {
     'BILLING:PNL_VIEW',
     'REFERRALS:VIEW_OUTSOURCED',
     'REFERRALS:DISPATCH_OUTSOURCED',
-    'REFERRALS:COMMISSIONS_VIEW',
-    'REFERRALS:SETTLE_COMMISSIONS',
+    'DOCTORS:EDIT',
     'COLLECTIONS:VIEW',
     'COLLECTIONS:DISPATCH',
     'COLLECTIONS:COLLECT',
@@ -104,6 +102,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, Permission[]> = {
     'BILLING:INVOICE_CREATE', // Front-desk cashier invoice & receipt printing
     'REFERRALS:VIEW_OUTSOURCED',
     'REFERRALS:DISPATCH_OUTSOURCED', // Courier manifest dispatch
+    'DOCTORS:EDIT',
     'COLLECTIONS:VIEW',
     'COLLECTIONS:DISPATCH',
     'COLLECTIONS:COLLECT',
@@ -121,13 +120,12 @@ export const ROLE_PERMISSIONS: Record<AppRole, Permission[]> = {
 export const ROUTE_PERMISSIONS: Record<string, AppRole[]> = {
   '/': ['OWNER', 'PATHOLOGIST', 'TECHNICIAN'],
   '/reports/new': ['OWNER', 'TECHNICIAN'],
-  '/messages': ['OWNER', 'PATHOLOGIST', 'TECHNICIAN'],
   '/patients': ['OWNER', 'PATHOLOGIST', 'TECHNICIAN'],
   '/collections': ['OWNER', 'TECHNICIAN', 'PHLEBOTOMIST'],
   '/referrals': ['OWNER', 'PATHOLOGIST', 'TECHNICIAN'],
   '/billing': ['OWNER', 'TECHNICIAN'],
-  '/panels': ['OWNER'],
-  '/settings': ['OWNER'],
+  '/panels': ['OWNER', 'PATHOLOGIST', 'TECHNICIAN'],
+  '/settings': ['OWNER', 'PATHOLOGIST', 'TECHNICIAN'],
 };
 
 /** The first page a role works on; Today is refused to phlebotomists. */

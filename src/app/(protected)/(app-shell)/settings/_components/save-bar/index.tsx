@@ -12,21 +12,22 @@ interface SaveBarProps {
 /** The end of a settings form: what happened, and the buttons to save or go back to what is stored. */
 export function SaveBar({ isDirty, isSaving, isSaved, error, onDiscard }: SaveBarProps) {
   return (
-    <div className="space-y-3 pt-4 border-t border-border">
+    <div className="space-y-3 pt-1">
       <FormError title="Your changes were not saved" error={error} />
-      <div className="flex items-center justify-end gap-3">
-        {isDirty && <span className="text-sm text-muted-foreground">Not saved yet</span>}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Button type="submit" disabled={!isDirty || isSaving}>
+          {isSaving ? 'Saving…' : 'Save'}
+        </Button>
+        {isDirty && !isSaving && (
+          <Button type="button" variant="link" onClick={onDiscard} className="px-0">
+            Undo changes
+          </Button>
+        )}
         {isSaved && !isDirty && (
-          <span role="status" className="text-sm font-semibold text-emerald-700">
+          <span role="status" className="font-semibold text-signed">
             Saved
           </span>
         )}
-        <Button type="button" variant="outline" size="sm" onClick={onDiscard} disabled={!isDirty || isSaving}>
-          Undo changes
-        </Button>
-        <Button type="submit" size="sm" disabled={!isDirty || isSaving}>
-          {isSaving ? 'Saving…' : 'Save'}
-        </Button>
       </div>
     </div>
   );

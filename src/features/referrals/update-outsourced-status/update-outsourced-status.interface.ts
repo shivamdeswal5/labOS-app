@@ -6,4 +6,9 @@ export interface UpdateOutsourcedStatusRequest {
   notes?: string;
   resultSummary?: string;
   referenceLabReportId?: string;
+  /** Needed to save a result. */
+  isNameChecked?: boolean;
+  referenceLabName?: string;
+  courierName?: string;
+  courierTrackingNumber?: string;
 }

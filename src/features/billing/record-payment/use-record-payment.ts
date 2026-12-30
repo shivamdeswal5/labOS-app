@@ -5,12 +5,15 @@ import { billingQueryKeys } from '../billing.query-keys';
 import { reportsQueryKeys } from '@/features/reports/reports.query-keys';
 import { recordPayment } from './record-payment.service';
 
-/** Reports carry their invoice's payment status, so they are refreshed too. */
+/**
+ * Reports show what is left to pay, so they are refreshed too. Also after a failure: the bill may have been paid by
+ * someone else, or the payment saved although the connection dropped.
+ */
 export function useRecordPayment() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: recordPayment,
-    onSuccess: () => {
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: billingQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: reportsQueryKeys.all });
     },

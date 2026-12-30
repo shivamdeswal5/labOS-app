@@ -9,6 +9,5 @@ export function useGetPatient(patientId: string | null | undefined) {
     queryKey: patientsQueryKeys.detail(patientId ?? ''),
     queryFn: () => getPatient(patientId!),
     enabled: Boolean(patientId),
-    staleTime: 60 * 1000,
   });
 }

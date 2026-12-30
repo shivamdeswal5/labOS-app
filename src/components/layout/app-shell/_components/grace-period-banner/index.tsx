@@ -48,7 +48,7 @@ export function GracePeriodBanner() {
           <Button size="sm" variant={isLocked ? 'default' : 'outline'} onClick={() => setIsModalOpen(true)}>
             Renew plan
           </Button>
-          <PlanUpgradeModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+          {isModalOpen && <PlanUpgradeModal onClose={() => setIsModalOpen(false)} />}
         </>
       )}
     </div>

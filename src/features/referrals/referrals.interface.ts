@@ -1,33 +1,24 @@
-export type CommissionType = 'PERCENTAGE' | 'FLAT' | 'NONE';
-
-export type CommissionStatus = 'PENDING' | 'SETTLED';
-
-export interface ReferringDoctor {
+export interface DoctorDetails {
   id: string;
   name: string;
-  clinic?: string | null;
-  phone?: string | null;
-  email?: string | null;
-  commissionType: CommissionType;
-  commissionValue: number;
-  notes?: string | null;
-  /** How many commission entries the ledger holds, paid or not. */
-  activeCasesCount: number;
-  pendingAmount: number;
-  settledAmount: number;
-  createdAt?: string;
-  updatedAt?: string;
+  clinic: string | null;
+  phone: string | null;
+  email: string | null;
+  notes: string | null;
 }
 
-export interface CommissionLedgerEntry {
-  id: string;
-  doctorId: string;
-  reportId?: string | null;
-  amount: number;
-  status: CommissionStatus;
-  settledAt?: string | null;
-  notes?: string | null;
-  createdAt: string;
+/** A doctor with what they sent and how the lab served them. */
+export interface ReferringDoctor extends DoctorDetails {
+  patientsThisMonth: number;
+  patientsLastMonth: number;
+  lastPatientAt: string | null;
+  /** Reports not signed yet. */
+  waitingReportCount: number;
+  /** Signed this month, for tests with a time to be ready in. */
+  timedReportCount: number;
+  onTimeReportCount: number;
+  /** The patient with a critical result this doctor was not told about yet. */
+  patientToPhoneAbout: string | null;
 }
 
 export type OutsourcedTestStatus = 'PENDING' | 'SENT' | 'RECEIVED' | 'CANCELLED';
@@ -50,6 +41,8 @@ export interface OutsourcedTest {
   courierName: string | null;
   courierTrackingNumber: string | null;
   referenceLabReportId: string | null;
+  /** Who typed in the result, after checking the name. */
+  receivedByName: string | null;
 
   reportNumber: string;
   patientName: string;

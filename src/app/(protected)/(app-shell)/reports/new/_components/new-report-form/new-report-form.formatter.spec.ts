@@ -12,20 +12,19 @@ it('does not guess the sex of a new patient, because normal ranges depend on it'
 
 describe('payment of a new sample', () => {
   it('is after the report, unless someone chooses otherwise', () => {
-    expect(billingOf({})).toMatchObject({ paymentStatus: 'UNPAID', paidAmount: 0, paymentMethod: undefined });
+    expect(billingOf({})).toEqual({ discount: 0, paidAmount: 0, paymentMethod: undefined });
   });
 
-  it('sends an advance as part paid, with how it was paid', () => {
+  it('sends an advance with how it was paid', () => {
     expect(billingOf({ paymentMode: 'ADVANCE', advance: 200, paymentMethod: 'UPI' })).toMatchObject({
-      paymentStatus: 'PARTIALLY_PAID',
       paidAmount: 200,
       paymentMethod: 'UPI',
     });
   });
 
   it('never takes more than the bill', () => {
-    expect(billingOf({ paymentMode: 'ADVANCE', advance: 900 })).toMatchObject({ paymentStatus: 'PAID', paidAmount: 500 });
-    expect(billingOf({ paymentMode: 'FULL' })).toMatchObject({ paymentStatus: 'PAID', paidAmount: 500 });
+    expect(billingOf({ paymentMode: 'ADVANCE', advance: 900 })).toMatchObject({ paidAmount: 500 });
+    expect(billingOf({ paymentMode: 'FULL' })).toMatchObject({ paidAmount: 500 });
   });
 
   it('asks for the amount of an advance', () => {

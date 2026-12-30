@@ -30,9 +30,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={schibstedGrotesk.variable} suppressHydrationWarning>
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased" suppressHydrationWarning>
         <FaultListener />
-        <AuthProvider>
-          <QueryProvider>{children}</QueryProvider>
-        </AuthProvider>
+        <QueryProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );

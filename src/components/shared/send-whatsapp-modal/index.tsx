@@ -17,6 +17,7 @@ import { useRBAC } from '@/hooks/use-rbac';
 import { formatDateTime } from '@/lib/formatters';
 import { buildPatientReportUrl } from '@/lib/patient-report-url';
 import { toIndianMobile } from '@/lib/phone';
+import { whatsAppLink } from '@/lib/whatsapp-link';
 import { MessageBubble } from './_components/message-bubble';
 import { toReportMessage } from './send-whatsapp-modal.formatter';
 import type { SendableReport } from './send-whatsapp-modal.interface';
@@ -51,7 +52,7 @@ export function SendWhatsAppModal({ report, onClose }: SendWhatsAppModalProps) {
   const openWhatsApp = handleSubmit(async ({ phone, isPhoneSaved }) => {
     const destination = toIndianMobile(phone);
     if (!destination) return;
-    window.open(`https://wa.me/${destination.slice(1)}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+    window.open(whatsAppLink(destination, message), '_blank', 'noopener');
 
     const results = await Promise.allSettled([
       recordOpened.mutateAsync({ reportId: report.id, destination, message }),

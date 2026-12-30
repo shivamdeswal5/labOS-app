@@ -11,12 +11,16 @@ export interface Sticker {
   registeredAt: string;
 }
 
-/** One sticker per specimen, in the words the lab set on its tests: a guessed tube can spoil a sample. */
+/**
+ * One sticker per tube, in the words the lab set on its tests: a guessed tube can spoil a sample. Tests that name the
+ * same tube share its sticker; a fasting and an after-meal sample get one each.
+ */
 export function toStickers({ panels, patient, reportNumber, registeredAt }: RegisteredSample): Sticker[] {
   const testsBySpecimen = new Map<string, string[]>();
-  for (const { name, specimenType } of panels) {
-    const specimen = specimenType || 'Specimen not set';
-    testsBySpecimen.set(specimen, [...(testsBySpecimen.get(specimen) ?? []), name]);
+  for (const { name, specimens } of panels) {
+    for (const specimen of specimens.length > 0 ? specimens : ['Sample not set']) {
+      testsBySpecimen.set(specimen, [...(testsBySpecimen.get(specimen) ?? []), name]);
+    }
   }
   const ageAndSex = [formatPatientAge(patient.age), patient.sex?.[0]].filter(Boolean).join(' ');
 

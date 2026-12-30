@@ -35,6 +35,8 @@ export interface StaffMember {
   /** Medical council registration number; required to sign reports. */
   councilRegistrationNumber: string | null;
   signatureUrl: string | null;
+  /** Set when the person was removed from the lab. Their name stays on old reports. */
+  removedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

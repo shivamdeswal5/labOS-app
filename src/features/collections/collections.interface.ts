@@ -1,3 +1,5 @@
+import type { PaymentMethod } from '@/features/billing/billing.interface';
+
 export type CollectionStatus =
   | 'REQUESTED'
   | 'ASSIGNED'
@@ -6,21 +8,17 @@ export type CollectionStatus =
   | 'DELIVERED_TO_LAB'
   | 'CANCELLED';
 
-export type TubeType =
-  | 'EDTA'
-  | 'SERUM'
-  | 'FLUORIDE'
-  | 'CITRATE'
-  | 'HEPARIN'
-  | 'URINE'
-  | 'OTHER';
+export type VisitDay = 'TODAY' | 'TOMORROW' | 'LATER';
 
 export interface CollectionSample {
   id: string;
   collectionRequestId: string;
-  tubeType: TubeType;
+  /** The lab's own words for what was taken. */
+  specimen: string;
+  /** The label number on the tube. */
   barcode: string;
-  notes?: string | null;
+  /** Taken, but it did not reach the lab. */
+  isMissing: boolean;
   createdAt: string;
 }
 
@@ -35,7 +33,7 @@ export interface CollectionRequest {
   patientSex: 'MALE' | 'FEMALE' | 'OTHER' | 'UNSPECIFIED';
   address: string;
   preferredDate: string; // YYYY-MM-DD
-  timeSlot: string; // e.g. "07:30 - 08:30 AM"
+  timeSlot: string; // "07:30-08:30", see lib/visit-time.ts
   status: CollectionStatus;
   assignedPhlebotomistId?: string | null;
   assignedPhlebotomistName?: string | null;
@@ -43,6 +41,14 @@ export interface CollectionRequest {
   testNames: string[];
   specialInstructions?: string | null;
   cancellationReason?: string | null;
+  assignedAt: string | null;
+  leftAt: string | null;
+  cancelledAt: string | null;
+  /** Null: not asked. False: they had eaten. */
+  isFastingConfirmed: boolean | null;
+  /** Money taken at the door. The backend sends decimals as text. */
+  advanceAmount: string | null;
+  advanceMethod: PaymentMethod | null;
   collectedAt?: string | null;
   deliveredToLabAt?: string | null;
   reportId?: string | null;

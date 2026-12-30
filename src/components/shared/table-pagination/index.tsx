@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { DEFAULT_PAGE_SIZE } from '@/hooks/use-table-page';
+import { DEFAULT_PAGE_SIZE } from '@/hooks/use-page-params';
 import { useURLState } from '@/hooks/use-url-state';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';

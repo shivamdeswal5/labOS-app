@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { QueryErrorState, TableSkeleton } from '@/components/shared';
+import { QueryErrorState } from '@/components/shared';
 import { PlanUpgradeModal } from '@/components/shared/plan-upgrade-modal';
 import { ScheduledPlanChange } from '@/components/shared/scheduled-plan-change';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useGetSubscription } from '@/features/subscription/get-subscription/use-get-subscription';
 import { CurrentPlan } from './_components/current-plan';
 import { PaymentHistory } from './_components/payment-history';
@@ -14,8 +15,8 @@ export function PlanSection() {
   const [isPlansOpen, setIsPlansOpen] = useState(false);
 
   return (
-    <div className="space-y-5">
-      {isLoading && <TableSkeleton rows={3} columns={3} />}
+    <div className="space-y-8">
+      {isLoading && <Skeleton className="h-18 w-72 max-w-full" />}
       {error && <QueryErrorState title="Your plan could not be loaded" error={error} onRetry={refetch} isRetrying={isFetching} />}
       {subscription && (
         <>
@@ -24,7 +25,7 @@ export function PlanSection() {
         </>
       )}
       <PaymentHistory />
-      <PlanUpgradeModal isOpen={isPlansOpen} onClose={() => setIsPlansOpen(false)} />
+      {isPlansOpen && <PlanUpgradeModal onClose={() => setIsPlansOpen(false)} />}
     </div>
   );
 }

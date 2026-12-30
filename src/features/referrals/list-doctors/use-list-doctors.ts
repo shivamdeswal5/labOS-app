@@ -5,4 +5,4 @@ import { referralsQueryKeys } from '../referrals.query-keys';
 import { listDoctors } from './list-doctors.service';
 
 export const useListDoctors = () =>
-  useQuery({ queryKey: referralsQueryKeys.doctors(), queryFn: listDoctors, staleTime: 30 * 1000 });
+  useQuery({ queryKey: referralsQueryKeys.doctors(), queryFn: listDoctors });

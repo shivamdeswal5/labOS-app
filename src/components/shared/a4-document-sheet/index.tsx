@@ -33,12 +33,16 @@ export function A4DocumentSheet({ report, lab, outsourcedTests = [], printSettin
   const isFooterPrinted = hasPrintedFooter(stationeryType);
   const accentColor = lab?.accentColor || DEFAULT_ACCENT_COLOR;
   const { isSigned } = rulesFor(report);
+  const panels = printedPanelsOf(report);
+  const hasLines = panels.some(({ sections }) =>
+    sections.some(({ parameters }) => parameters.some(({ normalRange }) => normalRange && normalRange.type !== 'text')),
+  );
 
   return (
     <div
       id="printSheet"
       className={cn(
-        'w-full max-w-[820px] bg-white text-zinc-900 shadow-xl p-4 sm:p-10 flex flex-col gap-5 border border-zinc-200 print:shadow-none print:border-none print:px-10 print:m-0 print:max-w-none',
+        'mx-auto w-full max-w-[820px] bg-white text-zinc-900 shadow-sheet p-4 sm:p-10 flex flex-col gap-5 print:gap-4 max-sm:rounded-2xl sm:rounded-sm print:rounded-none print:shadow-none print:border-none print:px-10 print:m-0 print:max-w-none',
         isHeaderPrinted ? 'print:pt-0' : 'print:pt-8',
         isFooterPrinted ? 'print:pb-0' : 'print:pb-8',
         !isSigned && 'draft-watermark',
@@ -53,9 +57,15 @@ export function A4DocumentSheet({ report, lab, outsourcedTests = [], printSettin
 
       <PatientDetails report={report} />
 
-      {printedPanelsOf(report).map((panel) => (
+      {panels.map((panel) => (
         <PanelResults key={panel.id} panel={panel} values={report.values} patientSex={report.patient?.sex} accentColor={accentColor} />
       ))}
+
+      {hasLines && (
+        <p className="-mt-2 text-[11px] text-zinc-600 max-sm:hidden print:text-[9px]">
+          The shaded part of each line is the normal range and the dot is this result. Each test has its own scale, so do not compare one line with another.
+        </p>
+      )}
 
       {outsourcedTests.length > 0 && <OutsourcedResults tests={outsourcedTests} />}
 

@@ -1,27 +1,26 @@
 import { COLLECTION_STATUS_LABELS } from '@/lib/collection-labels';
-import { formatCurrency, formatDate } from '@/lib/formatters';
-import { RealtimeChannelEnum, type ActivityMessage, type EventMessage, type EventPayloads } from './realtime.interface';
+import { formatDate } from '@/lib/formatters';
+import { formatVisitTime } from '@/lib/visit-time';
+import { RealtimeChannelEnum, type ActivityEvent, type ActivityMessage, type EventMessage, type EventPayloads } from './realtime.interface';
 
 /** The words for each event. A new event does not compile until its words are written here. */
-const DESCRIPTIONS: { [E in RealtimeChannelEnum]: (payload: EventPayloads[E]) => ActivityMessage } = {
+const DESCRIPTIONS: { [E in ActivityEvent]: (payload: EventPayloads[E]) => ActivityMessage } = {
   [RealtimeChannelEnum.ALERT_CRITICAL_VALUE]: ({ parameterName, value, patientName, reportId }) => ({
     tone: 'critical',
     title: 'Critical result',
     detail: `${parameterName}: ${value} (${patientName})`,
     href: `/reports/${reportId}/entry`,
   }),
-  [RealtimeChannelEnum.REPORT_CREATED]: () => ({ tone: 'info', title: 'Sample registered', href: '/' }),
   [RealtimeChannelEnum.REPORT_FINALIZED]: ({ reportNumber, reportId }) => ({
     tone: 'success',
     title: 'Report signed',
     detail: reportNumber,
     href: `/reports/${reportId}/preview`,
   }),
-  [RealtimeChannelEnum.REPORT_AMENDED]: () => ({ tone: 'info', title: 'Report corrected', href: '/' }),
   [RealtimeChannelEnum.COLLECTION_CREATED]: ({ patientName, preferredDate, timeSlot, collectionId }) => ({
     tone: 'info',
     title: 'Home visit booked',
-    detail: `${patientName}, ${formatDate(preferredDate)}, ${timeSlot}`,
+    detail: `${patientName}, ${formatDate(preferredDate)}, ${formatVisitTime(timeSlot)}`,
     href: `/collections?booking=${collectionId}`,
   }),
   [RealtimeChannelEnum.COLLECTION_ASSIGNED]: ({ requestNumber, phlebotomistName, collectionId }) => ({
@@ -36,12 +35,6 @@ const DESCRIPTIONS: { [E in RealtimeChannelEnum]: (payload: EventPayloads[E]) =>
     detail: `${requestNumber}: ${COLLECTION_STATUS_LABELS[newStatus] ?? newStatus}`,
     href: `/collections?booking=${collectionId}`,
   }),
-  [RealtimeChannelEnum.BILLING_PAYMENT_RECORDED]: ({ invoiceNumber, amount }) => ({
-    tone: 'success',
-    title: 'Payment recorded',
-    detail: `${invoiceNumber}: ${formatCurrency(amount)}`,
-    href: '/billing',
-  }),
   [RealtimeChannelEnum.SUBSCRIPTION_ACTIVATED]: () => ({ tone: 'success', title: 'Your plan is active' }),
   [RealtimeChannelEnum.SUBSCRIPTION_UPDATED]: () => ({ tone: 'info', title: 'Your plan was updated' }),
   [RealtimeChannelEnum.SUBSCRIPTION_LOCKED]: () => ({
@@ -52,5 +45,5 @@ const DESCRIPTIONS: { [E in RealtimeChannelEnum]: (payload: EventPayloads[E]) =>
 };
 
 /** Puts a live event into words, for the pop-up and the activity list. */
-export const describeEvent = <E extends RealtimeChannelEnum>({ event, payload }: EventMessage<E>): ActivityMessage =>
+export const describeEvent = <E extends ActivityEvent>({ event, payload }: EventMessage<E>): ActivityMessage =>
   DESCRIPTIONS[event](payload);

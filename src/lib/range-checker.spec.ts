@@ -21,7 +21,7 @@ describe('evaluateNormalRange', () => {
     const whiteCells = { type: 'numeric' as const, min: 4000, max: 11000, panicLow: 2000, panicHigh: 30000 };
     expect(evaluateNormalRange(whiteCells, '7,500').status).toBe('NORMAL');
     expect(evaluateNormalRange(whiteCells, '12,500').status).toBe('HIGH');
-    expect(evaluateNormalRange(whiteCells, '35,000').badgeLabel).toBe('CRITICAL HIGH');
+    expect(evaluateNormalRange(whiteCells, '35,000').badgeLabel).toBe('Critical high');
     expect(evaluateNormalRange({ type: 'numeric', max: 150 }, '1,250').status).toBe('HIGH');
   });
 });
@@ -33,12 +33,12 @@ describe('every kind of range', () => {
 
   it.each([
     ['', 'EMPTY', 'Empty'],
-    ['50', 'PANIC', 'CRITICAL LOW'],
-    ['50.1', 'LOW', 'LOW'],
-    ['70', 'NORMAL', 'NORMAL'],
-    ['100', 'NORMAL', 'NORMAL'],
-    ['100.1', 'HIGH', 'HIGH'],
-    ['400', 'PANIC', 'CRITICAL HIGH'],
+    ['50', 'PANIC', 'Critical low'],
+    ['50.1', 'LOW', 'Low'],
+    ['70', 'NORMAL', 'Normal'],
+    ['100', 'NORMAL', 'Normal'],
+    ['100.1', 'HIGH', 'High'],
+    ['400', 'PANIC', 'Critical high'],
     ['<50', 'NOT_CHECKED', 'Not checked'],
   ])('number range: "%s" is %s', (value, status, badgeLabel) => {
     const isOutOfRange = ['PANIC', 'LOW', 'HIGH'].includes(status);

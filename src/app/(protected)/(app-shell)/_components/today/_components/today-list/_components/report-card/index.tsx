@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import type { ListedReport } from '@/features/reports/reports.interface';
-import { isReadyToSign } from '@/lib/report-progress';
-import { hasAbnormalResult, rulesFor } from '@/lib/report-status';
+import { describeDue, describeProgress, isReadyToSign } from '@/lib/report-progress';
+import { rulesFor } from '@/lib/report-status';
 import { cn } from '@/lib/utils';
 import { DUE_CLASSES } from '../../../../today.constants';
-import { describeDue, describeMoneyDue, describeProgress, listTestNames } from '../../../../today.formatter';
+import { describeMoneyDue, listTestNames } from '../../../../today.formatter';
 
 interface ReportCardProps {
   report: ListedReport;
@@ -16,7 +16,6 @@ interface ReportCardProps {
 export function ReportCard({ report, now }: ReportCardProps) {
   const due = describeDue(report, now);
   const moneyDue = describeMoneyDue(report);
-  const isAbnormal = hasAbnormalResult(report);
 
   return (
     <Link href={`/reports/${report.id}/${rulesFor(report).nextStep.page}`} className="block px-5 py-3 active:bg-accent sm:px-7">
@@ -28,9 +27,9 @@ export function ReportCard({ report, now }: ReportCardProps) {
         <span className="text-muted-foreground">{listTestNames(report)}</span>
         <span className={cn('whitespace-nowrap', isReadyToSign(report) && 'font-semibold text-primary')}>{describeProgress(report, now)}</span>
       </span>
-      {(isAbnormal || moneyDue) && (
+      {(report.hasAbnormalResult || moneyDue) && (
         <span className="mt-1.5 flex items-center gap-2.5">
-          {isAbnormal && <Badge variant="warning">Abnormal</Badge>}
+          {report.hasAbnormalResult && <Badge variant="warning">Abnormal</Badge>}
           {moneyDue && <span className="text-sm font-semibold text-caution">{moneyDue}</span>}
         </span>
       )}

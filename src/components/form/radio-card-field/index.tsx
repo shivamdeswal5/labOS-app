@@ -25,7 +25,7 @@ export function RadioCardField<TValues extends FieldValues>({
         const error = fieldState.error?.message;
         return (
           <fieldset className={cn('space-y-2', className)} aria-describedby={error ? errorIdFor(groupId) : undefined}>
-            <legend className="text-sm font-semibold text-muted-foreground">
+            <legend className="text-sm font-semibold">
               {label}
               {required && <span className="text-destructive"> *</span>}
             </legend>
@@ -35,8 +35,8 @@ export function RadioCardField<TValues extends FieldValues>({
                 <label
                   key={option.value}
                   className={cn(
-                    'flex items-start gap-3 p-3 rounded-md border cursor-pointer',
-                    isChecked ? 'border-primary bg-primary/5' : 'border-border',
+                    'flex cursor-pointer items-start gap-3 rounded-lg border px-3.5 py-3',
+                    isChecked ? 'border-primary bg-chosen' : 'border-border',
                   )}
                 >
                   <input
@@ -51,7 +51,7 @@ export function RadioCardField<TValues extends FieldValues>({
                     className="mt-1 accent-primary"
                   />
                   <span>
-                    <span className="block text-sm font-medium text-foreground">{option.label}</span>
+                    <span className="block font-semibold">{option.label}</span>
                     {option.description && (
                       <span className="block text-sm text-muted-foreground">{option.description}</span>
                     )}

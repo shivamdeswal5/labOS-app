@@ -7,10 +7,19 @@ import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
 import { useGetLab } from '@/features/labs/get-lab/use-get-lab';
 import { useRBAC } from '@/hooks/use-rbac';
+import type { Permission } from '@/lib/access-control';
 import { cn } from '@/lib/utils';
 import { useRealtime } from '@/providers/realtime-provider';
 import { AccountPanel } from '../account-panel';
 import { useNavItems } from '../nav-items/use-nav-items';
+
+interface PageAction {
+  label: string;
+  href: string;
+  permission: Permission;
+  /** The page itself shows the more important button. */
+  isQuiet?: true;
+}
 
 interface TopBarProps {
   onOpenSearch: () => void;
@@ -20,16 +29,31 @@ interface TopBarProps {
 const MENU_ID = 'main-menu';
 const ACCOUNT_ID = 'account-menu';
 
-/** The deep bar on every signed-in page. It stays at the top, except on a phone, where the `BottomBar` stays instead. */
+/** The main button of the bar: what people come to a page to add. */
+const NEW_SAMPLE: PageAction = { label: 'New sample', href: '/reports/new', permission: 'REPORTS:CREATE' };
+const PAGE_ACTIONS: Record<string, PageAction> = {
+  // The opened patient has a "New sample" button of their own.
+  '/patients': { ...NEW_SAMPLE, label: 'New patient', isQuiet: true },
+  '/collections': { label: 'Book a visit', href: '/collections?new=visit', permission: 'COLLECTIONS:DISPATCH' },
+  '/billing': { label: 'Add spending', href: '/billing?new=spending', permission: 'BILLING:EXPENSES_VIEW', isQuiet: true },
+  '/panels': { label: 'Add a test', href: '/panels?new=test', permission: 'SETTINGS:TEST_CATALOG', isQuiet: true },
+  '/referrals': { label: 'Add a doctor', href: '/referrals?new=doctor', permission: 'DOCTORS:EDIT', isQuiet: true },
+};
+
+/**
+ * The deep bar on every signed-in page. It stays at the top, except on a phone, where the `BottomBar`
+ * stays instead. An opened record has its own bar on a phone: two bars would take a fifth of the screen.
+ */
 export function TopBar({ onOpenSearch, onOpenActivity }: TopBarProps) {
   const pathname = usePathname();
   const { data: lab } = useGetLab();
   const { can } = useRBAC();
+  const action = PAGE_ACTIONS[pathname] ?? NEW_SAMPLE;
   const { unreadCount } = useRealtime();
   const { items, moreItems, isCurrent } = useNavItems();
 
   return (
-    <header className="flex min-h-14 items-center gap-1 bg-deep pr-2 pl-5 text-deep-foreground sm:sticky sm:top-0 sm:z-40 sm:min-h-18 sm:gap-2 sm:px-6 print:hidden">
+    <header className="flex min-h-14 items-center gap-1 bg-deep pr-2 pl-5 text-deep-foreground sm:sticky sm:top-0 sm:z-40 sm:min-h-18 sm:gap-2 sm:px-6 max-sm:in-[body:has([data-record-open])]:hidden print:hidden">
       <Link
         href="/"
         title={lab?.name}
@@ -100,11 +124,11 @@ export function TopBar({ onOpenSearch, onOpenActivity }: TopBarProps) {
         <AccountPanel />
       </Popover>
 
-      {can('REPORTS:CREATE') && pathname !== '/reports/new' && (
-        <Button asChild variant="mint" className="ml-1 hidden sm:inline-flex">
-          <Link href="/reports/new" aria-label="New sample" title="New sample">
+      {can(action.permission) && pathname !== action.href && (
+        <Button asChild variant={action.isQuiet ? 'onDeep' : 'mint'} className="ml-1 hidden sm:inline-flex">
+          <Link href={action.href} aria-label={action.label} title={action.label}>
             <Plus className="size-4.5" />
-            <span className="hidden md:inline">New sample</span>
+            <span className="hidden md:inline">{action.label}</span>
           </Link>
         </Button>
       )}

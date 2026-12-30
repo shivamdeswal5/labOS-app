@@ -1,13 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
+import { TYPING_PAUSE_MS } from './use-settled-value';
 import { useURLState } from './use-url-state';
 
 /**
- * Search text kept in the URL, so a filtered list can be reloaded or shared. The box keeps its own copy: the URL
- * updates a moment later and would drop letters while typing fast. A new search starts at page one.
+ * Search text kept in the URL, so a filtered list can be reloaded or shared: the text in the box, how to change it, and
+ * the text in the URL to search with. The URL follows when typing pauses, so a list is asked for once and not for every
+ * letter. A new search starts at page one.
  */
-export function useSearchParam(key = 'search'): [string, (text: string) => void] {
+export function useSearchParam(key = 'search'): [text: string, changeText: (text: string) => void, urlText: string] {
   const { getParam, setParams } = useURLState();
   const urlText = getParam(key);
   const [text, setText] = useState(urlText);
@@ -22,10 +24,15 @@ export function useSearchParam(key = 'search'): [string, (text: string) => void]
     if (!sentTexts.includes(urlText) || urlText === text) setSentTexts([]);
   }
 
-  const changeText = (next: string) => {
-    setText(next);
-    setSentTexts([...sentTexts, next]);
-    setParams({ [key]: next, page: null });
-  };
-  return [text, changeText];
+  const sendToUrl = useEffectEvent(() => {
+    setSentTexts([...sentTexts, text]);
+    setParams({ [key]: text, page: null });
+  });
+  useEffect(() => {
+    if (text === urlText) return;
+    const timer = setTimeout(sendToUrl, TYPING_PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [text, urlText]);
+
+  return [text, setText, urlText];
 }

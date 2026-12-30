@@ -1,8 +1,14 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { PageRequest } from '@/lib/page';
 import { collectionsQueryKeys } from '../collections.query-keys';
+import type { CollectionFilter } from './list-collections.interface';
 import { listCollections } from './list-collections.service';
 
-export const useListCollections = () =>
-  useQuery({ queryKey: collectionsQueryKeys.list(), queryFn: listCollections, staleTime: 15 * 1000 });
+export const useListCollections = (filter: CollectionFilter, page: PageRequest) =>
+  useQuery({
+    queryKey: collectionsQueryKeys.list(filter, page),
+    queryFn: () => listCollections(filter, page),
+    placeholderData: keepPreviousData,
+  });

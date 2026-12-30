@@ -16,17 +16,18 @@ export const INVOICE_STATUS_LABELS: Record<InvoicePaymentStatus, string> = {
   PAID: 'Paid',
   PARTIALLY_PAID: 'Partly paid',
   UNPAID: 'Not paid',
-  REFUNDED: 'Refunded',
+  REFUNDED: 'Money given back',
 };
 
 export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, string> = {
-  REAGENTS: 'Reagents and test kits',
-  CONSUMABLES: 'Tubes, needles and other consumables',
+  REAGENTS: 'Reagents and kits',
+  CONSUMABLES: 'Tubes and needles',
   EQUIPMENT: 'Equipment',
   RENT: 'Rent',
-  UTILITIES: 'Electricity and utilities',
+  UTILITIES: 'Electricity',
   SALARIES: 'Salaries',
-  MAINTENANCE: 'Maintenance',
-  OTHER: 'Other expenses',
+  MAINTENANCE: 'Repairs',
+  TRAVEL: 'Travel',
+  OTHER: 'Other',
 };
 export const EXPENSE_CATEGORY_OPTIONS = toOptions(EXPENSE_CATEGORY_LABELS);

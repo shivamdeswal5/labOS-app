@@ -15,13 +15,14 @@ interface PatientSearchProps {
 /** Finds a returning patient, so their history stays on one record. */
 export function PatientSearch({ onSelect, noMatchHint }: PatientSearchProps) {
   const [searchTerm, setSearchTerm] = useState('');
-  const { data: patients, isFetching, error } = useSearchPatients(searchTerm);
+  const { patients, isSearching, error } = useSearchPatients(searchTerm);
 
   return (
     <div className="relative">
       <Search className="absolute top-6 left-3.5 size-4.5 -translate-y-1/2 sm:top-5.5 text-muted-foreground" />
       <Input
         type="search"
+        maxLength={100}
         value={searchTerm}
         onChange={(event) => setSearchTerm(event.target.value)}
         aria-label="Search patients"
@@ -50,7 +51,7 @@ export function PatientSearch({ onSelect, noMatchHint }: PatientSearchProps) {
             ))
           ) : (
             <p className="py-3 text-center text-muted-foreground">
-              {isFetching ? 'Searching…' : `No patient matches “${searchTerm}”. ${noMatchHint}`}
+              {isSearching ? 'Searching…' : `No patient matches “${searchTerm}”. ${noMatchHint}`}
             </p>
           )}
         </div>

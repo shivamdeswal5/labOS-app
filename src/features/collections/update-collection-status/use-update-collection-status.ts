@@ -1,17 +1,10 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { collectionsQueryKeys } from '../collections.query-keys';
-import { reportsQueryKeys } from '@/features/reports/reports.query-keys';
+import { keepSavedVisit } from '../collections.cache';
 import { updateCollectionStatus } from './update-collection-status.service';
 
 export function useUpdateCollectionStatus() {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: updateCollectionStatus,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: collectionsQueryKeys.all });
-      queryClient.invalidateQueries({ queryKey: reportsQueryKeys.all });
-    },
-  });
+  return useMutation({ mutationFn: updateCollectionStatus, onSuccess: (visit) => keepSavedVisit(queryClient, visit) });
 }

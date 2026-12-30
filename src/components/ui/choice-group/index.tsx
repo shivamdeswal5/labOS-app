@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 interface ChoiceGroupProps<TValue extends string> {
@@ -13,16 +14,24 @@ export function ChoiceGroup<TValue extends string>({ label, options, value, onCh
   return (
     <div role="group" aria-label={label} className={cn('flex flex-wrap gap-2', className)}>
       {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={option.value === value}
-          onClick={() => onChange(option.value)}
-          className="min-h-12 rounded-lg border border-border bg-card px-3.5 whitespace-nowrap hover:border-input aria-pressed:border-primary aria-pressed:bg-chosen aria-pressed:font-semibold aria-pressed:text-chosen-foreground sm:min-h-11"
-        >
+        <ChoiceButton key={option.value} isChosen={option.value === value} onClick={() => onChange(option.value)}>
           {option.label}
-        </button>
+        </ChoiceButton>
       ))}
     </div>
+  );
+}
+
+/** One option. On its own where several can be chosen. */
+export function ChoiceButton({ isChosen, onClick, children }: { isChosen: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={isChosen}
+      onClick={onClick}
+      className="min-h-12 rounded-lg border border-border bg-card px-3.5 text-left hover:border-input aria-pressed:border-primary aria-pressed:bg-chosen aria-pressed:font-semibold aria-pressed:text-chosen-foreground sm:min-h-11"
+    >
+      {children}
+    </button>
   );
 }

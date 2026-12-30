@@ -1,5 +1,7 @@
 import { api } from '@/config/api-client';
-import type { ListedReport, ReportStatus } from '../reports.interface';
+import type { PageRequest } from '@/lib/page';
+import type { ReportFilter, ReportListPage } from './list-reports.interface';
 
-export const listReports = (status?: ReportStatus, patientId?: string): Promise<ListedReport[]> =>
-  api.get<ListedReport[]>('/reports', { params: { status, patientId } });
+/** Unsigned reports by the time they are due, then signed ones, newest first. */
+export const listReports = (filter: ReportFilter, page: PageRequest): Promise<ReportListPage> =>
+  api.get<ReportListPage>('/reports', { params: { ...filter, ...page } });

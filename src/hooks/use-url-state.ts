@@ -33,7 +33,7 @@ export function useURLState() {
   const setParams = useCallback(
     (
       paramsToSet: Record<string, string | number | boolean | null | undefined>,
-      options?: { scroll?: boolean },
+      options?: { scroll?: boolean; /** The Back button returns to how it was. */ isNewStep?: boolean },
     ) => {
       const params = new URLSearchParams(searchParams?.toString() || '');
 
@@ -47,9 +47,9 @@ export function useURLState() {
 
       const queryString = params.toString();
       const target = queryString ? `${pathname}?${queryString}` : pathname;
-      replace(target, { scroll: options?.scroll ?? false });
+      (options?.isNewStep ? push : replace)(target, { scroll: options?.scroll ?? false });
     },
-    [searchParams, pathname, replace],
+    [searchParams, pathname, replace, push],
   );
 
   return {

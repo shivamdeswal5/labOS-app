@@ -9,7 +9,7 @@ const RUPEES = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'IN
 
 /** "₹4,82,450", and "₹99.50" only when there are paise. The backend sends some amounts as text ("150.00"). */
 export function formatCurrency(amount: number | string): string {
-  const text = RUPEES.format(Number(amount));
+  const text = RUPEES.format(Number(amount) + 0); // "+ 0" turns -0 into 0, so nothing reads "-₹0".
   return /\.\d$/.test(text) ? `${text}0` : text;
 }
 
@@ -21,6 +21,8 @@ const dateFormatter = (options: Intl.DateTimeFormatOptions) => {
 const DAY: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' };
 const TIME: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit', hour12: true };
 
+/** "10 Sep" */
+export const formatDayMonth = dateFormatter({ day: 'numeric', month: 'short' });
 /** "10 Sep 2026" */
 export const formatDate = dateFormatter(DAY);
 /** "10 Sep 2026, 2:00 pm" */
@@ -30,11 +32,17 @@ export const formatTime = dateFormatter(TIME);
 /** "Thursday, 24 December" */
 export const formatWeekday = dateFormatter({ weekday: 'long', day: 'numeric', month: 'long' });
 
+/** "December" */
+export const formatMonthName = dateFormatter({ month: 'long' });
+
 const DAY_IN_INDIA = new Intl.DateTimeFormat('en-CA', { timeZone: LAB_TIME_ZONE });
 
 /** The calendar day in India as YYYY-MM-DD. `toISOString()` would give yesterday until 5:30 am. */
 export const dayInIndia = (date: string | number | Date): string => DAY_IN_INDIA.format(new Date(date));
 export const todayInIndia = (): string => dayInIndia(new Date());
+
+/** "11:32 am" today, "03 Mar 2026" on another day. */
+export const formatMoment = (moment: string): string => (dayInIndia(moment) === todayInIndia() ? formatTime(moment) : formatDate(moment));
 
 const HOUR_MINUTES = 60;
 const DAY_MINUTES = 24 * HOUR_MINUTES;

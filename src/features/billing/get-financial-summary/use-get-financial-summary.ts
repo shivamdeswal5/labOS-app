@@ -11,6 +11,5 @@ export function useGetFinancialSummary() {
   return useQuery({
     queryKey: billingQueryKeys.financialSummary(startDate),
     queryFn: () => getFinancialSummary(startDate),
-    staleTime: 30 * 1000,
   });
 }

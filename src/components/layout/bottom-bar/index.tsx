@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useRBAC } from '@/hooks/use-rbac';
 import { useNavItems } from '../nav-items/use-nav-items';
 
-/** The pages used most, within reach of a thumb. Pages inside a report have their own bar at the bottom instead. */
+/** The pages used most, within reach of a thumb. Pages inside a report and an opened record (`SplitPage`) have their own bar instead. */
 export function BottomBar() {
   const pathname = usePathname();
   const { can } = useRBAC();
@@ -22,7 +22,7 @@ export function BottomBar() {
   return (
     <nav
       aria-label="Main"
-      className="sticky bottom-0 z-30 flex items-center bg-card px-1.5 pt-1 pb-[calc(6px+env(safe-area-inset-bottom))] shadow-[0_-1px_0_var(--color-border)] sm:hidden print:hidden"
+      className="sticky bottom-0 z-30 flex items-center bg-card px-1.5 pt-1 pb-[calc(6px+env(safe-area-inset-bottom))] shadow-[0_-1px_0_var(--color-border)] in-[body:has([data-record-open])]:hidden sm:hidden print:hidden"
     >
       {mainItems.slice(0, half).map(toTab)}
       {can('REPORTS:CREATE') && (

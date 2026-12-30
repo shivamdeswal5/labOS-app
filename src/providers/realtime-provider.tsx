@@ -6,19 +6,27 @@ import { io } from 'socket.io-client';
 import { supabaseBrowser } from '@/config/supabase-browser';
 import { billingQueryKeys } from '@/features/billing/billing.query-keys';
 import { collectionsQueryKeys } from '@/features/collections/collections.query-keys';
-import { RealtimeChannelEnum, type EventMessage, type RealtimeConnectionStatus } from '@/features/realtime/realtime.interface';
+import {
+  RealtimeChannelEnum,
+  SILENT_EVENTS,
+  type ActivityEvent,
+  type EventMessage,
+  type RealtimeConnectionStatus,
+} from '@/features/realtime/realtime.interface';
+import { referralsQueryKeys } from '@/features/referrals/referrals.query-keys';
 import { reportsQueryKeys } from '@/features/reports/reports.query-keys';
 import { subscriptionQueryKeys } from '@/features/subscription/subscription.query-keys';
 
 const WS_URL = process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:8080';
 const KEPT_EVENTS = 50;
+/** Long enough for the browser that made the change to have refreshed itself already, so it does not ask twice. */
+const REFRESH_DELAY_MS = 1000;
 
 /** What is out of date on screen after each event. */
 const STALE_QUERIES: Record<RealtimeChannelEnum, readonly (readonly string[])[]> = {
-  [RealtimeChannelEnum.REPORT_CREATED]: [reportsQueryKeys.all],
-  [RealtimeChannelEnum.REPORT_FINALIZED]: [reportsQueryKeys.all],
-  [RealtimeChannelEnum.REPORT_AMENDED]: [reportsQueryKeys.all],
-  [RealtimeChannelEnum.ALERT_CRITICAL_VALUE]: [reportsQueryKeys.all],
+  [RealtimeChannelEnum.REPORT_CHANGED]: [reportsQueryKeys.all, referralsQueryKeys.doctors()],
+  [RealtimeChannelEnum.REPORT_FINALIZED]: [reportsQueryKeys.all, referralsQueryKeys.doctors()],
+  [RealtimeChannelEnum.ALERT_CRITICAL_VALUE]: [reportsQueryKeys.all, referralsQueryKeys.doctors()],
   [RealtimeChannelEnum.COLLECTION_CREATED]: [collectionsQueryKeys.all],
   [RealtimeChannelEnum.COLLECTION_ASSIGNED]: [collectionsQueryKeys.all],
   [RealtimeChannelEnum.COLLECTION_STATUS_UPDATED]: [collectionsQueryKeys.all],
@@ -27,6 +35,9 @@ const STALE_QUERIES: Record<RealtimeChannelEnum, readonly (readonly string[])[]>
   [RealtimeChannelEnum.SUBSCRIPTION_UPDATED]: [subscriptionQueryKeys.all],
   [RealtimeChannelEnum.SUBSCRIPTION_LOCKED]: [subscriptionQueryKeys.all],
 };
+
+const isActivity = (event: RealtimeChannelEnum): event is ActivityEvent =>
+  !(SILENT_EVENTS as readonly RealtimeChannelEnum[]).includes(event);
 
 interface RealtimeContextValue {
   status: RealtimeConnectionStatus;
@@ -50,6 +61,16 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
+    /** Asks again only for what was last loaded before the event. */
+    const refreshLater = (event: RealtimeChannelEnum) => {
+      const receivedAt = Date.now();
+      setTimeout(() => {
+        for (const queryKey of STALE_QUERIES[event]) {
+          void queryClient.invalidateQueries({ queryKey, predicate: ({ state }) => state.dataUpdatedAt < receivedAt });
+        }
+      }, REFRESH_DELAY_MS);
+    };
+
     const socket = io(WS_URL, {
       // Asked again on every reconnect: a token lives about an hour, a working day is longer.
       auth: (sendAuth) => {
@@ -71,9 +92,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
 
     for (const event of Object.values(RealtimeChannelEnum)) {
       socket.on(event, (message: EventMessage) => {
+        refreshLater(event);
+        if (!isActivity(event)) return;
         setEvents((previous) => [message, ...previous].slice(0, KEPT_EVENTS));
         setUnreadCount((count) => count + 1);
-        for (const queryKey of STALE_QUERIES[event]) void queryClient.invalidateQueries({ queryKey });
       });
     }
 

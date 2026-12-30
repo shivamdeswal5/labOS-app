@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { PageHero } from '@/components/layout/page-hero';
 import { formatWeekday } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
@@ -7,10 +8,12 @@ interface TodayHeroProps {
   /** Missing when the reports could not be loaded: a zero would read as "nothing to do". */
   figures?: TodayFigures;
   now?: number;
+  /** The doctors to phone, under the numbers. */
+  children?: ReactNode;
 }
 
 /** The one number that matters now, and three that explain it. */
-export function TodayHero({ figures, now }: TodayHeroProps) {
+export function TodayHero({ figures, now, children }: TodayHeroProps) {
   if (!figures) {
     return (
       <PageHero>
@@ -25,8 +28,8 @@ export function TodayHero({ figures, now }: TodayHeroProps) {
       <div>
         <p className="hidden text-deep-muted sm:block">{formatWeekday(now)}</p>
         <h1 className="flex items-baseline gap-3 sm:mt-3">
-          <span className="text-[68px] leading-[.95] font-medium tracking-[-0.045em] sm:text-[88px]">{toFinish}</span>
-          <span className="text-2xl font-medium tracking-tight sm:text-[28px]">{toFinish === 1 ? 'report' : 'reports'} to finish</span>
+          <span className="text-[44px] leading-none font-medium tracking-[-0.045em] sm:text-[88px] sm:leading-[.95]">{toFinish}</span>
+          <span className="text-xl font-medium tracking-tight sm:text-[28px]">{toFinish === 1 ? 'report' : 'reports'} to finish</span>
         </h1>
         <p className="mt-2 text-sm text-deep-muted sm:hidden">
           {late > 0 && <strong className="font-semibold text-[#ffb1a7]">{late} late, </strong>}
@@ -38,6 +41,7 @@ export function TodayHero({ figures, now }: TodayHeroProps) {
         <Figure value={readyToSign} label="ready to sign" lineClass="border-[#7fd1cb]" />
         <Figure value={signedToday} label="signed today" lineClass="border-white/35" />
       </dl>
+      <div className="flex basis-full flex-col gap-3 empty:hidden max-sm:-mx-2">{children}</div>
     </PageHero>
   );
 }

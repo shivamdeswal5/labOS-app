@@ -10,3 +10,9 @@ export function toIndianMobile(input: string | null | undefined): string | null 
 }
 
 export const INDIAN_MOBILE_MESSAGE = 'Enter a valid Indian mobile number, for example 98123 45678';
+
+/** "+919812345678" as people read it: "98123 45678". Any other number stays as it was typed. */
+export function formatPhone(phone: string): string {
+  const digits = toIndianMobile(phone)?.slice(3);
+  return digits ? `${digits.slice(0, 5)} ${digits.slice(5)}` : phone;
+}

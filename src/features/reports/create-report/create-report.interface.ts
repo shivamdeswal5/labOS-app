@@ -1,15 +1,17 @@
-import type { InvoicePaymentStatus, PaymentMethod } from '@/features/billing/billing.interface';
+import type { PaymentMethod } from '@/features/billing/billing.interface';
 
 export interface CreateReportBilling {
   discount?: number;
-  paymentMethod?: PaymentMethod;
-  paymentStatus?: InvoicePaymentStatus;
+  /** What the patient pays now, and how. */
   paidAmount?: number;
+  paymentMethod?: PaymentMethod;
   notes?: string;
 }
 
 export interface CreateReportRequest {
   patientId: string;
+  /** The home visit the sample comes from. */
+  collectionId?: string;
   reportNumber?: string;
   refByDoctorId?: string | null;
   panelIds: string[];

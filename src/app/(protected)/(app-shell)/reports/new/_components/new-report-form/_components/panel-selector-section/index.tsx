@@ -5,7 +5,7 @@ import { useController, type Control } from 'react-hook-form';
 import { EmptyState, TableSkeleton } from '@/components/shared';
 import { ChoiceGroup } from '@/components/ui/choice-group';
 import { SearchInput } from '@/components/ui/search-input';
-import { useListPanels } from '@/features/panels/list-panels/use-list-panels';
+import { useListOfferedPanels } from '@/features/panels/list-panels/use-list-offered-panels';
 import { cn } from '@/lib/utils';
 import type { NewReportValues } from '../../new-report-form.schema';
 import { TestOption } from './_components/test-option';
@@ -18,7 +18,7 @@ export function PanelSelectorSection({ control }: { control: Control<NewReportVa
     field: { value: selectedIds, onChange: setSelectedIds, ref: sectionRef },
     fieldState: { error },
   } = useController({ control, name: 'panelIds' });
-  const { data: panels = [], isLoading } = useListPanels();
+  const { data: panels = [], isLoading } = useListOfferedPanels();
   const [search, setSearch] = useState('');
   const [department, setDepartment] = useState(ALL);
 

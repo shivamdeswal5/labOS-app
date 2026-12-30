@@ -15,7 +15,6 @@ export interface PlanFeatureEntitlements {
   barcode_generation?: boolean;
   custom_letterhead_calibration?: boolean;
   whatsapp_sharing?: boolean;
-  doctor_referral_ledger?: boolean;
   sendout_reference_labs?: boolean;
   pnl_analytics?: boolean;
   home_collection_dispatch?: boolean;

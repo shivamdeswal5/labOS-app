@@ -7,7 +7,7 @@ import type { Invoice } from '@/features/billing/billing.interface';
 import { useGetLab } from '@/features/labs/get-lab/use-get-lab';
 import { INVOICE_STATUS_LABELS, PAYMENT_METHOD_LABELS } from '@/lib/billing-labels';
 import { amountDueOf } from '@/lib/amount-due';
-import { formatCurrency, formatDateTime } from '@/lib/formatters';
+import { formatCurrency, formatDate, formatDateTime } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
 
 interface InvoiceReceiptModalProps {
@@ -91,7 +91,12 @@ export function InvoiceReceiptModal({ isOpen, invoice, onClose }: InvoiceReceipt
 
         <div className="grid gap-6 sm:grid-cols-2 print:grid-cols-2">
           <div className="space-y-1 text-muted-foreground">
-            {invoice.paymentMethod && <p>Paid by: {PAYMENT_METHOD_LABELS[invoice.paymentMethod]}</p>}
+            {invoice.payments.map((payment) => (
+              <p key={payment.id}>
+                {formatCurrency(payment.amount)} paid on {formatDate(payment.paidAt)}, {PAYMENT_METHOD_LABELS[payment.paymentMethod]}
+                {payment.note && <span className="wrap-anywhere"> ({payment.note})</span>}
+              </p>
+            ))}
             {invoice.notes && <p className="whitespace-pre-line">Note: {invoice.notes}</p>}
           </div>
           <dl className="space-y-1.5">

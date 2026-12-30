@@ -22,7 +22,7 @@ export function FinalizeDialog({ isOpen, onClose, report, missingTests, onConfir
         {missingTests.length > 0 && (
           <div role="alert" className="rounded-lg bg-caution-wash px-4 py-3 text-caution">
             <p className="font-semibold">
-              {missingTests.length === 1 ? '1 test has no result' : `${missingTests.length} tests have no result`}. The report will show “-” for:
+              {missingTests.length === 1 ? '1 test has no result' : `${missingTests.length} tests have no result`}. The report will show “–” for:
             </p>
             <p className="mt-1 max-h-24 overflow-y-auto">{missingTests.join(', ')}</p>
           </div>
