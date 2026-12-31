@@ -9,7 +9,7 @@ import { useGetSubscription } from '@/features/subscription/get-subscription/use
 import { CurrentPlan } from './_components/current-plan';
 import { PaymentHistory } from './_components/payment-history';
 
-/** The lab's LabOS plan and what it paid for it. */
+/** The lab's Pathiq plan and what it paid for it. */
 export function PlanSection() {
   const { data: subscription, isLoading, error, refetch, isFetching } = useGetSubscription();
   const [isPlansOpen, setIsPlansOpen] = useState(false);

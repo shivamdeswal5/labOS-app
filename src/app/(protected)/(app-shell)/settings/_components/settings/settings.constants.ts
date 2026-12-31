@@ -18,6 +18,6 @@ export const SECTIONS: Section[] = [
   { id: 'signatures', title: 'Who signs', subtitle: 'Names and signatures', icon: Signature, roles: ['OWNER', 'PATHOLOGIST'] },
   { id: 'team', title: 'People', subtitle: 'Who can use the app', icon: UsersRound, roles: ['OWNER'] },
   { id: 'messages', title: 'Messages', subtitle: 'Sent to patients and doctors', icon: MessageSquare, roles: ['OWNER', 'PATHOLOGIST', 'TECHNICIAN'] },
-  { id: 'billing', title: 'Plan and payments', subtitle: 'What you pay for LabOS', icon: CreditCard, roles: ['OWNER'] },
+  { id: 'billing', title: 'Plan and payments', subtitle: 'What you pay for Pathiq', icon: CreditCard, roles: ['OWNER'] },
   { id: 'account', title: 'Your account', subtitle: 'Name, password, sign out', icon: UserRound, roles: ['OWNER', 'PATHOLOGIST', 'TECHNICIAN'] },
 ];

@@ -1,4 +1,4 @@
-/** Set by /auth/callback when LabOS support signs in as a lab's owner, for the banner that says so. */
+/** Set by /auth/callback when Pathiq support signs in as a lab's owner, for the banner that says so. */
 export const SUPPORT_SESSION_COOKIE = 'x-support-session';
 export const SUPPORT_LAB_NAME_COOKIE = 'x-support-lab-name';
 

@@ -2,12 +2,12 @@ import type { LabPrintSettings, StationeryType } from '@/features/labs/labs.inte
 
 /** The papers a lab can print on. */
 export const STATIONERY_OPTIONS: { value: StationeryType; label: string; description: string }[] = [
-  { value: 'PLAIN', label: 'Plain paper', description: 'LabOS prints your lab name, address and footer.' },
-  { value: 'PREPRINTED_HEADER', label: 'Letterhead', description: 'Your name is already on top of the paper. LabOS leaves that part empty.' },
+  { value: 'PLAIN', label: 'Plain paper', description: 'Pathiq prints your lab name, address and footer.' },
+  { value: 'PREPRINTED_HEADER', label: 'Letterhead', description: 'Your name is already on top of the paper. Pathiq leaves that part empty.' },
   {
     value: 'PREPRINTED_HEADER_AND_FOOTER',
     label: 'Letterhead with footer',
-    description: 'Top and bottom are already printed. LabOS leaves both empty.',
+    description: 'Top and bottom are already printed. Pathiq leaves both empty.',
   },
 ];
 

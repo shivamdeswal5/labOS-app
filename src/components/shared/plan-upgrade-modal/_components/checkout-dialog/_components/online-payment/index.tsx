@@ -46,7 +46,7 @@ export function OnlinePayment({ plan, cycle, amountInPaise, onDone }: OnlinePaym
         return;
       }
       if (isTestOrder(order)) {
-        if (process.env.NODE_ENV === 'production') throw new Error('Online payment is not set up yet. Please contact LabOS.');
+        if (process.env.NODE_ENV === 'production') throw new Error('Online payment is not set up yet. Please contact Pathiq.');
         setTestOrderId(order.orderId);
         return;
       }
@@ -54,7 +54,7 @@ export function OnlinePayment({ plan, cycle, amountInPaise, onDone }: OnlinePaym
         key: order.keyId,
         amount: order.amount,
         currency: order.currency,
-        name: 'LabOS',
+        name: 'Pathiq',
         description: `${plan.name}, paid every ${cycle === 'YEARLY' ? 'year' : 'month'}`,
         order_id: order.orderId,
         prefill: { name: lab?.name, email: user?.email, contact: lab?.phoneNumbers[0] },

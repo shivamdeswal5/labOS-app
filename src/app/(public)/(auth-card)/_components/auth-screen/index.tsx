@@ -16,7 +16,7 @@ export function AuthScreen({ title, subtitle, doneParts = [], children }: AuthSc
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr] md:grid-cols-2 md:grid-rows-1">
       <div className="relative flex flex-col overflow-hidden bg-deep bg-[radial-gradient(ellipse_at_50%_85%,#14616c_0%,transparent_62%)] px-5 pt-5 text-deep-foreground md:justify-between md:px-14 md:pt-10">
-        <p className="text-xl font-semibold">LabOS</p>
+        <p className="text-xl font-semibold">Pathiq</p>
         <div className="hidden py-10 md:block">
           <p className="text-[clamp(2.5rem,4vw,3.75rem)] leading-[1.05] font-medium tracking-tight">
             Every sample,

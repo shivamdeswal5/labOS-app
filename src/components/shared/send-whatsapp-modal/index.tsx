@@ -28,7 +28,7 @@ interface SendWhatsAppModalProps {
   onClose: () => void;
 }
 
-/** Opens WhatsApp with the report message ready; staff press send there. LabOS cannot see whether they did. */
+/** Opens WhatsApp with the report message ready; staff press send there. Pathiq cannot see whether they did. */
 export function SendWhatsAppModal({ report, onClose }: SendWhatsAppModalProps) {
   'use no memo';
   const { data: lab } = useGetLab();

@@ -31,7 +31,7 @@ const STATUSES: Record<NotificationStatus, { label: string; icon: ComponentType<
     label: 'Opened in WhatsApp',
     icon: WhatsAppIcon,
     className: NEUTRAL,
-    hint: 'Staff opened WhatsApp with this message. LabOS cannot see whether it was sent.',
+    hint: 'Staff opened WhatsApp with this message. Pathiq cannot see whether it was sent.',
   },
   FAILED: {
     label: 'Failed',

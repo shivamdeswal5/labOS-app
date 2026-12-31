@@ -2,7 +2,7 @@ import type { NotificationLog, NotificationStatus } from '@/features/notificatio
 import { formatPhone } from '@/lib/phone';
 import { formatMoment } from '@/lib/formatters';
 
-/** LabOS says no more than it knows: opening WhatsApp is not the same as sending. */
+/** Pathiq says no more than it knows: opening WhatsApp is not the same as sending. */
 const WORDS: Record<NotificationStatus, string> = {
   READ: 'Read by',
   DELIVERED: 'Delivered to',

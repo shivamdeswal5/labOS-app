@@ -7,7 +7,7 @@ import { schibstedGrotesk } from './fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'LabOS', template: '%s | LabOS' },
+  title: { default: 'Pathiq', template: '%s | Pathiq' },
   description: 'Samples, results, reports and bills for small diagnostic labs.',
   icons: {
     icon: [

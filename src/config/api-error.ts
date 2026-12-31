@@ -30,7 +30,7 @@ const SERVER_FAULT = 'Something went wrong on our side. Please try again in a mi
 
 /** Our words where the backend's own message would not help. Every other message comes from the backend. */
 const MESSAGES: Partial<Record<number, string>> = {
-  [NO_ANSWER]: 'No connection to LabOS. Check your internet and try again.',
+  [NO_ANSWER]: 'No connection to Pathiq. Check your internet and try again.',
   [StatusCodes.UNAUTHORIZED]: 'You have been signed out. Sign in again to continue.',
   [StatusCodes.TOO_MANY_REQUESTS]: 'Too many tries in a short time. Wait a minute, then try again.',
   [StatusCodes.INTERNAL_SERVER_ERROR]: SERVER_FAULT,

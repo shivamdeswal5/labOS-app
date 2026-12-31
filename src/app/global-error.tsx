@@ -9,7 +9,7 @@ export default function GlobalError(props: PageFaultProps) {
   return (
     <html lang="en" className={schibstedGrotesk.variable}>
       <body className="flex min-h-dvh bg-background font-sans text-foreground antialiased">
-        <title>LabOS</title>
+        <title>Pathiq</title>
         <PageFault {...props} />
       </body>
     </html>

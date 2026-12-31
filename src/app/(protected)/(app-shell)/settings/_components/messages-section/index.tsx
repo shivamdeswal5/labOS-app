@@ -42,7 +42,7 @@ export function MessagesSection() {
       )}
       {data?.total === 0 && (
         <p className="py-6 text-muted-foreground">
-          {filter === 'ALL' ? 'No messages yet. They appear here when you send a report on WhatsApp.' : 'Every message that LabOS could follow was delivered.'}
+          {filter === 'ALL' ? 'No messages yet. They appear here when you send a report on WhatsApp.' : 'Every message that Pathiq could follow was delivered.'}
         </p>
       )}
       {data && (

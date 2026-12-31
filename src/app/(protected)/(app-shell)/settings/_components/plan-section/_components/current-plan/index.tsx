@@ -6,11 +6,11 @@ import { toPlanFeatures } from '@/lib/plan-features';
 
 /** The large words, and what they mean for the lab. */
 const STATUSES: Record<SubscriptionStatus, { describe: (subscription: TenantSubscription) => string; meaning: string }> = {
-  TRIALING: { describe: () => 'left to try LabOS', meaning: 'After that you can still open and print every old report. New samples need a plan.' },
+  TRIALING: { describe: () => 'left to try Pathiq', meaning: 'After that you can still open and print every old report. New samples need a plan.' },
   ACTIVE: { describe: ({ planName }) => `left on ${planName}`, meaning: 'Your plan is paid.' },
   GRACE_PERIOD: { describe: () => 'left to pay', meaning: 'After that no new samples can be registered until you pay.' },
   LOCKED: { describe: () => 'left: your plan has ended', meaning: 'You can still open and print every old report. New samples need a plan.' },
-  SUSPENDED: { describe: () => 'left: paused by LabOS support', meaning: 'Write to support to start again.' },
+  SUSPENDED: { describe: () => 'left: paused by Pathiq support', meaning: 'Write to support to start again.' },
   CANCELED: { describe: () => 'left: your plan is cancelled', meaning: 'You can still open and print every old report. New samples need a plan.' },
 };
 

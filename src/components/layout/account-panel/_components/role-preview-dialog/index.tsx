@@ -20,7 +20,7 @@ export function RolePreviewDialog({ isOpen, onClose }: RolePreviewDialogProps) {
       onClose={onClose}
       size="lg"
       title="View as another role"
-      description="See LabOS the way your team sees it. This changes what you see, not what your account may do."
+      description="See Pathiq the way your team sees it. This changes what you see, not what your account may do."
     >
       <div className="space-y-2">
         {Object.values(ROLE_METADATA).map(({ role, displayName, description }) => (

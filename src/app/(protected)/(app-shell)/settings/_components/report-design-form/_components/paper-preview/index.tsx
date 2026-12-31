@@ -12,7 +12,7 @@ const A4_HEIGHT_MM = 297;
 const LINE_WIDTHS = ['60%', '40%', '100%', '100%', '90%', '100%', '84%'];
 const heightOf = (mm: number) => ({ height: `${(mm / A4_HEIGHT_MM) * 100}%` });
 
-/** One small sheet: what LabOS prints, and what it leaves empty for the lab's own paper. */
+/** One small sheet: what Pathiq prints, and what it leaves empty for the lab's own paper. */
 export function PaperPreview({ lab, footerNote, printSettings }: PaperPreviewProps) {
   const { stationeryType, headerMarginMm, footerMarginMm } = printSettings;
   return (

@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { AuthScreen } from '../../_components/auth-screen';
 
 export const metadata: Metadata = {
-  title: 'Open your account — LabOS',
+  title: 'Open your account — Pathiq',
   robots: { index: false },
 };
 

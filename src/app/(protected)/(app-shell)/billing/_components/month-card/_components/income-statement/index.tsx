@@ -13,7 +13,7 @@ export function IncomeStatement({ summary }: { summary: FinancialSummary }) {
     <div className="space-y-6">
       <SumList lines={lines} />
       <p className="text-sm text-muted-foreground">
-        Only bills and spending recorded in LabOS this month. What another lab charges you counts only if you also add it as spending.
+        Only bills and spending recorded in Pathiq this month. What another lab charges you counts only if you also add it as spending.
       </p>
       <Button
         type="button"

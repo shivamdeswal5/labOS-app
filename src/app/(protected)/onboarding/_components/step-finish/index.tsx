@@ -38,7 +38,7 @@ export function StepFinish({ saved }: OnboardingStepProps) {
             Register the first sample
           </Button>
           <Button type="button" variant="outline" onClick={() => openLab('/')} className="h-13 sm:h-13">
-            Open LabOS
+            Open Pathiq
           </Button>
         </>
       }

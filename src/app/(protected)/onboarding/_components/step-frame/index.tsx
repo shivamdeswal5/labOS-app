@@ -44,7 +44,7 @@ export function StepFrame({ title, description, step, onBack, report, children, 
                 Back
               </Button>
             ) : (
-              <p className="text-xl font-semibold">LabOS</p>
+              <p className="text-xl font-semibold">Pathiq</p>
             )}
             <Button type="button" variant="ghost" onClick={() => signOut.mutate()} disabled={signOut.isPending} className="-mr-3 text-muted-foreground">
               {signOut.isPending ? 'Signing out…' : 'Sign out'}

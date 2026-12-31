@@ -14,7 +14,7 @@ function readCookie(name: string): string | null {
   return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
 }
 
-/** Shown while LabOS support is signed in as a lab's owner; the cookies are set by /auth/callback. */
+/** Shown while Pathiq support is signed in as a lab's owner; the cookies are set by /auth/callback. */
 export function SupportSessionBanner() {
   const isSupportSession = useSyncExternalStore(subscribeToNothing, () => readCookie(SUPPORT_SESSION_COOKIE) === 'true', () => false);
   const labName = useSyncExternalStore(subscribeToNothing, () => readCookie(SUPPORT_LAB_NAME_COOKIE), () => null);

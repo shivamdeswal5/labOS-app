@@ -42,7 +42,7 @@ describe('api client', () => {
   it('tells a reader there is no connection', async () => {
     const request = api.get('/reports', { adapter: loseConnection });
     await expect(request).rejects.toBeInstanceOf(ApiError);
-    await expect(request).rejects.toThrow('No connection to LabOS');
+    await expect(request).rejects.toThrow('No connection to Pathiq');
   });
 
   it('never calls a save without an answer a failed save', async () => {

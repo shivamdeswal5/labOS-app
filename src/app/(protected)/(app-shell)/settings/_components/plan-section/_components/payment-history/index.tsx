@@ -5,13 +5,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useListSubscriptionInvoices } from '@/features/subscription/list-subscription-invoices/use-list-subscription-invoices';
 import { formatCurrency, formatDate } from '@/lib/formatters';
 
-/** What the lab paid LabOS. The invoice itself is the PDF made by the server; it is never rebuilt here. */
+/** What the lab paid Pathiq. The invoice itself is the PDF made by the server; it is never rebuilt here. */
 export function PaymentHistory() {
   const { data: invoices, isLoading, error, refetch, isFetching } = useListSubscriptionInvoices();
 
   return (
     <section>
-      <h2 className="mb-1.5 text-xl font-semibold tracking-tight">Your payments to LabOS</h2>
+      <h2 className="mb-1.5 text-xl font-semibold tracking-tight">Your payments to Pathiq</h2>
       {isLoading && <Skeleton className="h-11" />}
       {error && <QueryErrorState title="Your payments could not be loaded" error={error} onRetry={refetch} isRetrying={isFetching} />}
       {invoices?.length === 0 && <p className="text-muted-foreground">No payments yet.</p>}

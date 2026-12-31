@@ -19,7 +19,7 @@ interface InviteLinkPanelProps {
 export function InviteLinkPanel({ memberName, labName, inviteLink }: InviteLinkPanelProps) {
   const [copyResult, setCopyResult] = useState<'copied' | 'failed' | null>(null);
 
-  const message = `Hi ${memberName}, you have been added to ${labName} on LabOS. Open this link to set your password and sign in (it works once and expires soon): ${inviteLink}`;
+  const message = `Hi ${memberName}, you have been added to ${labName} on Pathiq. Open this link to set your password and sign in (it works once and expires soon): ${inviteLink}`;
 
   const copyLink = async () => {
     try {

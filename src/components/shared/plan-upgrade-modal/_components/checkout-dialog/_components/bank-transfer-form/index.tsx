@@ -20,7 +20,7 @@ interface BankTransferFormProps {
   onDone: (message: string) => void;
 }
 
-/** The lab transfers the money first, then reports the bank's reference number for LabOS to check. */
+/** The lab transfers the money first, then reports the bank's reference number for Pathiq to check. */
 export function BankTransferForm({ plan, cycle, account, defaultGstin, onDone }: BankTransferFormProps) {
   const createOrder = useCreateOrder();
   const submitPayment = useSubmitOfflinePayment();

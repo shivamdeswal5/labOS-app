@@ -1,6 +1,6 @@
 import type { NotificationChannel, NotificationLog, NotificationStatus } from '@/features/notifications/notifications.interface';
 
-/** What happened to a message, in words. LabOS cannot see whether a message opened in WhatsApp was really sent. */
+/** What happened to a message, in words. Pathiq cannot see whether a message opened in WhatsApp was really sent. */
 export const STATUS_WORDS: Record<NotificationStatus, { text: string; className: string }> = {
   READ: { text: 'Read', className: 'text-signed' },
   DELIVERED: { text: 'Delivered', className: 'text-signed' },
