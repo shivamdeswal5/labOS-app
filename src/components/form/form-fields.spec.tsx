@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { describe, expect, it, vi } from 'vitest';
@@ -140,5 +140,39 @@ describe('password and radio card fields', () => {
     await userEvent.click(screen.getByRole('radio', { name: /Pathologist/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(onSubmit).toHaveBeenCalledWith({ password: 'Secret123', role: 'PATHOLOGIST' });
+  });
+});
+
+describe('number field', () => {
+  it('a number that was filled in can be emptied, typed again and reset', async () => {
+    const onSubmit = vi.fn();
+    function PriceForm() {
+      const { control, handleSubmit, reset } = useForm<{ price?: number }>({ defaultValues: { price: 499 } });
+      return (
+        <form onSubmit={handleSubmit((values) => onSubmit(values.price))}>
+          <NumberField name="price" control={control} label="Price" />
+          <button type="submit">Save</button>
+          <button type="button" onClick={() => reset()}>
+            Reset
+          </button>
+        </form>
+      );
+    }
+    render(<PriceForm />);
+    const price = screen.getByLabelText('Price');
+
+    fireEvent.change(price, { target: { value: '' } });
+    expect(price).toHaveValue(null);
+    fireEvent.click(screen.getByText('Save'));
+    await waitFor(() => expect(onSubmit).toHaveBeenLastCalledWith(undefined));
+
+    fireEvent.change(price, { target: { value: '499' } });
+    expect(price).toHaveValue(499);
+    fireEvent.click(screen.getByText('Save'));
+    await waitFor(() => expect(onSubmit).toHaveBeenLastCalledWith(499));
+
+    fireEvent.change(price, { target: { value: '' } });
+    fireEvent.click(screen.getByText('Reset'));
+    expect(price).toHaveValue(499);
   });
 });

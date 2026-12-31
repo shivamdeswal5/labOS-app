@@ -1,8 +1,7 @@
 'use client';
 
+import { PHONE } from '@/lib/phone-width';
 import { useURLState } from './use-url-state';
-
-const PHONE = '(width < 43.75rem)';
 
 /**
  * The record opened from a list, kept in the URL. On a phone it takes the place of the list, so it starts at the top,

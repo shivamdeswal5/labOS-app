@@ -4,6 +4,7 @@ import { CutText } from '@/components/shared/cut-text';
 import { Badge } from '@/components/ui/badge';
 import { SampleTube } from '@/components/ui/sample-tube';
 import type { ListedReport } from '@/features/reports/reports.interface';
+import { shortDoctorName } from '@/lib/doctor-name';
 import { describeAgeAndSex } from '@/lib/patient-age';
 import { formatPhone } from '@/lib/phone';
 import { describeDue, describeProgress, isReadyToSign } from '@/lib/report-progress';
@@ -39,7 +40,7 @@ export function ReportRow({ report, now }: ReportRowProps) {
       </span>
       <span className="min-w-0">
         <CutText>{listTestNames(report)}</CutText>
-        <CutText className="text-sm text-muted-foreground">{`${listSpecimens(report)}, ${doctorName ?? 'no doctor'}`}</CutText>
+        <CutText className="text-sm text-muted-foreground">{`${doctorName ? shortDoctorName(doctorName) : 'No doctor'} · ${listSpecimens(report)}`}</CutText>
       </span>
       <span className={cn('font-semibold whitespace-nowrap', DUE_CLASSES[due.tone])}>{due.text}</span>
       <span className="space-y-0.5">

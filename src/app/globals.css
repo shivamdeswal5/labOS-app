@@ -165,6 +165,18 @@
   ::-webkit-scrollbar-thumb:hover {
     background-color: var(--color-primary);
   }
+  /* The top bar runs to the edge of the window, and the page's scroll bar starts below it. Chrome takes the look of that bar from `body`. */
+  @media (width >= 43.75rem) {
+    html:has([data-top-bar]):not(:has([aria-modal="true"])) {
+      overflow-y: scroll;
+    }
+    body:has([data-top-bar])::-webkit-scrollbar {
+      background: linear-gradient(var(--color-deep) 4.5rem, var(--color-background) 4.5rem);
+    }
+    body:has([data-top-bar])::-webkit-scrollbar-track {
+      margin-top: 4.5rem;
+    }
+  }
   @supports not selector(::-webkit-scrollbar) {
     * {
       scrollbar-width: thin;
@@ -218,26 +230,8 @@
     break-inside: avoid !important;
   }
 
-  /* Suppress modal backdrops when printing from inside a modal */
-  .printable-modal-backdrop {
-    background: transparent !important;
-    backdrop-filter: none !important;
-    position: static !important;
-    padding: 0 !important;
-  }
-
-  .printable-modal-content {
-    box-shadow: none !important;
-    border: none !important;
-    max-height: none !important;
-    overflow: visible !important;
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-
-  /* When printing from a modal or isolated document portal, hide all other app containers */
-  body:has([data-printable-area="true"]) > div:not(:has([data-printable-area="true"])),
-  body:has([data-printable-area="true"]) main > *:not([data-printable-area="true"]):not(:has([data-printable-area="true"])) {
+  /* A paper that lies over the page (the bill) prints alone. */
+  body:has(> [data-printable-area]) > *:not([data-printable-area]) {
     display: none !important;
   }
 

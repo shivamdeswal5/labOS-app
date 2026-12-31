@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Printer } from 'lucide-react';
 import { QueryErrorState } from '@/components/shared';
-import { InvoiceReceiptModal } from '@/components/shared/invoice-receipt-modal';
+import { BillPaper } from '@/components/shared/bill-paper';
 import { TakePaymentDrawer } from '@/components/shared/take-payment-drawer';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerFoot } from '@/components/ui/drawer';
@@ -18,7 +18,7 @@ import { amountDueOf } from '@/lib/amount-due';
 import { formatDate } from '@/lib/formatters';
 import { formatPhone } from '@/lib/phone';
 import { whatsAppLink } from '@/lib/whatsapp-link';
-import { describeBalance, toBillLines, toBillMessage, toPaymentLines } from './bill-drawer.formatter';
+import { describeBalance, toBillLines, toBillMessage, toPaymentLines } from '@/lib/bill-lines';
 import { MoneyBackDrawer } from './_components/money-back-drawer';
 
 interface BillDrawerProps {
@@ -55,7 +55,7 @@ export function BillDrawer({ invoiceId, listed, startsWithPayment, warning, onCl
   }
   if (step === 'PAY') return <TakePaymentDrawer invoice={invoice} warning={warning} onClose={showBill} onSettled={showBill} />;
   if (step === 'MONEY_BACK') return <MoneyBackDrawer invoice={invoice} onClose={showBill} onSaved={showBill} />;
-  if (step === 'PRINT') return <InvoiceReceiptModal isOpen invoice={invoice} onClose={showBill} />;
+  if (step === 'PRINT') return <BillPaper invoice={invoice} backLabel="Back to the bill" onClose={showBill} />;
 
   const { patientName, patientPhone, reportId, reportNumber, isReportSigned, createdAt, invoiceNumber } = invoice;
   const isDue = amountDueOf(invoice) > 0;

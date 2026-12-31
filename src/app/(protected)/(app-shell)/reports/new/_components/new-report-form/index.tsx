@@ -1,7 +1,7 @@
 'use client';
 'use no memo';
 
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -18,6 +18,7 @@ import { PlanUpgradeModal } from '@/components/shared/plan-upgrade-modal';
 import { describeFailure } from '@/config/api-error';
 import { useGetSubscription } from '@/features/subscription/get-subscription/use-get-subscription';
 import { formatCurrency, formatDateTime } from '@/lib/formatters';
+import { cn } from '@/lib/utils';
 import { isIntakeStopped } from '@/features/subscription/subscription.interface';
 import { amountPaidNow, toCreatePatientRequest, toCreateReportRequest, toFormValues, type VisitedSample } from './new-report-form.formatter';
 import { newReportSchema, type NewReportValues } from './new-report-form.schema';
@@ -27,6 +28,8 @@ import { PaymentChoice } from './_components/payment-choice';
 import { PatientIntakeSection } from './_components/patient-intake-section';
 import { RegisteredSampleBanner } from './_components/registered-sample-banner';
 import { SampleSuccessModal } from './_components/sample-success-modal';
+import { StepHeader } from './_components/step-header';
+import { STEPS, usePhoneSteps } from './use-phone-steps';
 import type { RegisteredSample } from './_components/sample-success-modal/sample-success-modal.interface';
 
 interface NewReportFormProps {
@@ -49,11 +52,15 @@ export function NewReportForm({ initialPatient, visited, doctorId }: NewReportFo
   const [isSuccessOpen, setIsSuccessOpen] = useState(false);
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
 
-  const { control, handleSubmit, reset, setValue } = useForm<NewReportValues>({
+  const { control, handleSubmit, reset, setValue, clearErrors } = useForm<NewReportValues>({
     resolver: zodResolver(newReportSchema),
     defaultValues: toFormValues(initialPatient, visited, doctorId),
   });
-  const [panelIds, enteredDiscount = 0, paymentMode, advance] = useWatch({ control, name: ['panelIds', 'discount', 'paymentMode', 'advance'] });
+  const [panelIds, enteredDiscount = 0, paymentMode, advance, existingPatient, typedName] = useWatch({
+    control,
+    name: ['panelIds', 'discount', 'paymentMode', 'advance', 'existingPatient', 'name'],
+  });
+  const { step, takesPress, openStepWithError, restart } = usePhoneSteps({ handleSubmit, clearErrors });
 
   const isLocked = isIntakeStopped(subscription?.status);
   const selectedPanels = panels.filter((panel) => panelIds.includes(panel.id));
@@ -93,10 +100,12 @@ export function NewReportForm({ initialPatient, visited, doctorId }: NewReportFo
     setIsSuccessOpen(true);
   };
 
-  const submitForm = handleSubmit(async (values) => {
+  const submitForm = (event: FormEvent) => {
+    event.preventDefault();
+    if (registeredSample || takesPress()) return;
     // A failure is shown from the mutation's own error, next to the button.
-    await registerSample(values).catch(() => undefined);
-  });
+    void handleSubmit((values) => registerSample(values).catch(() => undefined), openStepWithError)(event);
+  };
 
   const startNextSample = () => {
     // The next patient is not from this visit.
@@ -106,6 +115,7 @@ export function NewReportForm({ initialPatient, visited, doctorId }: NewReportFo
     createReport.reset();
     setIsSuccessOpen(false);
     setRegisteredSample(null);
+    restart();
   };
 
   const startNextButton = (
@@ -120,27 +130,40 @@ export function NewReportForm({ initialPatient, visited, doctorId }: NewReportFo
       {isSubmitting ? 'Registering…' : paidNow > 0 ? `Register, ${formatCurrency(paidNow)} paid` : 'Register'}
     </Button>
   );
+  const back = visited ? { label: 'Home visit', href: `/collections?booking=${visited.visit.id}` } : { label: 'Today', href: '/' };
 
   return (
     <PageContainer variant="full-bleed">
       <div className="space-y-5">
-        <PageHeader title="New sample" subtitle={
-            visited ? `Samples taken at home, ${formatDateTime(visited.visit.collectedAt)}` : 'Who it is, which tests, and when they pay'
-          } back={visited ? { label: 'Home visit', href: `/collections?booking=${visited.visit.id}` } : { label: 'Today', href: '/' }} />
+        <StepHeader step={step} patientName={existingPatient?.name ?? typedName} leaveTo={back} />
+        <div className="max-sm:hidden">
+          <PageHeader
+            title="New sample"
+            subtitle={visited ? `Samples taken at home, ${formatDateTime(visited.visit.collectedAt)}` : 'Who it is, which tests, and when they pay'}
+            back={back}
+          />
+        </div>
         <LoadErrors errors={[panelsError]} />
         {registeredSample && <RegisteredSampleBanner sample={registeredSample} onRegisterNext={startNextSample} />}
 
         <form onSubmit={submitForm} noValidate className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
-          <fieldset disabled={registeredSample !== null} className="min-w-0 space-y-5">
-            <PatientIntakeSection control={control} setValue={setValue} />
-            <PanelSelectorSection control={control} />
+          <fieldset disabled={registeredSample !== null} className={cn('min-w-0 space-y-5', step === 3 && 'max-sm:hidden')}>
+            <div className={cn(step !== 1 && 'max-sm:hidden')}>
+              <PatientIntakeSection control={control} setValue={setValue} />
+            </div>
+            <div className={cn(step !== 2 && 'max-sm:hidden')}>
+              <PanelSelectorSection control={control} />
+            </div>
           </fieldset>
 
           <aside
             aria-label="Bill and payment"
-            className="flex flex-col rounded-2xl bg-card shadow-sheet lg:sticky lg:top-22 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto"
+            className={cn(
+              step !== 3 && 'max-sm:hidden',
+              'flex flex-col rounded-2xl bg-card shadow-sheet lg:sticky lg:top-22 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto',
+            )}
           >
-            {/* Only the tests scroll: the total and how it is paid are always in sight. */}
+            {/* Only the tests scroll: the total and how it is paid are always in sight. On a phone they come first. */}
             <fieldset disabled={registeredSample !== null} className="contents">
               <div className="p-5 lg:min-h-32 lg:overflow-y-auto">
                 <OrderPanel
@@ -149,7 +172,7 @@ export function NewReportForm({ initialPatient, visited, doctorId }: NewReportFo
                 />
               </div>
               {selectedPanels.length > 0 && (
-                <div className="shrink-0 border-t border-border p-5 lg:pb-0">
+                <div className="shrink-0 border-border p-5 max-sm:order-first max-sm:border-b sm:border-t lg:pb-0">
                   <PaymentChoice control={control} totalPrice={totalPrice} netTotal={netTotal} paidNow={paidNow} />
                 </div>
               )}
@@ -164,11 +187,16 @@ export function NewReportForm({ initialPatient, visited, doctorId }: NewReportFo
           <div className="sticky bottom-0 z-30 -mx-4 space-y-2 bg-card px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-1px_0_var(--color-border)] sm:-mx-6 sm:px-6 lg:hidden">
             {submitError && <SubmitError error={submitError} />}
             <div className="flex items-center justify-between gap-4">
-              <p className="leading-tight">
+              <p className={cn('leading-tight', step === 1 && 'max-sm:hidden')}>
                 <span className="block text-xl font-semibold">{formatCurrency(netTotal)}</span>
                 <span className="text-sm text-muted-foreground">{selectedPanels.length === 1 ? '1 test' : `${selectedPanels.length} tests`}</span>
               </p>
-              {registeredSample ? startNextButton : registerButton}
+              {!registeredSample && step < STEPS.length && (
+                <Button type="submit" className="h-13 flex-1 sm:hidden">
+                  Next
+                </Button>
+              )}
+              <div className={cn('contents', !registeredSample && step < STEPS.length && 'max-sm:hidden')}>{registeredSample ? startNextButton : registerButton}</div>
             </div>
           </div>
         </form>

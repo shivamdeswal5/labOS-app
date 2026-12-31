@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Invoice } from '@/features/billing/billing.interface';
-import { describeBalance, toBillMessage } from './bill-drawer.formatter';
+import { describeBalance, toBillMessage } from './bill-lines';
 
 const bill = (changes: Partial<Invoice>): Invoice => ({
   id: 'b-1',

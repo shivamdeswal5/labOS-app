@@ -41,6 +41,12 @@ export const describeMoneyDue = (report: ListedReport): string | null =>
 
 export const listTestNames = ({ tests }: ListedReport): string => tests.map(({ name }) => name).join(', ');
 
-/** What was collected, exactly as the lab set it. Never guessed: the wrong tube can spoil a sample. */
+/**
+ * "Fasting: 2.0 mL sodium fluoride plasma (grey top)" becomes "Fasting: grey top". Only the amount and the material go: when to take it
+ * and how to keep it stay. A sample written without a cap colour stays as the lab wrote it, because the wrong tube can spoil a sample.
+ */
+const shortSpecimen = (specimen: string): string => specimen.replace(/^([^:(]+: )?[^:(]*\(([^)]*\btop)\)/i, '$1$2');
+
+/** The tubes in short; the open sample has the full words. Two samples in tubes of one colour are both named. */
 export const listSpecimens = ({ tests }: ListedReport): string =>
-  [...new Set(tests.flatMap(({ specimens }) => specimens))].join('; ') || 'Sample not set';
+  [...new Set(tests.flatMap(({ specimens }) => specimens))].map(shortSpecimen).join('; ') || 'Sample not set';

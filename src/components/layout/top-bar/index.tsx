@@ -53,7 +53,7 @@ export function TopBar({ onOpenSearch, onOpenActivity }: TopBarProps) {
   const { items, moreItems, isCurrent } = useNavItems();
 
   return (
-    <header className="flex min-h-14 items-center gap-1 bg-deep pr-2 pl-5 text-deep-foreground sm:sticky sm:top-0 sm:z-40 sm:min-h-18 sm:gap-2 sm:px-6 max-sm:in-[body:has([data-record-open])]:hidden print:hidden">
+    <header data-top-bar className="flex min-h-14 items-center gap-1 bg-deep pr-2 pl-5 text-deep-foreground sm:sticky sm:top-0 sm:z-40 sm:min-h-18 sm:gap-2 sm:px-6 max-sm:in-[body:has([data-record-open])]:hidden print:hidden">
       <Link
         href="/"
         title={lab?.name}

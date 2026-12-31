@@ -81,12 +81,21 @@ it('describeMoneyDue asks for what is left, only once the report is signed', () 
   expect(describeMoneyDue(signedAt(inMinutes(-5)))).toBeNull();
 });
 
-it('listSpecimens names each tube once', () => {
+it('listSpecimens names each tube once, in short', () => {
   const tests = [
-    { name: 'Sugar', specimens: ['Fasting: grey top', 'After a meal: grey top'] },
-    { name: 'Lipid', specimens: ['Serum'] },
-    { name: 'Liver', specimens: ['Serum'] },
+    { name: 'Sugar', specimens: ['Fasting: 2.0 mL sodium fluoride plasma (grey top)', '2 hours after a meal: 2.0 mL sodium fluoride plasma (grey top)'] },
+    { name: 'Lipid', specimens: ['3.0 mL serum (yellow or red top)'] },
+    { name: 'Liver', specimens: ['3.0 mL serum (yellow or red top)'] },
   ];
-  expect(listSpecimens(report({ tests }))).toBe('Fasting: grey top; After a meal: grey top; Serum');
+  expect(listSpecimens(report({ tests }))).toBe('Fasting: grey top; 2 hours after a meal: grey top; yellow or red top');
   expect(listSpecimens(report())).toBe('Sample not set');
+});
+
+it.each([
+  ['3.0 mL serum (yellow or red top), protected from light', 'yellow or red top, protected from light'],
+  ['Fresh midstream urine, clean container', 'Fresh midstream urine, clean container'],
+  ['Serum', 'Serum'],
+  ['Serum (keep cold)', 'Serum (keep cold)'],
+])('listSpecimens drops nothing that matters: %s', (specimen, words) => {
+  expect(listSpecimens(report({ tests: [{ name: 'Test', specimens: [specimen] }] }))).toBe(words);
 });

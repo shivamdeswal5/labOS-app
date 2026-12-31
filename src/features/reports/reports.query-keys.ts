@@ -11,5 +11,4 @@ export const reportsQueryKeys = {
   listOfPatient: (patientId: string, limit: number) => [...reportsQueryKeys.lists(), 'patient', patientId, limit] as const,
   detail: (reportId: string) => [...reportsQueryKeys.all, 'detail', reportId] as const,
   shared: (shareToken: string) => [...reportsQueryKeys.all, 'shared', shareToken] as const,
-  smartSummary: (shareToken: string) => [...reportsQueryKeys.shared(shareToken), 'smart-summary'] as const,
 };

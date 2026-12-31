@@ -1,5 +1,6 @@
 'use client';
 
+import { PHONE } from '@/lib/phone-width';
 import { useState } from 'react';
 import Link from 'next/link';
 import { Pencil, Phone, Plus } from 'lucide-react';
@@ -67,7 +68,7 @@ export function PatientRecord({ patient, relatives, onOpenPatient, onBack }: Pat
   // On a phone the finger is at the tiles, the star above: bring it back into sight.
   const chooseResult = (key: string) => {
     setChosenKey(key);
-    if (window.matchMedia('(width < 43.75rem)').matches) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.matchMedia(PHONE).matches) window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (

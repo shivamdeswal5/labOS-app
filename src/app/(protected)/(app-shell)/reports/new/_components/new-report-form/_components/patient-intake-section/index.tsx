@@ -31,7 +31,7 @@ export function PatientIntakeSection({ control, setValue }: PatientIntakeSection
 
   return (
     <section className="space-y-5 rounded-2xl bg-card p-4 shadow-sheet sm:p-7">
-      <h2 className="text-xl font-semibold tracking-tight">Patient</h2>
+      <h2 className="text-xl font-semibold tracking-tight max-sm:sr-only">Patient</h2>
 
       {existingPatient ? (
         <SelectedPatientCard patient={existingPatient} onClear={() => selectPatient(null)} />

@@ -37,9 +37,9 @@ export function PanelSelectorSection({ control }: { control: Control<NewReportVa
       aria-label="Tests"
       className={cn('rounded-2xl bg-card pb-2 shadow-sheet outline-none', error && 'ring-2 ring-destructive')}
     >
-      <div className="sticky top-0 z-10 space-y-3 rounded-t-2xl bg-card px-4 pt-5 pb-4 sm:top-18 sm:px-7">
+      <div className="sticky top-14 z-10 space-y-3 rounded-t-2xl bg-card px-4 pt-5 pb-4 sm:top-18 sm:px-7">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <h2 className="text-xl font-semibold tracking-tight">Tests</h2>
+          <h2 className="text-xl font-semibold tracking-tight max-sm:sr-only">Tests</h2>
           <SearchInput value={search} onChange={setSearch} label="Search tests" placeholder="Search tests" className="min-w-48 flex-1" />
         </div>
         {departments.length > 2 && (
@@ -48,7 +48,7 @@ export function PanelSelectorSection({ control }: { control: Control<NewReportVa
             options={departments.map((name) => ({ value: name, label: name }))}
             value={department}
             onChange={setDepartment}
-            className="-mx-4 flex-nowrap overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+            className="-mx-4 flex-nowrap overflow-x-auto px-4 *:shrink-0 *:whitespace-nowrap [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
           />
         )}
         {error && (

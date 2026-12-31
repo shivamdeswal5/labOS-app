@@ -6,11 +6,13 @@ import { matchesTextRange } from '@/lib/text-range';
 /** NOT_CHECKED: there is no range that applies, or the value is not a number. It must never read as normal. */
 export type RangeEvaluationStatus = 'NORMAL' | 'LOW' | 'HIGH' | 'ABNORMAL' | 'PANIC' | 'EMPTY' | 'NOT_CHECKED';
 
+export type RangeBadgeLabel = 'Normal' | 'Low' | 'High' | 'Critical low' | 'Critical high' | 'Outside normal' | 'Not checked' | 'Empty';
+
 export interface RangeEvaluationResult {
   isOutOfRange: boolean;
   status: RangeEvaluationStatus;
   formattedRange: string;
-  badgeLabel: string;
+  badgeLabel: RangeBadgeLabel;
 }
 
 interface RangeLimits {
@@ -26,7 +28,7 @@ interface RangeStrategy {
   format: (range: StructuredNormalRange, sex?: SexEnum) => string;
 }
 
-const NO_RANGE_TEXT = 'Not Specified';
+export const NO_RANGE_TEXT = 'Not Specified';
 const OUT_OF_RANGE: readonly RangeEvaluationStatus[] = ['LOW', 'HIGH', 'ABNORMAL', 'PANIC'];
 
 const NORMAL: Verdict = { status: 'NORMAL', badgeLabel: 'Normal' };

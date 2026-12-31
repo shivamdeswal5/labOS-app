@@ -13,6 +13,7 @@ import { useRBAC } from '@/hooks/use-rbac';
 import { useSearchParam } from '@/hooks/use-search-param';
 import { useURLState } from '@/hooks/use-url-state';
 import { GettingStartedGuide } from './_components/getting-started-guide';
+import { OwnerDay } from './_components/owner-day';
 import { TodayHero } from './_components/today-hero';
 import { TodayList } from './_components/today-list';
 import { TodaySkeleton } from './_components/today-skeleton';
@@ -67,6 +68,7 @@ export function Today() {
   return (
     <>
       <TodayHero figures={summary} now={now}>
+        {can('BILLING:PNL_VIEW') && <OwnerDay />}
         {doctorsToPhone.map((item) => (
           <DoctorToPhone key={item.reportId} item={item} isPatientNamed />
         ))}

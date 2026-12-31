@@ -8,7 +8,7 @@ interface TodayHeroProps {
   /** Missing when the reports could not be loaded: a zero would read as "nothing to do". */
   figures?: TodayFigures;
   now?: number;
-  /** The doctors to phone, under the numbers. */
+  /** The owner's row and the doctors to phone, under the numbers. */
   children?: ReactNode;
 }
 

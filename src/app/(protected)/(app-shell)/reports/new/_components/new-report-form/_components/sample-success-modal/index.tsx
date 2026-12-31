@@ -3,14 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Printer } from 'lucide-react';
-import { InvoiceReceiptModal } from '@/components/shared/invoice-receipt-modal';
-import { Badge } from '@/components/ui/badge';
+import { BillPaper } from '@/components/shared/bill-paper';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
-import { amountDueOf } from '@/lib/amount-due';
-import { INVOICE_STATUS_LABELS } from '@/lib/billing-labels';
-import { formatCurrency } from '@/lib/formatters';
 import { describeAgeAndSex } from '@/lib/patient-age';
+import { RegisteredBill } from './_components/registered-bill';
 import { StickerModal } from './_components/sticker-modal';
 import type { SampleSuccessModalProps } from './sample-success-modal.interface';
 
@@ -25,8 +22,6 @@ export function SampleSuccessModal({ isOpen, onClose, sample, onRegisterNext }: 
     patientMrn: sample.invoice.patientMrn ?? patient.patientNumber,
     testsBilled: sample.invoice.testsBilled || testNames,
   };
-
-  const leftToPay = invoice ? amountDueOf(invoice) : 0;
 
   return (
     <>
@@ -56,24 +51,7 @@ export function SampleSuccessModal({ isOpen, onClose, sample, onRegisterNext }: 
             </div>
           </dl>
 
-          {invoice && (
-            <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-border">
-              <div>
-                <p className="flex items-center gap-2 font-semibold">
-                  {formatCurrency(invoice.totalAmount)}
-                  <Badge variant={invoice.paymentStatus === 'PAID' ? 'success' : 'warning'}>{INVOICE_STATUS_LABELS[invoice.paymentStatus]}</Badge>
-                </p>
-                <p className="text-muted-foreground">
-                  Bill {invoice.invoiceNumber}
-                  {invoice.paidAmount > 0 && leftToPay > 0 && `, ${formatCurrency(leftToPay)} left to pay`}
-                </p>
-              </div>
-              <Button type="button" variant="outline" onClick={() => setOpenPrint('receipt')}>
-                <Printer className="size-4.5" />
-                {invoice.paymentStatus === 'PAID' ? 'Print receipt' : 'Print bill'}
-              </Button>
-            </div>
-          )}
+          {invoice && <RegisteredBill invoice={invoice} onPrint={() => setOpenPrint('receipt')} />}
 
           <div className="grid sm:grid-cols-3 gap-2 pt-4 border-t border-border">
             <Button type="button" onClick={onRegisterNext}>
@@ -89,7 +67,7 @@ export function SampleSuccessModal({ isOpen, onClose, sample, onRegisterNext }: 
         </div>
       </Modal>
 
-      {invoice && <InvoiceReceiptModal isOpen={isOpen && openPrint === 'receipt'} invoice={invoice} onClose={() => setOpenPrint(null)} />}
+      {isOpen && invoice && openPrint === 'receipt' && <BillPaper invoice={invoice} backLabel="Back to the sample" onClose={() => setOpenPrint(null)} />}
       {/* Only while it is open: it sets the paper size of everything printed meanwhile. */}
       {isOpen && openPrint === 'sticker' && <StickerModal onClose={() => setOpenPrint(null)} sample={sample} />}
     </>

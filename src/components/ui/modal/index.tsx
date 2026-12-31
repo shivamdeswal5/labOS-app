@@ -19,8 +19,6 @@ export interface ModalProps {
   className?: string;
   contentClassName?: string;
   showCloseButton?: boolean;
-  /** Prints the dialog's content alone: the page behind it and the title bar are left out. */
-  isPrintable?: boolean;
 }
 
 const SIZE_CLASSES: Record<NonNullable<ModalProps['size']>, string> = {
@@ -42,7 +40,6 @@ export function Modal({
   className,
   contentClassName,
   showCloseButton = true,
-  isPrintable = false,
 }: ModalProps) {
   const isMounted = useSyncExternalStore(
     emptySubscribe,
@@ -56,11 +53,7 @@ export function Modal({
 
   return createPortal(
     <div
-      data-printable-area={isPrintable || undefined}
-      className={cn(
-        'fixed inset-0 z-50 flex items-center justify-center bg-deep/45 p-4 animate-fade-in',
-        isPrintable && 'printable-modal-backdrop',
-      )}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-deep/45 p-4 animate-fade-in"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -74,7 +67,6 @@ export function Modal({
         className={cn(
           'flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-3xl bg-card shadow-sheet outline-none',
           SIZE_CLASSES[size],
-          isPrintable && 'printable-modal-content',
           className,
         )}
       >
